@@ -1,0 +1,91 @@
+﻿@*Areas/Admin/Views/CanHo/Display.cshtml*@
+
+
+@model WebsiteSmartHealthHome.Models.QuanLyCanHo.CanHo
+@{
+    ViewData["Title"] = "Chi tiết Căn Hộ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_CanHo.css">
+<h2 class="content-title">Chi tiết Căn Hộ</h2>
+<hr class="content-divider" />
+<div class="form-container">
+    <div class="product-details">
+        <div class="product-image-container">
+            @if (!string.IsNullOrEmpty(Model.UrlAnh))
+            {
+                <img src="@Model.UrlAnh" alt="Product Image" class="preview-image" />
+            }
+        </div>
+        <div class="product-info">
+            <table class="info-table">
+                <tr>
+                    <td class="label-cell"><strong>Tên căn hộ:</strong></td>
+                    <td>@Model.TenCanHo</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Giá:</strong></td>
+                    <td>@Model.Gia</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Kích thước:</strong></td>
+                    <td>
+                        @{
+                            string kichThuoc = "Chưa xác định";
+                            if (Model.Dai.HasValue && Model.Rong.HasValue && Model.Cao.HasValue)
+                            {
+                                kichThuoc = $"{Model.Dai} x {Model.Rong} x {Model.Cao}";
+                            }
+                        }
+                        @kichThuoc
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Mô tả:</strong></td>
+                    <td>@Html.Raw(Model.MoTa)</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Tầng:</strong></td>
+                    <td>@Model.Tang?.TenTang</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Vị trí dãy:</strong></td>
+                    <td>@Model.ViTriDay</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Thứ tự:</strong></td>
+                    <td>@Model.ThuTu</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Tầm nhìn:</strong></td>
+                    <td>@Model.TamNhin</td>
+                </tr>
+
+                <tr>
+                    <td class="label-cell"><strong>Hiện trạng:</strong></td>
+                    <td>@(Model.HienTrang?.TenHienTrang ?? "Chưa chọn")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Thanh toán tối thiểu & mức TT:</strong></td>
+                    <td>@(Model.TTTTvaMucTT != null ? $"{Model.TTTTvaMucTT.Ten} - {Model.TTTTvaMucTT.MucDo}%" : "Chưa chọn")</td>
+                </tr>
+            </table>
+            @if (Model.DSA_CanHos != null && Model.DSA_CanHos.Any())
+            {
+                <div class="update-gallery-preview">
+                    <label class="form-label sub-label">Danh sách ảnh bổ sung:</label>
+                    @foreach (var image in Model.DSA_CanHos)
+                    {
+                        <div class="update-gallery-preview-item">
+                            <img src="@image.UrlAnh" alt="Ảnh Căn Hộ" class="preview-additional-image" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div class="action-bar">
+        <button type="button" class="action-btn edit-btn" onclick="window.location.href='@Url.Action("Update", "CanHo", new { id = Model.MaCanHo })'">Chỉnh sửa</button>
+        <button type="button" class="action-btn cancel-btn" onclick="window.location.href='@Url.Action("Index", "CanHo")'">Quay Lại</button>
+    </div>
+</div>

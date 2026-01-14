@@ -1,0 +1,44 @@
+﻿@*Views/ShoppingCart/Index.cshtml*@
+
+
+
+@{
+    ViewData["Title"] = "Giỏ Hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="cart-section">
+    <h2>Giỏ Hàng</h2>
+
+    <!-- Thông báo -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Message"]
+        </div>
+    }
+
+    <!-- Kiểm tra giỏ hàng trống -->
+    @if (!Model.Items.Any())
+    {
+        <div class="alert alert-info">
+            Giỏ hàng của bạn đang trống.
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary ms-2">Tiếp tục mua sắm</a>
+        </div>
+    }
+    
+</section>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/css/Web_ShoppingCart_Index.css" asp-append-version="true" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      
+    </script>
+}

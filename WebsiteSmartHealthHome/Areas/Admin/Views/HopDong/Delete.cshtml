@@ -1,0 +1,21 @@
+﻿@*Areas/Admin/Views/HopDong/Delete.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyHopDong.HopDong
+@{
+    ViewData["Title"] = "Xóa Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HopDong.css">
+
+<h2 class="content-title">Xóa Hợp Đồng</h2>
+
+<div class="form-container">
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="MaHopDong" />
+        <p>Bạn có chắc chắn muốn xóa hợp đồng của <strong>@(Model.KhachHang?.TenKH ?? "Khách hàng")</strong> với căn hộ <strong>@(Model.CanHo?.TenCanHo ?? "Căn hộ")</strong> không?</p>
+        <div class="action-bar-centered">
+            <button type="submit" class="action-btn delete-btn">Xóa</button>
+            <a asp-action="Index" class="action-btn cancel-btn">Hủy</a>
+        </div>
+    </form>
+</div>

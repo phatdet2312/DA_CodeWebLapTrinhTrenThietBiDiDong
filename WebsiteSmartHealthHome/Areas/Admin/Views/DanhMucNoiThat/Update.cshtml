@@ -1,0 +1,46 @@
+﻿@*Areas/Admin/Views/DanhMucNoiThat/Update.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.DanhMucNoiThat
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Chỉnh sửa Danh Mục Nội Thất";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_DanhMucNoiThat.css">
+<h2 class="content-title">Chỉnh sửa Danh Mục Nội Thất</h2>
+<form asp-action="Update" asp-controller="DanhMucNoiThat" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="MaDMNT" />
+    <div class="form-group">
+        <label asp-for="TenDMNT" class="form-label">Tên Danh Mục Nội Thất</label>
+        <input asp-for="TenDMNT" class="form-input" />
+        <span asp-validation-for="TenDMNT" class="error-message"></span>
+    </div>
+    <div class="action-bar">
+        <button type="submit" class="action-btn confirm-btn">Lưu</button>
+    </div>
+</form>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("form").validate({
+                rules: {
+                    TenDMNT: {
+                        required: true,
+                        minlength: 2
+                    }
+                },
+                messages: {
+                    TenDMNT: {
+                        required: "Vui lòng nhập tên danh mục nội thất.",
+                        minlength: "Tên danh mục nội thất phải có ít nhất 2 ký tự."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+        });
+    </script>
+}

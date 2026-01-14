@@ -1,0 +1,110 @@
+﻿@* Views/KhamPha/Index.cshtml *@
+
+@{
+    ViewData["Title"] = "Khám Phá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_KhamPha.css" asp-append-version="true" />
+
+<!-- KHÁM PHÁ – SIÊU PHẨM 2025 -->
+
+<!-- BUILDING + FLOATING BUBBLES -->
+<div class="khampha-scene">
+    <!-- TÒA NHÀ CHÍNH – SIÊU SANG -->
+    <div class="building-container">
+        <img src="\AnhHeThong\ToaNha\ToaNhaKhamPha.png" alt="Tòa nhà cao cấp" class="main-building" />
+    </div>
+
+    <!-- CÁC BONG BÓNG NỔI – SIÊU ĐẸP -->
+    <a href="/Home/DichVu" class="bubble-link">
+        <div class="bubble bubble-1" data-delay="0">
+            <div class="bubble-inner">
+                <i class="bi bi-building-fill"></i>
+                <span>Dịch Vụ</span>
+            </div>
+        </div>
+    </a>
+    <a href="/Home/ThanhToanHopDong" class="bubble-link">
+        <div class="bubble bubble-2" data-delay="0.5">
+            <div class="bubble-inner">
+                <i class="bi bi-receipt"></i>
+                <span>Hợp Đồng</span>
+            </div>
+        </div>
+    </a>
+    <a href="/CanHoCuaToi/Index" class="bubble-link">
+        <div class="bubble bubble-3" data-delay="1">
+            <div class="bubble-inner">
+                <i class="bi bi-house-door"></i>
+                <span>Căn Hộ</span>
+            </div>
+        </div>
+    </a>
+    <div class="bubble bubble-4" data-delay="1.5">
+        <div class="bubble-inner">
+            <i class="bi bi-tree"></i>
+            <span>Tiện Ích</span>
+        </div>
+    </div>
+    <div class="bubble bubble-5" data-delay="2">
+        <div class="bubble-inner">
+            <i class="bi bi-shield-lock"></i>
+            <span>An Ninh</span>
+        </div>
+    </div>
+    <div class="bubble bubble-6" data-delay="2.5">
+        <div class="bubble-inner">
+            <i class="bi bi-car-front"></i>
+            <span>Bãi Đỗ Xe</span>
+        </div>
+    </div>
+    <a href="/Chat/Index" class="bubble-link">
+        <div class="bubble bubble-7" data-delay="3">
+            <div class="bubble-inner">
+                <i class="bi bi-chat-dots"></i>
+                <span>Chat 24/7</span>
+            </div>
+        </div>
+    </a>
+    <div class="bubble bubble-8" data-delay="3.5">
+        <div class="bubble-inner">
+            <i class="bi bi-bell"></i>
+            <span>Thông Báo</span>
+        </div>
+    </div>
+
+
+</div>
+
+
+<section class="khampha-hero">
+    <div class="container-fluid">
+        <div class="khampha-content">
+            <h1 class="khampha-title">
+                <span class="gradient-text">Khám Phá</span><br>
+                <span class="subtitle">Tiện Ích Cư Dân Cao Cấp</span>
+            </h1>
+            <p class="khampha-desc">
+                Chạm vào từng bong bóng để khám phá thế giới tiện ích hiện đại đang chờ bạn
+            </p>
+        </div>
+    </div>
+
+
+
+</section>
+@section Scripts {
+    <script>
+        // Hiệu ứng bong bóng bay lên nhẹ khi hover
+        document.querySelectorAll('.bubble').forEach(bubble => {
+            bubble.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-20px) scale(1.15)';
+                this.style.boxShadow = '0 30px 60px rgba(242, 140, 56, 0.6)';
+            });
+            bubble.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = '0 15px 35px rgba(0,0,0,0.4)';
+            });
+        });
+    </script>
+}

@@ -1,0 +1,295 @@
+﻿@model IEnumerable<WebsiteSmartHealthHome.Models.QuanLyHopDong.HoaDonHopDong.LoaiTTHD>
+
+@{
+    ViewData["Title"] = "Danh Sách Loại Thanh Toán Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_DichVu.css">
+
+<h2 class="content-title">Danh Sách Loại Thanh Toán Hợp Đồng</h2>
+
+<!-- Khu vực tìm kiếm -->
+<div class="search-container">
+    <form asp-action="Index" asp-controller="LoaiTTHD" method="get">
+        <div class="search-wrapper">
+            <input type="text" id="nhapTuKhoa" name="tuKhoaTimKiem" class="search-input" placeholder="Tìm kiếm theo tên loại thanh toán..." value="@ViewData["tuKhoaTimKiem"]" autocomplete="off" />
+            <input type="hidden" name="chonTrangThai" value="@ViewData["chonTrangThai"]" />
+            <button type="submit" class="search-btn">Tìm</button>
+        </div>
+        <div id="danhSachGoiY" class="suggestions"></div>
+    </form>
+</div>
+
+<!-- Thông báo -->
+@if (ViewBag.KetQuaTimKiem != null)
+{
+    <p class="alert alert-error">@ViewBag.KetQuaTimKiem</p>
+    <h4 class="sub-text">Gợi ý loại thanh toán</h4>
+}
+
+@if (TempData["Message"] != null)
+{
+    <p class="alert alert-success">@TempData["Message"]</p>
+}
+
+@if (TempData["Error"] != null)
+{
+    <p class="alert alert-error">@TempData["Error"]</p>
+}
+
+<!-- Nút Thêm -->
+<div class="action-bar">
+    <form asp-action="Add" asp-controller="LoaiTTHD" method="get">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="action-btn add-btn">Thêm loại thanh toán mới</button>
+    </form>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="table-container">
+    <form asp-action="XoaNhieuLoaiTTHD" asp-controller="LoaiTTHD" method="post" id="loaiTTHDForm">
+        @Html.AntiForgeryToken()
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" /></th>
+                    <th>Mã Loại TT</th>
+                    <th>Tên Loại Thanh Toán</th>
+                    <th>Icon</th>
+                    <th>Trạng Thái</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr data-loaitthd-id="@item.MaLoaiTT">
+                        <td>
+                            <input type="checkbox" class="select-item" name="selectedLoaiTTHDMaLoaiTT" value="@item.MaLoaiTT" />
+                        </td>
+                        <td>@item.MaLoaiTT</td>
+                        <td>@item.TenLoaiTT</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.UrlIcon))
+                            {
+                                <img src="@item.UrlIcon" alt="Icon" class="dichvu-icon" />
+                            }
+                            else
+                            {
+                                <span>Không có icon</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="#" class="status-link @(item.TTHienThi ? "status-on" : "status-off")" data-id="@item.MaLoaiTT" data-status="@item.TTHienThi">
+                                @(item.TTHienThi ? "Bật" : "Tắt")
+                            </a>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="Update" asp-controller="LoaiTTHD" asp-route-id="@item.MaLoaiTT" class="action-link edit-link">Sửa</a>
+                                <a asp-action="Display" asp-controller="LoaiTTHD" asp-route-id="@item.MaLoaiTT" class="action-link view-link">Xem</a>
+                                <a asp-action="ChiTietThanhToanHopDong" asp-controller="CT_ThanhToan" asp-route-id="@item.MaLoaiTT"
+                                   class="action-link view-link">Chi tiết</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+
+    <!-- Thanh cố định -->
+    <div class="fixed-bar">
+        <form asp-action="Index" asp-controller="LoaiTTHD" method="get" id="filterForm">
+            <input type="hidden" name="tuKhoaTimKiem" value="@Html.Encode(ViewData["tuKhoaTimKiem"])" />
+            <select name="chonTrangThai" onchange="this.form.submit()" class="filter-select">
+                <option value="batHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "batHienThi" ? "selected" : null)">Loại TT bật hiển thị</option>
+                <option value="tatHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatHienThi" ? "selected" : null)">Loại TT tắt hiển thị</option>
+                <option value="tatCa" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatCa" ? "selected" : null)">Tất cả loại TT</option>
+            </select>
+            <select name="sapXepTenLoaiTTHD" onchange="this.form.submit()" class="filter-select">
+                <option value="macDinh" selected="@(ViewData["sapXepTenLoaiTTHD"]?.ToString() == "macDinh" ? "selected" : null)">Sắp xếp tên: Mặc định</option>
+                <option value="aDenZ" selected="@(ViewData["sapXepTenLoaiTTHD"]?.ToString() == "aDenZ" ? "selected" : null)">A-Z</option>
+                <option value="zDenA" selected="@(ViewData["sapXepTenLoaiTTHD"]?.ToString() == "zDenA" ? "selected" : null)">Z-A</option>
+            </select>
+        </form>
+        <button type="button" class="action-btn update-btn" id="updateTrangThaiBtn" disabled>Cập nhật trạng thái</button>
+        <button type="button" class="action-btn delete-btn" id="deleteSelectedBtn" disabled>Xóa</button>
+    </div>
+</div>
+
+<!-- Modal xóa nhiều -->
+<div class="modal" id="confirmDeleteModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa các loại thanh toán sau không?</p>
+                <ul id="loaiTTHDToDelete"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="loaiTTHDForm" formaction="@Url.Action("XoaNhieuLoaiTTHD", "LoaiTTHD")" class="modal-btn delete-btn">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal cập nhật trạng thái -->
+<div class="modal" id="updateTrangThaiModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateTrangThaiForm" method="post" asp-action="CapNhatTrangThai" asp-controller="LoaiTTHD">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="selectedLoaiTTHDMaLoaiTT" id="selectedLoaiTTHDMaLoaiTT" />
+                    <p>Các loại thanh toán được chọn sẽ được cập nhật sang trạng thái mới.</p>
+                    <label for="newTrangThai">Chọn trạng thái mới:</label>
+                    <select name="newTrangThai" id="newTrangThai" class="filter-select">
+                        <option value="true">Bật</option>
+                        <option value="false">Tắt</option>
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="updateTrangThaiForm" class="modal-btn confirm-btn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal thông báo -->
+<div class="modal" id="thongBaoModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập Nhật Thành Công</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="thongBaoTinNhan"></p>
+                <ul id="danhSachCapNhat"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const nhapTuKhoa = $("#nhapTuKhoa");
+            const danhSachGoiY = $("#danhSachGoiY");
+
+            nhapTuKhoa.on("input", function () {
+                const tuKhoa = $(this).val().trim();
+                const filter = "@ViewData["chonTrangThai"]";
+                if (tuKhoa.length > 0) {
+                    $.ajax({
+                        url: "@Url.Action("SearchSuggestions", "LoaiTTHD")",
+                        type: "GET",
+                        data: { term: tuKhoa, chonTrangThai: filter },
+                        success: function (danhSach) {
+                            danhSachGoiY.empty();
+                            if (danhSach.length > 0) {
+                                danhSach.forEach(item => {
+                                    danhSachGoiY.append(`
+                                        <div class="suggestion-item d-flex align-items-center">
+                                            <img src="${item.urlIcon}" alt="${item.tenLoaiTT}" class="suggestion-image" />
+                                            <div><strong>${item.tenLoaiTT}</strong></div>
+                                        </div>
+                                    `);
+                                });
+                                danhSachGoiY.addClass("show");
+                            } else {
+                                danhSachGoiY.removeClass("show");
+                            }
+                        }
+                    });
+                } else {
+                    danhSachGoiY.empty().removeClass("show");
+                }
+            });
+
+            $(document).click(function (e) {
+                if (!nhapTuKhoa.is(e.target) && !danhSachGoiY.is(e.target) && danhSachGoiY.has(e.target).length === 0) {
+                    danhSachGoiY.removeClass("show");
+                }
+            });
+
+            $("#selectAll").on("change", function () {
+                $(".select-item").prop("checked", this.checked);
+                toggleButtons();
+            });
+            $(".select-item").on("change", toggleButtons);
+
+            function toggleButtons() {
+                const anyChecked = $(".select-item:checked").length > 0;
+                $("#updateTrangThaiBtn").prop("disabled", !anyChecked);
+                $("#deleteSelectedBtn").prop("disabled", !anyChecked);
+            }
+
+            $("#deleteSelectedBtn").on("click", function () {
+                $("#confirmDeleteModal").addClass("show");
+                const selected = $(".select-item:checked");
+                const list = $("#loaiTTHDToDelete");
+                list.empty();
+                selected.each(function () {
+                    const id = $(this).val();
+                    const row = $(`tr[data-loaitthd-id="${id}"]`);
+                    const ten = row.find("td:nth-child(3)").text();
+                    list.append(`<li>ID: ${id} - Tên: ${ten}</li>`);
+                });
+            });
+
+            $("#updateTrangThaiBtn").on("click", function () {
+                const ids = [];
+                $(".select-item:checked").each(function () { ids.push($(this).val()); });
+                $("#selectedLoaiTTHDMaLoaiTT").val(ids.join(","));
+                $("#updateTrangThaiModal").addClass("show");
+            });
+
+            $("#updateTrangThaiForm").on("submit", function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: $(this).attr("action"),
+                    type: "POST",
+                    data: $(this).serialize(),
+                    success: function (res) {
+                        if (res.success) {
+                            res.updatedList.forEach(item => {
+                                const link = $(`a[data-id="${item.maLoaiTT}"]`);
+                                link.text(item.moi ? "Bật" : "Tắt")
+                                    .removeClass("status-on status-off")
+                                    .addClass(item.moi ? "status-on" : "status-off");
+                            });
+                            $("#updateTrangThaiModal").removeClass("show");
+                            $("#thongBaoTinNhan").text(res.message);
+                            const ul = $("#danhSachCapNhat"); ul.empty();
+                            res.updatedList.forEach(item => ul.append(`<li>ID: ${item.maLoaiTT} - ${item.tenLoaiTT}: ${item.cu ? "Bật" : "Tắt"} → ${item.moi ? "Bật" : "Tắt"}</li>`));
+                            $("#thongBaoModal").addClass("show");
+                        }
+                    }
+                });
+            });
+
+            $("[data-modal-close], .modal-close").on("click", function () {
+                $(this).closest(".modal").removeClass("show");
+            });
+            $(".modal").on("click", function (e) {
+                if ($(e.target).hasClass("modal")) $(this).removeClass("show");
+            });
+        });
+    </script>
+}

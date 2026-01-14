@@ -1,0 +1,486 @@
+﻿@*Areas/Admin/Views/Tang/Index.cshtml*@
+
+
+@model IEnumerable<WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.Tang>
+@{
+    ViewData["Title"] = "Danh Sách Tầng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_Tang.css">
+<h2 class="content-title">Danh Sách Tầng</h2>
+<!-- Khu vực tìm kiếm -->
+<div class="search-container">
+    <form asp-action="Index" asp-controller="Tang" method="get">
+        <div class="search-wrapper">
+            <input type="text" id="nhapTuKhoa" name="tuKhoaTimKiem" class="search-input" placeholder="Tìm kiếm tầng hoặc nhập mã (ID) cách nhau bởi dấu phẩy..." value="@ViewData["tuKhoaTimKiem"]" autocomplete="off" />
+            <input type="hidden" name="chonTrangThai" value="@ViewData["chonTrangThai"]" />
+            <button type="submit" class="search-btn">Tìm</button>
+        </div>
+        <div id="danhSachGoiY" class="suggestions"></div>
+    </form>
+</div>
+<!-- Thông báo -->
+@if (ViewBag.KetQuaTimKiem != null)
+{
+    <p class="alert alert-error">@ViewBag.KetQuaTimKiem</p>
+    <h4 class="sub-text">Gợi ý tầng</h4>
+}
+@if (TempData["Message"] != null)
+{
+    <p class="alert alert-success">@TempData["Message"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p class="alert alert-error">@TempData["Error"]</p>
+}
+<!-- Nút Thêm -->
+<div class="action-bar">
+    <form asp-action="Add" asp-controller="Tang" method="get">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="action-btn add-btn">Thêm tầng mới</button>
+    </form>
+</div>
+<!-- Bảng danh sách tầng -->
+<div class="table-container">
+    <form asp-action="XoaNhieuTang" asp-controller="Tang" method="post" id="tangForm">
+        @Html.AntiForgeryToken()
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" /></th>
+                    <th>Mã Tầng</th>
+                    <th>Tên Tầng</th>
+                    <th>Tòa Nhà</th>
+                    <th>Trạng Thái</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tang in Model)
+                {
+                    <tr data-product-id="@tang.MaTang">
+                        <td>
+                            <input type="checkbox" class="select-item" name="selectedTangMaTang" value="@tang.MaTang" />
+                        </td>
+                        <td>@tang.MaTang</td>
+                        <td>@tang.TenTang</td>
+                        <td>@tang.ToaNha.TenToaNha</td>
+                        <td>
+                            <a href="#" class="status-link @(tang.TTHienThi ? "status-on" : "status-off")" data-id="@tang.MaTang" data-status="@tang.TTHienThi">
+                                @(tang.TTHienThi ? "Bật" : "Tắt")
+                            </a>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="Display" asp-controller="Tang" asp-route-id="@tang.MaTang" class="action-link view-link">Xem</a>
+                                <a asp-action="Update" asp-controller="Tang" asp-route-id="@tang.MaTang" class="action-link edit-link">Sửa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+    <!-- Thanh cố định -->
+    <div class="fixed-bar">
+        <form asp-action="Index" asp-controller="Tang" method="get" id="filterForm">
+            <input type="hidden" name="tuKhoaTimKiem" value="@Html.Encode(ViewData["tuKhoaTimKiem"])" />
+            <select name="chonTrangThai" onchange="this.form.submit()" class="filter-select">
+                <option value="batHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "batHienThi" ? "selected" : null)">Tầng bật hiển thị</option>
+                <option value="tatHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatHienThi" ? "selected" : null)">Tầng tắt hiển thị</option>
+                <option value="tatCa" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatCa" ? "selected" : null)">Tất cả tầng</option>
+            </select>
+            <select name="chonToaNha" onchange="this.form.submit()" class="filter-select">
+                <option value="" selected="@(ViewData["chonToaNha"] == null ? "selected" : null)">Tất cả tòa nhà</option>
+                @foreach (var toaNha in ViewBag.toaNhas)
+                {
+                    <option value="@toaNha.MaToaNha" selected="@(ViewData["chonToaNha"]?.ToString() == toaNha.MaToaNha.ToString() ? "selected" : null)">@toaNha.TenToaNha</option>
+                }
+            </select>
+        </form>
+        <button type="button" class="action-btn update-btn" id="updateTrangThaiBtn" disabled>Cập nhật trạng thái</button>
+        <button type="button" class="action-btn update-btn" id="updateToaNhaBtn" disabled>Cập nhật tòa nhà</button>
+        <button type="button" class="action-btn delete-btn" id="deleteSelectedBtn" disabled>Xóa/Ẩn</button>
+    </div>
+</div>
+<!-- Modal xác nhận xóa -->
+<div class="modal" id="confirmDeleteModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xử lý</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xử lý các tầng sau không?</p>
+                <h6>Các tầng sẽ bị xóa (không có căn hộ):</h6>
+                <ul id="tangToDelete"></ul>
+                <h6>Các tầng sẽ bị ẩn (có căn hộ):</h6>
+                <ul id="tangToHide"></ul>
+                @if (TempData["Warning"] != null)
+                {
+                    <p class="alert alert-warning">@TempData["Warning"]</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="tangForm" formaction="@Url.Action("XoaNhieuTang", "Tang")" class="modal-btn hide-btn">Ẩn</button>
+                <button type="submit" form="tangForm" formaction="@Url.Action("XoaNhieuTang", "Tang", new { isDelete = true })" class="modal-btn delete-btn">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal thông báo xóa -->
+<div class="modal" id="thongBaoXoaModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xử Lý Tầng Thành Công</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="thongBaoXoaTinNhan"></p>
+                <h6>Danh sách tầng đã xóa:</h6>
+                <ul id="danhSachXoa"></ul>
+                <h6>Danh sách tầng đã ẩn:</h6>
+                <ul id="danhSachAn"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal thay đổi trạng thái -->
+<div class="modal" id="statusModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thay đổi trạng thái</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="statusForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="statusId" />
+                    <input type="hidden" name="chonTrangThai" id="chonTrangThai" value="@ViewData["chonTrangThai"]" />
+                    <p>Trạng thái hiện tại: <span id="currentStatus"></span></p>
+                    <label for="statusSelect">Chọn trạng thái mới:</label>
+                    <select name="status" id="statusSelect" class="filter-select">
+                        <option value="true">Bật</option>
+                        <option value="false">Tắt</option>
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="button" id="updateStatusBtn" class="modal-btn confirm-btn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal cập nhật trạng thái -->
+<div class="modal" id="updateTrangThaiModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateTrangThaiForm" method="post" asp-action="CapNhatTrangThai" asp-controller="Tang">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="selectedTangMaTang" id="selectedTangMaTangTrangThai" />
+                    <p>Các tầng được chọn sẽ được cập nhật sang trạng thái mới.</p>
+                    <label for="newTrangThai">Chọn trạng thái mới:</label>
+                    <select name="newTrangThai" id="newTrangThai" class="filter-select">
+                        <option value="true">Bật</option>
+                        <option value="false">Tắt</option>
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="updateTrangThaiForm" class="modal-btn confirm-btn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal cập nhật tòa nhà -->
+<div class="modal" id="updateToaNhaModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật tòa nhà</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateToaNhaForm" method="post" asp-action="CapNhatToaNha" asp-controller="Tang">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="selectedTangMaTang" id="selectedTangMaTang" />
+                    <p>Các tầng được chọn sẽ được cập nhật sang tòa nhà mới.</p>
+                    <label for="newToaNhaMaToaNha">Chọn tòa nhà mới:</label>
+                    <select name="newToaNhaMaToaNha" id="newToaNhaMaToaNha" class="filter-select"></select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="updateToaNhaForm" class="modal-btn confirm-btn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal thông báo cập nhật tòa nhà -->
+<div class="modal" id="thongBaoModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập Nhật Thành Công</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="thongBaoTinNhan"></p>
+                <ul id="danhSachCapNhat"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+                $(document).ready(function () {
+                    const nhapTuKhoa = $("#nhapTuKhoa");
+                    const danhSachGoiY = $("#danhSachGoiY");
+                    // Tìm kiếm gợi ý
+                    nhapTuKhoa.on("input", function () {
+                        const tuKhoa = $(this).val().trim();
+                        const filter = "@ViewData["chonTrangThai"]";
+                        if (tuKhoa.length > 0) {
+                            $.ajax({
+                                url: "@Url.Action("SearchSuggestions", "Tang")",
+                                type: "GET",
+                                data: { term: tuKhoa, chonTrangThai: filter },
+                                success: function (danhSach) {
+                                    danhSachGoiY.empty();
+                                    if (danhSach.length > 0) {
+                                        danhSach.forEach(tang => {
+                                            danhSachGoiY.append(`
+                                                <div class="suggestion-item">
+                                                    <strong>${tang.tenTang}</strong><br/>
+                                                    <small>Tòa nhà: ${tang.tenToaNha}</small>
+                                                </div>
+                                            `);
+                                        });
+                                        danhSachGoiY.addClass("show");
+                                    } else {
+                                        danhSachGoiY.removeClass("show");
+                                    }
+                                },
+                                error: function () {
+                                    danhSachGoiY.empty().removeClass("show");
+                                }
+                            });
+                        } else {
+                            danhSachGoiY.empty().removeClass("show");
+                        }
+                    });
+                    $(document).click(function (e) {
+                        if (!nhapTuKhoa.is(e.target) && !danhSachGoiY.is(e.target) && danhSachGoiY.has(e.target).length === 0) {
+                            danhSachGoiY.removeClass("show");
+                        }
+                    });
+                    // Chọn tất cả
+                    $("#selectAll").on("change", function () {
+                        $(".select-item").prop("checked", this.checked);
+                        toggleButtons();
+                    });
+                    // Chọn từng tầng
+                    $(".select-item").on("change", function () {
+                        toggleButtons();
+                    });
+                    // Kích hoạt/vô hiệu hóa nút
+                    function toggleButtons() {
+                        const anyChecked = $(".select-item:checked").length > 0;
+                        $("#deleteSelectedBtn").prop("disabled", !anyChecked);
+                        $("#updateToaNhaBtn").prop("disabled", !anyChecked);
+                        $("#updateTrangThaiBtn").prop("disabled", !anyChecked);
+                    }
+                    // Xử lý xóa nhiều
+                    $("#deleteSelectedBtn").on("click", function () {
+                        $("#confirmDeleteModal").addClass("show");
+                        const selectedItems = $(".select-item:checked");
+                        const tangToDelete = $("#tangToDelete");
+                        const tangToHide = $("#tangToHide");
+                        tangToDelete.empty();
+                        tangToHide.empty();
+                        const selectedIds = [];
+                        selectedItems.each(function () {
+                            selectedIds.push($(this).val());
+                        });
+                        // Tạm comment: $.ajax({
+                        // Tạm comment:     url: "@Url.Action("CheckTangInCanHo", "Tang")",
+                        // Tạm comment:     type: "POST",
+                        // Tạm comment:     data: { selectedTangMaTang: selectedIds },
+                        // Tạm comment:     success: function (result) {
+                        // Tạm comment:         result.forEach(tang => {
+                        // Tạm comment:             const li = `<li>ID: ${tang.maTang} - Tên: ${tang.tenTang}</li>`;
+                        // Tạm comment:             if (tang.hasCanHo) {
+                        // Tạm comment:                 tangToHide.append(li);
+                        // Tạm comment:             } else {
+                        // Tạm comment:                 tangToDelete.append(li);
+                        // Tạm comment:             }
+                        // Tạm comment:         });
+                        // Tạm comment:     }
+                        // Tạm comment: });
+                        // Tạm set empty vì comment ajax
+                    });
+                    // Modal trạng thái
+                    $(".status-link").on("click", function (e) {
+                        e.preventDefault();
+                        const maTang = $(this).data("id");
+                        const status = $(this).data("status");
+                        $("#statusId").val(maTang);
+                        $("#currentStatus").text(status ? "Bật" : "Tắt");
+                        $("#statusSelect").val(status ? "true" : "false");
+                        $("#statusModal").addClass("show");
+                    });
+                    $("#updateStatusBtn").on("click", function () {
+                        const formData = $("#statusForm").serialize();
+                        const maTang = $("#statusId").val();
+                        const newStatus = $("#statusSelect").val() === "true";
+                        $.ajax({
+                            url: "@Url.Action("ChangeStatus", "Tang")",
+                            type: "POST",
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    const statusLink = $(`a[data-id="${maTang}"]`);
+                                    statusLink.text(newStatus ? "Bật" : "Tắt");
+                                    statusLink.removeClass("status-on status-off").addClass(newStatus ? "status-on" : "status-off");
+                                    statusLink.attr("data-status", newStatus);
+                                    $("#statusModal").removeClass("show");
+                                } else {
+                                    alert("Có lỗi xảy ra: " + response.message);
+                                }
+                            },
+                            error: function () {
+                                alert("Lỗi khi gửi yêu cầu cập nhật trạng thái.");
+                            }
+                        });
+                    });
+                    // Cập nhật tòa nhà
+                    $("#updateToaNhaBtn").on("click", function () {
+                        $("#updateToaNhaModal").addClass("show");
+                        const selectedItems = $(".select-item:checked");
+                        const selectedIds = [];
+                        selectedItems.each(function () {
+                            selectedIds.push($(this).val());
+                        });
+                        $("#selectedTangMaTang").val(selectedIds.join(","));
+                        $.ajax({
+                            url: "@Url.Action("LayToaNhaHienThi", "Tang")",
+                            type: "GET",
+                            success: function (toaNhas) {
+                                const select = $("#newToaNhaMaToaNha");
+                                select.empty();
+                                toaNhas.forEach(toaNha => {
+                                    select.append(`<option value="${toaNha.maToaNha}">${toaNha.tenToaNha}</option>`);
+                                });
+                            },
+                            error: function () {
+                                alert("Không thể tải danh sách tòa nhà.");
+                            }
+                        });
+                    });
+                    $("#updateToaNhaForm").on("submit", function (e) {
+                        e.preventDefault();
+                        const formData = $(this).serialize();
+                        $.ajax({
+                            url: "@Url.Action("CapNhatToaNha", "Tang")",
+                            type: "POST",
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    response.updatedTang.forEach(tang => {
+                                        const row = $(`tr[data-product-id="${tang.maTang}"]`);
+                                        row.find("td:nth-child(4)").text(tang.toaNhaMoi);
+                                    });
+                                    $("#updateToaNhaModal").removeClass("show");
+                                    $("#thongBaoTinNhan").text(response.message);
+                                    const danhSach = $("#danhSachCapNhat");
+                                    danhSach.empty();
+                                    response.updatedTang.forEach(tang => {
+                                        danhSach.append(`
+                                            <li>ID: ${tang.maTang} - ${tang.tenTang}: ${tang.toaNhaCu} → ${tang.toaNhaMoi}</li>
+                                        `);
+                                    });
+                                    $("#thongBaoModal").addClass("show");
+                                } else {
+                                    alert("Có lỗi xảy ra: " + response.message);
+                                }
+                            },
+                            error: function () {
+                                alert("Lỗi khi gửi yêu cầu cập nhật tòa nhà.");
+                            }
+                        });
+                    });
+                    // Cập nhật trạng thái
+        $("#updateTrangThaiBtn").on("click", function () {
+            $("#updateTrangThaiModal").addClass("show");
+            const selectedItems = $(".select-item:checked");
+            const selectedIds = [];
+            selectedItems.each(function () {
+                selectedIds.push($(this).val());
+            });
+            $("#selectedTangMaTangTrangThai").val(selectedIds.join(","));
+        });
+        $("#updateTrangThaiForm").on("submit", function (e) {
+            e.preventDefault();
+            const formData = $(this).serialize();
+            $.ajax({
+                url: "@Url.Action("CapNhatTrangThai", "Tang")",
+                type: "POST",
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        response.updatedTang.forEach(tang => {
+                            const row = $(`tr[data-product-id="${tang.maTang}"]`);
+                            const statusLink = row.find(".status-link");
+                            statusLink.text(tang.trangThaiMoi);
+                            statusLink.removeClass("status-on status-off").addClass(tang.trangThaiMoi === "Bật" ? "status-on" : "status-off");
+                            statusLink.attr("data-status", tang.trangThaiMoi === "Bật");
+                        });
+                        $("#updateTrangThaiModal").removeClass("show");
+                        $("#thongBaoTinNhan").text(response.message);
+                        const danhSach = $("#danhSachCapNhat");
+                        danhSach.empty();
+                        response.updatedTang.forEach(tang => {
+                            danhSach.append(`
+                                <li>ID: ${tang.maTang} - ${tang.tenTang}: ${tang.trangThaiCu} → ${tang.trangThaiMoi}</li>
+                            `);
+                        });
+                        $("#thongBaoModal").addClass("show");
+                    } else {
+                        alert("Có lỗi xảy ra: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Lỗi khi gửi yêu cầu cập nhật trạng thái.");
+                }
+            });
+        });
+                    // Đóng modal
+                    $("[data-modal-close]").on("click", function () {
+                        $(this).closest(".modal").removeClass("show");
+                    });
+                    // Đóng modal khi click bên ngoài
+                    $(".modal").on("click", function (e) {
+                        if ($(e.target).hasClass("modal")) {
+                            $(this).removeClass("show");
+                        }
+                    });
+                });
+    </script>
+}

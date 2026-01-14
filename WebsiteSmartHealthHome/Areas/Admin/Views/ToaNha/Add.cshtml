@@ -1,0 +1,45 @@
+﻿@*Areas/Admin/Views/ToaNha/Add.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.ToaNha
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Thêm Tòa Nhà";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_ToaNha.css">
+<h2 class="content-title">Thêm Tòa Nhà</h2>
+<form asp-action="Add" asp-controller="ToaNha" method="post" enctype="multipart/form-data">
+    <div class="form-group">
+        <label asp-for="TenToaNha" class="form-label">Tên Tòa Nhà</label>
+        <input asp-for="TenToaNha" class="form-input" />
+        <span asp-validation-for="TenToaNha" class="error-message"></span>
+    </div>
+    <div class="action-bar">
+        <button type="submit" class="action-btn confirm-btn">Thêm</button>
+    </div>
+</form>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("form").validate({
+                rules: {
+                    TenToaNha: {
+                        required: true,
+                        minlength: 2
+                    }
+                },
+                messages: {
+                    TenToaNha: {
+                        required: "Vui lòng nhập tên tòa nhà.",
+                        minlength: "Tên tòa nhà phải có ít nhất 2 ký tự."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+        });
+    </script>
+}

@@ -1,0 +1,8 @@
+﻿@*Areas/Admin/Views/Delete.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyTTTT_MucTT.TTTTvaMucTT
+<h2>Xóa Thanh Toán Tối Thiểu Và Mức Thanh Toán</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaMucTT" />
+	<p>Bạn có chắc chắn muốn xóa @Model.Ten?</p>
+	<button type="submit" class="btn btn-danger">Xóa</button>
+</form>

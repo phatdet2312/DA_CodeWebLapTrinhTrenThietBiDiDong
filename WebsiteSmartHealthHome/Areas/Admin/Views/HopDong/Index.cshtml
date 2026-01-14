@@ -1,0 +1,298 @@
+﻿@*Areas/Admin/Views/HopDong/Index.cshtml*@
+
+@model IEnumerable<WebsiteSmartHealthHome.Models.QuanLyHopDong.HopDong>
+@{
+    ViewData["Title"] = "Danh Sách Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HopDong.css">
+
+<h2 class="content-title">Danh Sách Hợp Đồng</h2>
+
+<!-- Khu vực tìm kiếm -->
+<div class="search-container">
+    <form asp-action="Index" asp-controller="HopDong" method="get">
+        <div class="search-wrapper">
+            <input type="text" id="nhapTuKhoa" name="tuKhoaTimKiem" class="search-input"
+                   placeholder="Tìm kiếm theo tên khách hàng hoặc căn hộ..." value="@ViewData["tuKhoaTimKiem"]" autocomplete="off" />
+            <input type="hidden" name="chonTrangThai" value="@ViewData["chonTrangThai"]" />
+            <button type="submit" class="search-btn">Tìm</button>
+        </div>
+        <div id="danhSachGoiY" class="suggestions"></div>
+    </form>
+</div>
+
+<!-- Thông báo -->
+@if (ViewBag.KetQuaTimKiem != null)
+{
+    <p class="alert alert-error">@ViewBag.KetQuaTimKiem</p>
+}
+@if (TempData["Message"] != null)
+{
+    <p class="alert alert-success">@TempData["Message"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p class="alert alert-error">@TempData["Error"]</p>
+}
+
+<!-- Nút Thêm -->
+<div class="action-bar">
+    <form asp-action="Add" asp-controller="HopDong" method="get">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="action-btn add-btn">Thêm hợp đồng mới</button>
+    </form>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="table-container">
+    <form asp-action="XoaNhieuHopDong" asp-controller="HopDong" method="post" id="hopDongForm">
+        @Html.AntiForgeryToken()
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" /></th>
+                    <th>Mã HD</th>
+                    <th>Khách Hàng</th>
+                    <th>Căn Hộ</th>
+                    <th>Tầng</th>
+                    <th>Loại HD</th>
+                    <th>Vai Trò</th>
+                    <th>Giá trị</th>
+                    <th style="min-width: 160px;">Thời gian</th>
+                    <th>Ảnh HD</th>
+                    <th>Trạng Thái</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hd in Model)
+                {
+                    <tr data-hopdong-id="@hd.MaHopDong">
+                        <td><input type="checkbox" class="select-item" name="selectedHopDongMaHD" value="@hd.MaHopDong" /></td>
+                        <td>@hd.MaHopDong</td>
+                        <td>@(hd.KhachHang?.TenKH ?? "Chưa có")</td>
+                        <td>@(hd.CanHo?.TenCanHo ?? "Chưa có")</td>
+                        <td>@(hd.CanHo?.Tang?.TenTang + "->" + hd.CanHo?.Tang?.ToaNha.TenToaNha)</td>
+                        <td>@(hd.LoaiHopDong?.TenLoai ?? "Chưa chọn")</td>
+                        <td>@(hd.VaiTroHD?.TenVaiTro ?? "Chưa chọn")</td>
+                        <td class="price-column text-right">
+                           
+                            @if (hd.GiaTriCanHo.HasValue && hd.GiaThoaThuan.HasValue && hd.GiaThoaThuan != hd.GiaTriCanHo)
+                            {
+                                <div class="price-sub">
+                                    <span class="price-label">Gốc:</span>
+                                    <span class="price-original">@hd.GiaTriCanHo.Value.ToString("#,##0")</span>
+                                </div>
+                                <div class="price-main">@(hd.GiaThoaThuan?.ToString("#,##0") ?? "-")</div>
+                                @if (hd.GiaThoaThuan < hd.GiaTriCanHo)
+                                {
+                                    var discount = (hd.GiaTriCanHo.Value - hd.GiaThoaThuan.Value) * 100.0 / hd.GiaTriCanHo.Value;
+                                    <div class="price-discount">
+                                        Giảm @discount.ToString("F1")%
+                                    </div>
+                                }
+                            }
+                            else if (hd.GiaTriCanHo.HasValue && !hd.GiaThoaThuan.HasValue)
+                            {
+                                <div class="price-sub text-muted">Chưa thỏa thuận</div>
+                            }
+                        </td>
+                        <td class="text-left">
+                            <div class="time-column">
+                                <div><strong>Lập:</strong> @hd.NgayLap.ToString("dd/MM/yyyy")</div>
+                                <div><strong>Xử lý:</strong> @(hd.NgayXuLyDuKien?.ToString("dd/MM/yyyy") ?? "-")</div>
+                                <div><strong>Hiệu lực:</strong> @(hd.NgayHieuLuc?.ToString("dd/MM/yyyy") ?? "-")</div>
+                                <div><strong>Hết hạn:</strong> @(hd.NgayHetHan?.ToString("dd/MM/yyyy") ?? "-")</div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(hd.UrlAnhHD))
+                            {
+                                <img src="@hd.UrlAnhHD" alt="Ảnh hợp đồng" class="product-image" />
+                            }
+                            else
+                            {
+                                <span>Không có ảnh</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="#" class="status-link @(hd.TrạngThaiHD == true ? "status-on" : "status-off")"
+                               data-id="@hd.MaHopDong" data-status="@hd.TrạngThaiHD">
+                                @(hd.TrạngThaiHD == true ? "Bật" : "Tắt")
+                            </a>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="Display" asp-route-id="@hd.MaHopDong" class="action-link view-link">Xem</a>
+                                <a asp-action="Update" asp-route-id="@hd.MaHopDong" class="action-link edit-link">Sửa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+
+    <!-- Thanh cố định -->
+    <!-- Thanh cố định -->
+    <div class="fixed-bar">
+        <form asp-action="Index" asp-controller="HopDong" method="get" id="filterForm">
+            <input type="hidden" name="tuKhoaTimKiem" value="@Html.Encode(ViewData["tuKhoaTimKiem"])" />
+            <select name="chonTrangThai" onchange="this.form.submit()" class="filter-select">
+                <option value="batHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "batHienThi" ? "selected" : null)">Hợp đồng bật hiển thị</option>
+                <option value="tatHienThi" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatHienThi" ? "selected" : null)">Hợp đồng tắt hiển thị</option>
+                <option value="tatCa" selected="@(ViewData["chonTrangThai"]?.ToString() == "tatCa" ? "selected" : null)">Tất cả hợp đồng</option>
+            </select>
+            <select name="chonLoaiHD" onchange="this.form.submit()" class="filter-select">
+                <option value="" selected="@(ViewData["chonLoaiHD"] == null ? "selected" : null)">Tất cả loại hợp đồng</option>
+                @foreach (var loai in ViewBag.LoaiHopDongs)
+                {
+                    <option value="@loai.MaLoaiHD" selected="@(ViewData["chonLoaiHD"]?.ToString() == loai.MaLoaiHD.ToString() ? "selected" : null)">@loai.TenLoai</option>
+                }
+            </select>
+            <select name="chonVaiTroHD" onchange="this.form.submit()" class="filter-select">
+                <option value="" selected="@(ViewData["chonVaiTroHD"] == null ? "selected" : null)">Tất cả vai trò</option>
+                @foreach (var vaiTro in ViewBag.VaiTroHDs)
+                {
+                    <option value="@vaiTro.MaVaitroHD" selected="@(ViewData["chonVaiTroHD"]?.ToString() == vaiTro.MaVaitroHD.ToString() ? "selected" : null)">@vaiTro.TenVaiTro</option>
+                }
+            </select>
+            <select name="sapXepNgayLap" onchange="this.form.submit()" class="filter-select">
+                <option value="macDinh" selected="@(ViewData["sapXepNgayLap"]?.ToString() == "macDinh" ? "selected" : null)">Ngày lập: Mặc định</option>
+                <option value="moiNhat" selected="@(ViewData["sapXepNgayLap"]?.ToString() == "moiNhat" ? "selected" : null)">Mới nhất trước</option>
+                <option value="cuNhat" selected="@(ViewData["sapXepNgayLap"]?.ToString() == "cuNhat" ? "selected" : null)">Cũ nhất trước</option>
+            </select>
+            <select name="sapXepNgayXuLy" onchange="this.form.submit()" class="filter-select">
+                <option value="macDinh" selected="@(ViewData["sapXepNgayXuLy"]?.ToString() == "macDinh" ? "selected" : null)">Ngày xử lý: Mặc định</option>
+                <option value="somNhat" selected="@(ViewData["sapXepNgayXuLy"]?.ToString() == "somNhat" ? "selected" : null)">Sớm nhất trước</option>
+                <option value="treNhat" selected="@(ViewData["sapXepNgayXuLy"]?.ToString() == "treNhat" ? "selected" : null)">Trễ nhất trước</option>
+            </select>
+        </form>
+        <button type="button" class="action-btn update-btn" id="updateTrangThaiBtn" disabled>Cập nhật trạng thái</button>
+        <button type="button" class="action-btn delete-btn" id="deleteSelectedBtn" disabled>Xóa</button>
+    </div>
+</div>
+
+<!-- Modal xóa nhiều -->
+<div class="modal" id="confirmDeleteModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa các hợp đồng đã chọn không?</p>
+                <ul id="hopDongToDelete"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="hopDongForm" class="modal-btn delete-btn">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal cập nhật trạng thái -->
+<div class="modal" id="updateTrangThaiModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái</h5>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateTrangThaiForm" method="post" asp-action="CapNhatTrangThai">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="selectedHopDongMaHD" id="selectedHopDongMaHD" />
+                    <p>Các hợp đồng được chọn sẽ được cập nhật trạng thái.</p>
+                    <select name="newTrangThai" class="filter-select">
+                        <option value="true">Bật</option>
+                        <option value="false">Tắt</option>
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="submit" form="updateTrangThaiForm" class="modal-btn confirm-btn">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const nhapTuKhoa = $("#nhapTuKhoa");
+            const danhSachGoiY = $("#danhSachGoiY");
+
+            nhapTuKhoa.on("input", function () {
+                const tuKhoa = $(this).val().trim();
+                const filter = "@ViewData["chonTrangThai"]";
+                if (tuKhoa.length > 0) {
+                    $.ajax({
+                        url: "@Url.Action("SearchSuggestions", "HopDong")",
+                        data: { term: tuKhoa, chonTrangThai: filter },
+                        success: function (data) {
+                            danhSachGoiY.empty();
+                            if (data.length > 0) {
+                                data.forEach(hd => {
+                                    danhSachGoiY.append(`
+                                        <div class="suggestion-item">
+                                            <img src="${hd.urlAnhHD || '/images/noimage.png'}" class="suggestion-image" />
+                                            <div>
+                                                <strong>${hd.tenKH || 'Chưa có KH'}</strong><br/>
+                                                <small>Căn hộ: ${hd.tenCanHo || 'Chưa có'}</small>
+                                            </div>
+                                        </div>
+                                    `);
+                                });
+                                danhSachGoiY.addClass("show");
+                            } else {
+                                danhSachGoiY.removeClass("show");
+                            }
+                        }
+                    });
+                } else {
+                    danhSachGoiY.removeClass("show");
+                }
+            });
+
+            $("#selectAll").on("change", function () {
+                $(".select-item").prop("checked", this.checked);
+                toggleButtons();
+            });
+            $(".select-item").on("change", toggleButtons);
+
+            function toggleButtons() {
+                const checked = $(".select-item:checked").length > 0;
+                $("#updateTrangThaiBtn, #deleteSelectedBtn").prop("disabled", !checked);
+            }
+
+            $("#deleteSelectedBtn").on("click", function () {
+                const list = $("#hopDongToDelete");
+                list.empty();
+                $(".select-item:checked").each(function () {
+                    const row = $(this).closest("tr");
+                    const ma = row.find("td:nth-child(2)").text();
+                    const kh = row.find("td:nth-child(3)").text();
+                    list.append(`<li>Mã: ${ma} - KH: ${kh}</li>`);
+                });
+                $("#confirmDeleteModal").addClass("show");
+            });
+
+            $("#updateTrangThaiBtn").on("click", function () {
+                const ids = $(".select-item:checked").map((_, el) => $(el).val()).get();
+                $("#selectedHopDongMaHD").val(ids.join(","));
+                $("#updateTrangThaiModal").addClass("show");
+            });
+
+            $("[data-modal-close], .modal-close, .modal").on("click", function (e) {
+                if ($(e.target).hasClass("modal") || $(e.target).is("[data-modal-close], .modal-close")) {
+                    $(this).closest(".modal").removeClass("show");
+                }
+            });
+        });
+    </script>
+}

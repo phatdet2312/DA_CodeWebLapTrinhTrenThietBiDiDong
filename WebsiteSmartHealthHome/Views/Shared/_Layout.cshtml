@@ -1,0 +1,713 @@
+﻿@*/Views/Shared/_Layout.cshtml    layout chung cho giao diện người dùng*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechTrend</title>
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700&display=swap" />
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons@latest/iconfont/tabler-icons.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/Layout_Web.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Layout_Chatbox.css" asp-append-version="true" />
+
+    <link href="/css/Logo_Load.css" rel="stylesheet" asp-append-version="true">
+    @RenderSection("Styles", required: false)
+    <!-- Hiển thị loading ngay khi trang bắt đầu tải -->
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/js/loading.js"></script>
+    <script>
+        // Hiển thị loading ngay khi trang bắt đầu tải
+        $(document).ready(function () {
+            toggleLoading(true, '.site-main');
+        });
+    </script>
+
+
+</head>
+<body>
+    @await Html.PartialAsync("_Loading")
+    <!-- Header -->
+    <!-- HEADER SIÊU CAO CẤP 2025 -->
+    <header class="luxury-header">
+        <div class="container-fluid px-4">
+            <div class="header-inner">          
+                <!-- Logo -->
+                <a href="/" class="logo-brand">
+                    <img src="/images/logo/logo_dangnhap.PNG" alt="Logo" />
+                    <span class="brand-name">Nhóm 11</span>
+                </a>
+
+                <!-- Navigation - Căn giữa đẹp -->
+                <nav class="main-navigation">
+                    <button class="nav-scroll-btn nav-scroll-left">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    <div class="nav-scroll-container">
+                        <ul class="nav-menu">
+                            <li><a href="/" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Trang Chủ</a></li>
+                            <li><a href="/KhamPha/Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "KhamPha" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Khám phá</a></li>
+
+                            @if (ViewBag.DaCoHopDong == true)
+                            {
+                                <li><a href="/Home/DichVu" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "DichVu" ? "active" : "")">Dịch Vụ</a></li>
+                                <li><a href="/Home/ThanhToanHopDong" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "ThanhToanHopDong" ? "active" : "")">Hợp đồng</a></li>
+
+                            }
+                            <li><a href="/QuanLyLich/Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "QuanLyLich" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Lịch</a></li>
+                            <li><a href="/Home/LienHe" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "LienHe" ? "active" : "")">Liên Hệ</a></li>
+                            <li><a href="/Chat" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Chat" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Chat</a></li>
+                        </ul>
+                    </div>
+
+                    <button class="nav-scroll-btn nav-scroll-right">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </nav>
+
+                <!-- Right Actions: Tìm kiếm + User + Giỏ hàng -->
+                <div class="header-actions">
+                    <!-- Search Bar - Luôn rộng đẹp -->
+                    <form asp-action="SanPhams" asp-controller="Home" method="get" class="search-form" id="searchForm">
+                        <div class="search-wrapper">
+                            <input type="text" name="tuKhoaTimKiem" placeholder="Tìm kiếm dịch vụ, sản phẩm..." class="search-input" autocomplete="off" />
+                            <button type="button" class="voice-btn" id="micButton">
+                                <i class="bi bi-mic-fill"></i>
+                            </button>
+                            <button type="submit" class="search-btn">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                        <div id="danhSachGoiY" class="search-dropdown"></div>
+                    </form>
+
+                    <!-- User & Cart -->
+                    <div class="user-actions">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <div class="user-menu">
+                                <img src="@(ViewBag.AvatarUrl ?? "/images/avatars/default.jpg")" alt="Avatar" class="user-avatar" />
+                                <span class="user-name">@ViewBag.HoTen</span>
+                                <div class="user-dropdown">
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Employee") || User.IsInRole("Company"))
+                                    {
+                                        <a href="/Admin/Admin/Index" class="mobile-nav-link">
+                                            <i class="bi bi-speedometer2"></i> Quản Trị
+                                        </a>
+                                    }
+                                    <a href="/Identity/Account/Manage">Quản lý tài khoản</a>
+                                    <a href="#" id="logoutButton">Đăng xuất</a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="/Identity/Account/Login" class="login-btn">Đăng nhập</a>
+                        }
+
+                        <a href="/ShoppingCart" class="cart-btn">
+                            <i class="bi bi-bag-fill"></i>
+                            <span class="cart-badge">@(ViewBag.SoLuongGioHang ?? 0)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="mobile-menu-btn">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- MOBILE MENU OVERLAY – SIÊU ĐẸP 2025 -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+        <div class="mobile-menu-content">
+            <div class="mobile-menu-header">
+                <a href="/" class="logo-brand">
+                    <img src="/images/logo/logo_dangnhap.PNG" alt="Logo" />
+                    <span class="brand-name">Nhóm 11</span>
+                </a>
+                <button class="mobile-menu-close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <nav class="mobile-nav">
+                <ul class="mobile-nav-list">
+                    <li><a href="/" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Trang Chủ</a></li>
+                    <li><a href="/KhamPha/Index" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">Khám phá</a></li>
+                    @if (ViewBag.DaCoHopDong == true)
+                    {
+                        <li><a href="/Home/DichVu" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "DichVu" ? "active" : "")">Dịch Vụ</a></li>
+                    }
+                    <li><a href="/HoaDon/DanhSachHoaDon" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "DanhSachHoaDon" ? "active" : "")">Hoá Đơn</a></li>
+                    <li><a href="/Home/LienHe" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "LienHe" ? "active" : "")">Liên Hệ</a></li>
+                    <li><a href="/Chat" class="mobile-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Chat" ? "active" : "")">Chat</a></li>
+                </ul>
+            </nav>
+            <div class="mobile-user-actions">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="mobile-user-info">
+                        <img src="@(ViewBag.AvatarUrl ?? "/images/avatars/default.jpg")" alt="Avatar" class="user-avatar" />
+                        <span>@ViewBag.HoTen</span>
+                    </div>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Employee") || User.IsInRole("Company"))
+                    {
+                        <a href="/Admin/Admin/Index" class="mobile-nav-link">
+                            <i class="bi bi-speedometer2"></i> Quản Trị
+                        </a>
+                    }
+                    
+                    <a href="/Identity/Account/Manage" class="mobile-nav-link">Quản lý tài khoản</a>
+                    <a href="#" id="mobileLogout" class="mobile-nav-link text-danger">Đăng xuất</a>
+                }
+                else
+                {
+                    <a href="/Identity/Account/Login" class="mobile-login-btn">Đăng nhập</a>
+                }
+            </div>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <main class="site-main has-bg">
+
+        <div class="main-bg">
+            <img src="/images/logo/logo_dangnhap.PNG" alt="Main Background" class="main-bg-img" />
+            <div class="main-overlay"></div>
+        </div>
+        <div class="container-fluid">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Social Sidebar -->
+    <aside class="social-sidebar">
+        <ul class="social-list">
+            <li><a href="#" class="social-link"><i class="fab fa-facebook"></i></a></li>
+            <li><a href="#" class="social-link"><i class="fab fa-x-twitter"></i></a></li>
+            <li><a href="#" class="social-link"><i class="fab fa-instagram-square"></i></a></li>
+            <li><a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a></li>
+            <li><a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a></li>
+        </ul>
+    </aside>
+
+    <!-- Footer -->
+    @if (ViewContext.RouteData.Values["Action"]?.ToString() != "DanhSachHoaDon")
+    {
+        <footer class="site-footer">
+            <div class="container-fluid">
+                <div class="footer-content">
+                    <p>© 2025 TechTrend. All rights reserved. <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a></p>
+                    <ul class="footer-social">
+                        <li><a href="#"><i class="fab fa-facebook"></i></a></li> <!-- Dùng fa-facebook thay fa-facebook-f -->
+                        <li><a href="#"><i class="fab fa-x-twitter"></i></a></li> <!-- Dùng fa-x-twitter thay fa-twitter -->
+                        <li><a href="#"><i class="fab fa-instagram-square"></i></a></li> <!-- Dùng fa-instagram-square cho logo vuông -->
+                    </ul>
+                </div>
+            </div>
+        </footer>
+    }
+
+    <!-- Nút bật chatbox -->
+    <button class="chatbox-open-btn" id="chatboxOpenBtn" style="display: none;">
+        <i class="bi bi-chat-dots"></i>
+    </button>
+    <!-- Chatbox -->
+    <div class="chatbox active" id="chatbox">
+        <div class="chatbox-header">
+            <span>Chat và tư vấn</span>
+            <button class="chatbox-toggle" id="chatboxToggle"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="chatbox-body" id="chatboxBody">
+            <div class="chat-message bot">
+                Xin chào! Tôi là LaLa trợ lý AI, sẵn sàng tư vấn về sản phẩm trong cửa hàng. Bạn muốn hỏi gì nè?
+            </div>
+        </div>
+        <div class="chatbox-footer">
+            <div class="input-group">
+                <input type="text" id="chatInput" class="form-control" placeholder="Nhập câu hỏi..." />
+                <button type="button" id="chatMicButton" class="btn btn-outline-secondary mic-btn">
+                    <i class="bi bi-mic-fill"></i>
+                </button>
+                <button id="sendMessage" class="btn btn-primary"><i class="bi bi-send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="successNotification" class="notification" style="display: none;">
+        Thêm sản phẩm vào giỏ hàng thành công!
+    </div>
+
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">Xác nhận</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có muốn đăng xuất khỏi tài khoản không?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="confirmBtn">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form asp-action="Logout" asp-controller="Identity/Account" method="post" id="logoutForm">
+        @Html.AntiForgeryToken()
+    </form>
+
+
+
+    <!-- Hidden Form for Add to Cart -->
+    <form id="addToCartForm" method="post" action="@Url.Action("AddToCart", "ShoppingCart")" style="display: none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="productId" id="addToCartProductId" />
+        <input type="hidden" name="quantity" value="1" />
+        <input type="hidden" name="returnUrl" id="addToCartReturnUrl" />
+    </form>
+
+
+    <!-- Micro phóng to giữa màn hình -->
+    <div id="largeMicOverlay" class="large-mic-overlay" style="display: none;">
+        <div class="large-mic-container">
+            <i class="bi bi-mic-fill large-mic-icon"></i>
+            <div class="ripple-effect"></div>
+            <div class="ripple-effect ripple-delay-1"></div>
+            <div class="ripple-effect ripple-delay-2"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Ẩn loading khi trang tải xong
+            toggleLoading(false, '.site-main');
+
+            // Search Suggestions
+            const nhapTuKhoa = $("#nhapTuKhoa");
+            const danhSachGoiY = $("#danhSachGoiY");
+                    // MOBILE MENU TOGGLE – SIÊU MƯỢT 2025
+        $(document).on('click', '.mobile-menu-btn', function() {
+            $('#mobileMenuOverlay').addClass('active');
+            $('body').css('overflow', 'hidden');
+        });
+
+        $(document).on('click', '.mobile-menu-close, #mobileMenuOverlay', function(e) {
+            if (e.target === this || $(e.target).hasClass('mobile-menu-close')) {
+                $('#mobileMenuOverlay').removeClass('active');
+                $('body').css('overflow', '');
+            }
+        });
+                // HORIZONTAL MENU SCROLL – SIÊU MƯỢT 2025
+        $(document).ready(function() {
+            const container = $('.nav-scroll-container')[0];
+            const leftBtn = $('.nav-scroll-left');
+            const rightBtn = $('.nav-scroll-right');
+            const nav = $('.main-navigation');
+
+            function updateButtons() {
+                const atStart = container.scrollLeft <= 10;
+                const atEnd = container.scrollLeft >= container.scrollWidth - container.clientWidth - 10;
+
+                nav.toggleClass('can-scroll-left', !atStart);
+                nav.toggleClass('can-scroll-right', !atEnd);
+            }
+
+            leftBtn.on('click', function() {
+                container.scrollBy({ left: -200, behavior: 'smooth' });
+            });
+
+            rightBtn.on('click', function() {
+                container.scrollBy({ left: 200, behavior: 'smooth' });
+            });
+
+            container.addEventListener('scroll', updateButtons);
+            window.addEventListener('resize', updateButtons);
+
+            // Khởi tạo lần đầu
+            setTimeout(updateButtons, 500);
+        });
+        // Mobile logout
+        $(document).on('click', '#mobileLogout', function(e) {
+            e.preventDefault();
+            $('#logoutButton').click();
+        });
+            nhapTuKhoa.on("input", function () {
+                const tuKhoa = $(this).val().trim();
+                // Lấy giá trị bộ lọc, mặc định là rỗng nếu không có
+                const chonDanhMuc = $('select[name="chonDanhMuc"]').val() || "";
+                const chonKho = $('select[name="chonKho"]').val() || "";
+                const sapXepGia = $('select[name="sapXepGia"]').val() || "macDinh";
+
+                if (tuKhoa.length > 0) {
+                    $.ajax({
+                        url: "@Url.Action("SearchSuggestions", "Home")",
+                        type: "GET",
+                        data: {
+                            term: tuKhoa,
+                            chonDanhMuc: chonDanhMuc,
+                            chonKho: chonKho,
+                            sapXepGia: sapXepGia
+                        },
+                        success: function (danhSach) {
+                            danhSachGoiY.empty();
+                            if (danhSach.length > 0) {
+                                danhSach.forEach(sanPham => {
+                                    danhSachGoiY.append(`
+                                        <a href="/Home/ChiTietSanPham?id=${sanPham.maSP}" class="dropdown-item d-flex align-items-center">
+                                            <img src="${sanPham.urlAnh}" alt="${sanPham.tenSP}" style="width: 3rem; height: 3rem; margin-right: 0.6rem;" />
+                                            <div>
+                                                <strong>${sanPham.tenSP}</strong><br/>
+                                                <small>${sanPham.gia.toLocaleString()} VND</small>
+                                            </div>
+                                        </a>
+                                    `);
+                                });
+                                danhSachGoiY.addClass("show");
+                            } else {
+                                danhSachGoiY.removeClass("show");
+                            }
+                        },
+                        error: function () {
+                            danhSachGoiY.empty().removeClass("show");
+                        }
+                    });
+                } else {
+                    danhSachGoiY.empty().removeClass("show");
+                }
+            });
+
+            $(document).click(function (e) {
+                if (!nhapTuKhoa.is(e.target) && !danhSachGoiY.is(e.target) && danhSachGoiY.has(e.target).length === 0) {
+                    danhSachGoiY.removeClass("show");
+                }
+            });
+
+            // Logout Modal
+            const logoutButton = document.getElementById('logoutButton');
+            const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logoutModal.show();
+                });
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', function() {
+                     toggleLoading(true, '.site-main'); // Hiển thị loading, làm mờ .admin-layout
+                    $.ajax({
+                        url: '/Identity/Account/Logout',
+                        type: 'POST',
+                        data: $('#logoutForm').serialize(),
+                        success: function() {
+                             toggleLoading(false, '.site-main'); // Ẩn loading
+                            location.reload();
+                        },
+                        error: function() {
+                            toggleLoading(false, '.site-main'); // Ẩn loading
+                            alert('Đăng xuất thất bại. Vui lòng thử lại.');
+                        }
+                    });
+                    logoutModal.hide();
+                });
+            }
+
+            // Add to Cart
+        $(document).on('click', '.add-to-cart', function(e) {
+            e.preventDefault();
+            var productId = $(this).data('product-id');
+            var returnUrl = window.location.pathname;
+            var isAuthenticated = @User.Identity.IsAuthenticated.ToString().ToLower();
+
+            if (!isAuthenticated) {
+                window.location.href = '@Url.Action("AddToCart", "ShoppingCart")' + '?returnUrl=' + encodeURIComponent(returnUrl);
+            } else {
+                var token = $('#logoutForm input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("AddToCart", "ShoppingCart")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: 1,
+                        '__RequestVerificationToken': token
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            $('#successNotification').fadeIn(500).delay(2000).fadeOut(500);
+                            var cartIcon = $('.bi-cart-fill');
+                            cartIcon.attr('data-count', response.cartCount);
+                            $('.cart-count').text(response.cartCount);
+                            if (response.cartCount > 0) {
+                                $('.cart-count').show();
+                            } else {
+                                $('.cart-count').hide();
+                            }
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX error:', error);
+                        alert('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng.');
+                    }
+                });
+            }
+        });
+
+            // Mobile Menu Toggle
+            $('.mobile-toggle').click(function() {
+                $('.main-nav').toggleClass('active');
+            });
+
+                // Chatbox Toggle (ẩn chatbox)
+        $('#chatboxToggle').click(function() {
+            $('#chatbox').removeClass('active'); // Ẩn chatbox
+            $('#chatboxOpenBtn').show(); // Hiển thị nút bật
+        });
+
+        // Mở lại chatbox
+        $('#chatboxOpenBtn').click(function() {
+            $('#chatbox').addClass('active'); // Hiển thị chatbox
+            $('#chatboxOpenBtn').hide(); // Ẩn nút bật
+        });
+
+                    // Send Message
+        $('#sendMessage').click(function() {
+            var message = $('#chatInput').val().trim();
+            if (message !== '') {
+                // Thêm tin nhắn người dùng vào chatbox
+                $('#chatboxBody').append(`
+                    <div class="chat-message user">${message}</div>
+                `);
+                $('#chatInput').val('');
+
+                // Gửi yêu cầu đến server
+                $.ajax({
+                    url: '@Url.Action("ChatWithGemini", "Home")',
+                    type: 'POST',
+                    data: { message: message },
+                    success: function(response) {
+                        if (response.success) {
+                            // Phân tích phản hồi để tìm sản phẩm
+                            var responseText = response.response;
+                            var productRegex = /\[PRODUCT\](.*?)\[\/PRODUCT\]/g;
+                            var products = [];
+                            var match;
+
+                            // Tìm tất cả các sản phẩm trong phản hồi
+                            while ((match = productRegex.exec(responseText)) !== null) {
+                                var productData = match[1].split('|');
+                                var product = {};
+                                productData.forEach(function(item) {
+                                    var [key, value] = item.split(':');
+                                    product[key] = value;
+                                });
+                                products.push(product);
+                            }
+
+                            // Loại bỏ các tag [PRODUCT]...[/PRODUCT] khỏi phản hồi
+                            var cleanText = responseText.replace(productRegex, '').trim();
+
+                            // Hiển thị văn bản không liên quan đến sản phẩm (nếu có)
+                            if (cleanText) {
+                                $('#chatboxBody').append(`
+                                    <div class="chat-message bot">${cleanText}</div>
+                                `);
+                            }
+
+                            // Hiển thị thẻ sản phẩm
+                            products.forEach(function(product) {
+                                $('#chatboxBody').append(`
+                                    <div class="chat-product-card">
+                                        <img src="${product.urlAnh}" alt="${product.tenSP}" class="chat-product-img" />
+                                        <div class="chat-product-info">
+                                            <h6 class="chat-product-name">${product.tenSP}</h6>
+                                            <p class="chat-product-category">Danh mục: ${product.danhMuc}</p>
+                                            <p class="chat-product-price">Giá: ${Number(product.gia).toLocaleString()} VND</p>
+                                            <a href="/Home/ChiTietSanPham?id=${product.maSP}" class="btn chat-product-detail-btn">Chi tiết</a>
+                                        </div>
+                                    </div>
+                                `);
+                            });
+
+                            // Cuộn xuống dưới cùng
+                            $('#chatboxBody').scrollTop($('#chatboxBody')[0].scrollHeight);
+                        } else {
+                            $('#chatboxBody').append(`
+                                <div class="chat-message bot">${response.message}</div>
+                            `);
+                            $('#chatboxBody').scrollTop($('#chatboxBody')[0].scrollHeight);
+                        }
+                    },
+                    error: function() {
+                        $('#chatboxBody').append(`
+                            <div class="chat-message bot">Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.</div>
+                        `);
+                        $('#chatboxBody').scrollTop($('#chatboxBody')[0].scrollHeight);
+                    }
+                });
+            }
+        });
+
+            // Gửi tin nhắn khi nhấn Enter
+            $('#chatInput').keypress(function(e) {
+                if (e.which == 13) {
+                    $('#sendMessage').click();
+                }
+            });
+        });
+
+
+                // Tìm kiếm bằng giọng nói
+        $('#micButton').click(function() {
+            // Hiển thị micro phóng to
+            $('#largeMicOverlay').fadeIn(300);
+
+            // Kiểm tra hỗ trợ micro của trình duyệt
+
+            if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+                alert('Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Chrome hoặc Edge.');
+                $('#micButton').prop('disabled', true);
+                return;
+            }
+            // Tạo công cụ nhận diện giọng nói
+            const nhanDien = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            nhanDien.lang = 'vi-VN';
+
+            // Thêm lớp CSS để đổi màu nút mic trong thanh tìm kiếm
+            $(this).addClass('listening');
+
+            // Bắt đầu nghe giọng nói
+            nhanDien.start();
+
+            // Khi nhận được kết quả giọng nói
+            nhanDien.onresult = e => {
+                let vanBan = e.results[0][0].transcript;
+                if (vanBan.endsWith('.')) {
+                    vanBan = vanBan.slice(0, -1);
+                }
+                $('#nhapTuKhoa').val(vanBan);
+                $('#micButton').removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300); // Ẩn micro phóng to
+                $('#searchButton').click();
+            };
+
+            // Khi dừng nghe
+            nhanDien.onend = () => {
+                $(this).removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300); // Ẩn micro phóng to
+            };
+
+            // Khi xảy ra lỗi
+            nhanDien.onerror = () => {
+                $(this).removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300); // Ẩn micro phóng to
+            };
+
+            // Dừng nhận diện giọng nói khi nhấp vào bất kỳ đâu trên màn hình
+            $(document).on('click.speechRecognition', function(e) {
+            // Kiểm tra xem nhấp chuột có phải trên nút mic hay không
+                if (!$(e.target).closest('#micButton').length) {
+                    nhanDien.stop(); // Dừng nhận diện giọng nói
+                    $('#micButton').removeClass('listening');
+                    $('#largeMicOverlay').fadeOut(300); // Ẩn micro phóng to
+                // Gỡ bỏ sự kiện này để tránh lặp lại
+                    $(document).off('click.speechRecognition');
+                }
+            });
+        });
+
+                // Chatbox speech recognition
+        $('#chatMicButton').click(function() {
+            // Hiển thị micro phóng to
+            $('#largeMicOverlay').fadeIn(300);
+
+            // Kiểm tra hỗ trợ micro của trình duyệt
+            if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+                alert('Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Chrome hoặc Edge.');
+                $('#chatMicButton').prop('disabled', true);
+                $('#largeMicOverlay').fadeOut(300);
+                return;
+            }
+
+            // Tạo công cụ nhận diện giọng nói
+            const nhanDien = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            nhanDien.lang = 'vi-VN';
+
+            // Thêm lớp CSS để đổi màu nút mic trong chatbox
+            $(this).addClass('listening');
+
+            // Bắt đầu nghe giọng nói
+            nhanDien.start();
+
+            // Khi nhận được kết quả giọng nói
+            nhanDien.onresult = e => {
+                let vanBan = e.results[0][0].transcript;
+                if (vanBan.endsWith('.')) {
+                    vanBan = vanBan.slice(0, -1);
+                }
+                $('#chatInput').val(vanBan);
+                $('#chatMicButton').removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300);
+                $('#sendMessage').click(); // Gửi tin nhắn tự động
+            };
+
+            // Khi dừng nghe
+            nhanDien.onend = () => {
+                $(this).removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300);
+            };
+
+            // Khi xảy ra lỗi
+            nhanDien.onerror = () => {
+                $(this).removeClass('listening');
+                $('#largeMicOverlay').fadeOut(300);
+            };
+
+            // Dừng nhận diện giọng nói khi nhấp vào bất kỳ đâu trên màn hình
+            $(document).on('click.chatSpeechRecognition', function(e) {
+                if (!$(e.target).closest('#chatMicButton').length) {
+                    nhanDien.stop();
+                    $('#chatMicButton').removeClass('listening');
+                    $('#largeMicOverlay').fadeOut(300);
+                    $(document).off('click.chatSpeechRecognition');
+                }
+            });
+        });
+
+
+
+    </script>
+
+    <script>
+        // Gửi request mỗi 2 phút 50 giây để giữ trạng thái Online
+        setInterval(function () {
+            fetch('/Home/KeepAlive', {
+                method: 'GET',
+                credentials: 'include' // Gửi cookie session
+            }).catch(err => console.log('Keep-alive failed:', err));
+        }, 50000); // 50 giây
+    </script>
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

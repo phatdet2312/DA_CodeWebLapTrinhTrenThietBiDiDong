@@ -1,0 +1,81 @@
+﻿@* Views/Home/ThanhToanHopDong.cshtml *@
+
+@{
+    ViewData["Title"] = "Hợp Đồng Cư Dân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_ThanhToanHopDong.css" asp-append-version="true" />
+
+<!-- Hero Section -->
+<section class="services-hero">
+    <div class="container-fluid">
+        <div class="hero-content">
+            <h1 class="hero-title">Hợp Đồng & Thanh Toán</h1>
+            <p class="hero-subtitle">Theo dõi và quản lý tất cả các loại thanh toán hợp đồng của bạn</p>
+            <a asp-controller="Home" asp-action="HoaDonHopDong" class="btn-cta">
+                Xem Chi Tiết Hóa Đơn Hợp Đồng
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Contracts Grid -->
+<section class="services-section">
+    <div class="container-fluid">
+        <div class="services-grid" id="contractsGrid">
+            <div class="text-center">
+                <div class="spinner-border text-warning" role="status">
+                    <span class="visually-hidden">Đang tải hợp đồng...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/tabler-icons/tabler-icons.min.js"></script>
+    <script src="~/js/contract-icons.js"></script>
+    <script>
+        $(document).ready(function () {
+            $.get("/Home/GetThanhToanHopDongJson")
+                .done(function (data) {
+                    const grid = $("#contractsGrid");
+                    grid.empty();
+
+                    if (data.length === 0) {
+                        grid.html("<p class='text-center text-muted'>Chưa có loại thanh toán hợp đồng nào được kích hoạt.</p>");
+                        return;
+                    }
+
+                    data.forEach(loai => {
+                        if (!loai.tTHienThi) return;
+
+                        const [iconClass, gradientClass] = getContractIcon(loai.tenLoaiTT);
+
+                        const card = `
+                            <a href="/HoaDonHopDong/ThanhToanHopDong?maLoaiTT=${loai.maLoaiTT}&maCanHo=${loai.maCanHo}&maKyTT=${loai.maKyTT}"
+                               class="service-card-link">
+                                <div class="service-card" data-contract="${loai.tenLoaiTT}">
+                                    <div class="service-icon ${gradientClass}">
+                                        <i class="ti ${iconClass}"></i>
+                                        ${loai.soHoaDonChuaThanhToan > 0 ? `
+                                            <span class="badge-unpaid">${loai.soHoaDonChuaThanhToan}</span>
+                                        ` : ''}
+                                    </div>
+                                    <h3>${loai.tenLoaiTT}</h3>
+                                    <p>${loai.soHoaDonChuaThanhToan > 0
+                                        ? `<strong style="color:#fca5a5;">${loai.soHoaDonChuaThanhToan} kỳ chưa thanh toán</strong>`
+                                        : 'Theo dõi kỳ hạn, hóa đơn và thanh toán'}
+                                    </p>
+                                </div>
+                            </a>
+                        `;
+                        grid.append(card);
+                    });
+                })
+                .fail(function () {
+                    $("#contractsGrid").html("<p class='text-center text-danger'>Lỗi tải dữ liệu hợp đồng.</p>");
+                });
+        });
+    </script>
+}

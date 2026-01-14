@@ -1,0 +1,205 @@
+﻿@*Shared/_LayoutAdmin.cshtml*@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Trang Quản Trị</title>
+    <link rel="stylesheet" href="~/css/Layout_Admin.css">
+    <link rel="stylesheet" href="~/css/GiaoDien_Modal_XacNhan.css">
+    <link href="/css/Logo_Load.css" rel="stylesheet">
+    @RenderSection("Styles", required: false)
+    <!-- Hiển thị loading ngay khi trang bắt đầu tải -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/js/loading.js"></script>
+    <script>
+        // Hiển thị loading ngay khi trang bắt đầu tải
+        $(document).ready(function () {
+            toggleLoading(true, '.content');
+        });
+    </script>
+</head>
+<body>
+    @await Html.PartialAsync("_Loading") 
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+   
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="/Admin/Admin/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")"><strong>Trang Chủ</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/quanlynguoidung/phanquyen" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "QuanLyNguoiDung" ? "active" : "")"><strong>Phân quyền tài khoản</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/QuanLySucKhoe/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "QuanLySucKhoe" ? "active" : "")"><strong>Quản lý sức khỏe cư dân</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/DanhMucNoiThat/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "DanhMucNoiThat" ? "active" : "")"><strong>Danh Mục Nội Thất</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/HienTrang/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "HienTrang" ? "active" : "")"><strong>Hiện trạng</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/ToaNha/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ToaNha" ? "active" : "")"><strong>Tòa nhà</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/Tang/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Tang" ? "active" : "")"><strong>Tầng</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/CanHo/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "CanHo" ? "active" : "")"><strong>căn hộ</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/HopDong/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "HopDong" ? "active" : "")"><strong>Hợp đồng</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/LoaiTTHD/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "LoaiTTHD" ? "active" : "")"><strong>Thanh toán hợp đồng</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/DichVu/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "DichVu" ? "active" : "")"><strong>Dịch vụ</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/PTTT/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "PTTT" ? "active" : "")"><strong>Phương thức thanh toán</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/TTTTvaMucTT/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TTTTvaMucTT" ? "active" : "")"><strong>% Thanh Toán</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/TrangThai/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TrangThai" ? "active" : "")"><strong>Trạng thái</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/ThongKe/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ThongKe" ? "active" : "")"><strong>Thống kê</strong></a>
+                    </li>
+                    <li>
+                        <a href="/Admin/BannerQuangCao/Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "BannerQuangCao" ? "active" : "")"><strong>Banner Quảng Cáo</strong></a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="hamburger">☰</div>
+                <div class="top-bar-user">
+                    <span>Xin chào, <strong> Admin </strong> </span>
+                    <button class="logout-btn" id="logoutButton">Đăng Xuất</button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    
+
+    <!-- Modal Xác Nhận Đăng Xuất -->
+    <div class="modal" id="logoutModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác Nhận Đăng Xuất</h5>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc chắn muốn đăng xuất không?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn" id="confirmLogoutBtn">Xác Nhận</button>
+                    <button type="button" class="modal-btn" id="cancelLogoutBtn">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form ẩn để gửi yêu cầu đăng xuất -->
+    <form id="logoutForm" method="post" action="/Identity/Account/Logout" style="display: none;">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <script>
+        $(document).ready(function () {
+
+            // Ẩn loading khi trang tải xong
+            toggleLoading(false, '.content');
+
+            // JavaScript để xử lý menu responsive (hamburger)
+            const hamburger = $('.hamburger');
+            const sidebar = $('.sidebar');
+            const mainContainer = $('.main-container');
+
+            // Toggle sidebar khi nhấn vào hamburger
+            hamburger.on('click', function () {
+                sidebar.toggleClass('active');
+            });
+
+            // Đóng sidebar khi nhấn ra ngoài (vào main-container)
+            mainContainer.on('click', function (event) {
+                console.log('Clicked on main-container', event.target);
+                if (sidebar.hasClass('active') && !sidebar.is(event.target) && !sidebar.has(event.target).length && !hamburger.is(event.target)) {
+                    sidebar.removeClass('active');
+                }
+            });
+
+            // Xử lý modal đăng xuất
+            const logoutButton = $('#logoutButton');
+            const logoutModal = $('#logoutModal');
+            const confirmLogoutBtn = $('#confirmLogoutBtn');
+            const cancelLogoutBtn = $('#cancelLogoutBtn');
+
+            // Hiển thị modal khi nhấn nút Đăng Xuất
+            logoutButton.on('click', function (event) {
+                event.preventDefault();
+                logoutModal.addClass('show');
+            });
+
+            // Xác nhận đăng xuất
+            confirmLogoutBtn.on('click', function () {
+                const form = $('#logoutForm');
+                toggleLoading(true, '.admin-layout'); // Hiển thị loading, làm mờ .admin-layout
+                $.ajax({
+                    url: '/Identity/Account/Logout',
+                    method: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        toggleLoading(false, '.admin-layout'); // Ẩn loading
+                        if (response.redirectUrl) {
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            location.reload(); // Làm mới trang sau khi đăng xuất
+                        }
+                    },
+                    error: function (error) {
+                        toggleLoading(false, '.admin-layout'); // Ẩn loading
+                        console.error('Lỗi khi đăng xuất:', error);
+                        alert('Có lỗi xảy ra khi đăng xuất. Vui lòng thử lại.');
+                    }
+                });
+                logoutModal.removeClass('show'); // Đóng modal
+            });
+
+            // Hủy đăng xuất
+            cancelLogoutBtn.on('click', function () {
+                logoutModal.removeClass('show'); // Đóng modal
+            });
+        });
+    </script>
+    <script>
+        // Gửi request mỗi 2 phút 50 giây để giữ trạng thái Online
+        setInterval(function () {
+            fetch('/Home/KeepAlive', {
+                method: 'GET',
+                credentials: 'include' // Gửi cookie session
+            }).catch(err => console.log('Keep-alive failed:', err));
+        }, 50000); // 50 giây
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

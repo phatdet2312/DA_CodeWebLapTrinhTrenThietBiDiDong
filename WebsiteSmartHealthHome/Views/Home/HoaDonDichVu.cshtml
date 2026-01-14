@@ -1,0 +1,279 @@
+﻿@* Views/Home/HoaDonDichVu.cshtml *@
+
+@{
+    ViewData["Title"] = "Hoá Đơn Dịch Vụ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_HoaDonDichVu.css" asp-append-version="true" />
+
+<!-- Hero -->
+<section class="invoice-hero">
+    <div class="container-fluid">
+        <h1>Hoá Đơn Dịch Vụ Cư Dân</h1>
+        <p>Theo dõi và quản lý tất cả hoá đơn dịch vụ tiện ích của bạn</p>
+    </div>
+</section>
+
+<!-- Invoice List -->
+<section class="invoice-section">
+    <div class="container-fluid invoice-container" id="invoiceContainer">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Đang tải hoá đơn...</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NÚT LỌC NỔI – NEON DIAMOND 2025 (NỔI BẬT TUYỆT ĐỐI) -->
+<div class="filter-diamond-btn" id="filterBtn">
+    <div class="diamond-outer">
+        <div class="diamond-inner">
+            <svg class="diamond-icon" viewBox="0 0 100 100">
+                <!-- Kim cương phát sáng -->
+                <path d="M50 15 L88 40 L88 60 L50 85 L12 60 L12 40 Z"
+                      fill="url(#diamondGrad)" stroke="#00ffff" stroke-width="3" />
+                <!-- Tia sáng lấp lánh -->
+                <circle cx="50" cy="30" r="6" fill="#00ffff">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="30" cy="45" r="4" fill="#ff00ff">
+                    <animate attributeName="opacity" values="0.2;0.9;0.2" dur="2.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="70" cy="45" r="4" fill="#ff00ff">
+                    <animate attributeName="opacity" values="0.2;0.9;0.2" dur="2.5s" repeatCount="indefinite" begin="0.8s" />
+                </circle>
+                <circle cx="50" cy="65" r="5" fill="#00ff00">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite" begin="1s" />
+                </circle>
+            </svg>
+            <i class="bi bi-funnel-fill filter-icon-text"></i>
+        </div>
+    </div>
+
+    <!-- Badge số lượng -->
+    <span class="diamond-badge" id="filterBadge">Lọc</span>
+</div>
+
+<!-- Gradient cho kim cương -->
+<svg width="0" height="0">
+    <defs>
+        <linearGradient id="diamondGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00ffff;stop-opacity:1" />
+            <stop offset="50%" style="stop-color:#ff00ff;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#00ff00;stop-opacity:1" />
+            <animate attributeName="x1" values="0%;100%;0%" dur="8s" repeatCount="indefinite" />
+            <animate attributeName="x2" values="100%;0%;100%" dur="8s" repeatCount="indefinite" />
+        </linearGradient>
+    </defs>
+</svg>
+
+<!-- Filter Drawer -->
+<div class="filter-drawer" id="filterDrawer">
+    <div class="filter-drawer-header">
+        <h3><i class="bi bi-funnel-fill"></i> Bộ lọc hoá đơn</h3>
+        <button class="filter-close-btn" id="closeFilter">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div class="filter-drawer-body">
+        <div class="filter-group">
+            <label class="filter-label">Trạng thái hoá đơn</label>
+            <select id="trangThaiFilter" class="form-select filter-select">
+                <option value="">Tất cả hoá đơn</option>
+            </select>
+        </div>
+        <div class="filter-actions mt-4">
+            <button class="btn btn-primary w-100" id="applyFilterBtn">
+                <i class="bi bi-check-lg"></i> Áp dụng bộ lọc
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay -->
+<div class="filter-overlay" id="filterOverlay"></div>
+
+@section Scripts {
+    <script>
+        let allData = [];
+        let currentFilter = '';
+
+        // Event delegation: mở chi tiết (luôn hoạt động dù render lại)
+        $(document).on('click', '.toggle-details-btn', function () {
+            const target = $(this).data('target');
+            $(this).toggleClass('collapsed');
+            $(`#${target}`).toggleClass('show');
+        });
+
+        // Mở drawer
+        $('#filterBtn').on('click', function () {
+            $('#filterDrawer').addClass('open');
+            $('#filterOverlay').addClass('active');
+        });
+
+        // Đóng drawer
+        $('#closeFilter, #filterOverlay').on('click', function () {
+            $('#filterDrawer').removeClass('open');
+            $('#filterOverlay').removeClass('active');
+        });
+
+        // Load danh sách trạng thái
+        async function loadTrangThaiFilter() {
+            try {
+                const res = await fetch('/Home/LayDanhSachTrangThaiHoaDon');
+                const json = await res.json();
+                const select = $('#trangThaiFilter');
+                select.empty();
+                select.append('<option value="">Tất cả hoá đơn</option>');
+                json.forEach(tt => {
+                    select.append(`<option value="${tt.maTT}">${tt.tenTT}</option>`);
+                });
+            } catch (err) {
+                console.error("Lỗi load trạng thái:", err);
+            }
+        }
+
+        // Áp dụng lọc
+        $('#applyFilterBtn').on('click', function () {
+            currentFilter = $('#trangThaiFilter').val();
+            applyFilter();
+            $('#filterDrawer').removeClass('open');
+            $('#filterOverlay').removeClass('active');
+        });
+
+        // Lọc dữ liệu
+        function applyFilter() {
+            let filtered = allData;
+            if (currentFilter) {
+                const selectedText = $('#trangThaiFilter option:selected').text();
+                filtered = allData.filter(hd => {
+                    return hd.lichSu && hd.lichSu.length > 0 && hd.lichSu[0].tenTrangThai === selectedText;
+                });
+            }
+            renderHoaDon(filtered);
+        }
+
+
+
+
+        // THÊM HÀM MỚI – CLICK BẤT KỲ ĐÂU TRONG BẢNG CON CŨNG MỞ!!!
+        $(document).on('click', '.expandable-sub-card', function(e) {
+            // Không mở khi click vào link (nếu có sau này)
+            if (e.target.closest('a')) return;
+
+            const subCard = this;
+            const isExpanded = subCard.getAttribute('data-expanded') === 'true';
+
+            // Đóng tất cả trước
+            document.querySelectorAll('.expandable-sub-card').forEach(card => {
+                card.classList.remove('expanded');
+                card.setAttribute('data-expanded', 'false');
+            });
+
+            // Mở cái đang click (nếu chưa mở)
+            if (!isExpanded) {
+                subCard.classList.add('expanded');
+                subCard.setAttribute('data-expanded', 'true');
+            }
+
+            // Cuộn mượt đến bảng đang mở
+            subCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+
+        // Render hoá đơn
+        function renderHoaDon(data) {
+            const container = $("#invoiceContainer");
+            container.empty();
+            if (!data || data.length === 0) {
+                container.html(`<div class="text-center py-5"><p class="text-white fs-2 opacity-75">Không có hoá đơn nào</p></div>`);
+                return;
+            }
+            data.forEach((hd, index) => {
+                const latestStatus = hd.lichSu?.[0]?.tenTrangThai || 'Chưa xác định';
+                const card = `
+                    <div class="invoice-card">
+                        <div class="invoice-header">
+                            <div class="invoice-id">#HDDV-${hd.maHDDV} (${hd.tenToa}→${hd.tenTang}→${hd.tenCanHo})</div>
+                            <div class="invoice-date">${new Date(hd.ngayThanhToan).toLocaleDateString('vi-VN')}</div>
+                        </div>
+                        <div class="invoice-summary">
+                            <div class="summary-item">
+                                <i class="bi bi-credit-card-2-front"></i>
+                                <div class="summary-label">Phương thức</div>
+                                <div class="summary-value">${hd.tenPTTT || '—'}</div>
+                            </div>
+                            <div class="summary-item">
+                                <i class="bi bi-cash-stack"></i>
+                                <div class="summary-label">Tổng tiền</div>
+                                <div class="summary-value">${(hd.tongTien || 0).toLocaleString()} ₫</div>
+                            </div>
+                            <div class="summary-item">
+                                <i class="bi bi-list-check"></i>
+                                <div class="summary-label">Số loại</div>
+                                <div class="summary-value">${hd.soMuc || 0}</div>
+                            </div>
+                            <div class="summary-item">
+                                <i class="bi bi-shield-check"></i>
+                                <div class="summary-label">Trạng thái</div>
+                                <div class="summary-value">${latestStatus}</div>
+                            </div>
+                        </div>
+                        <button class="toggle-details-btn collapsed" data-target="details-${index}">
+                            <i class="bi bi-chevron-down"></i>" Xem chi tiết & lịch sử
+                        </button>
+                        <div class="invoice-details-content" id="details-${index}">
+                            <div class="invoice-sub-grid">
+                                ${hd.chiTiet && hd.chiTiet.length > 0 ? hd.chiTiet.map(ct => `
+        <div class="sub-card expandable-sub-card" data-expanded="false">
+            <div class="sub-header">
+                <i class="bi bi-receipt"></i> ${ct.tenDV || 'Dịch vụ'}
+                <i class="bi bi-chevron-right expand-icon"></i>
+            </div>
+            <div class="sub-body">
+                <table>
+                    <tr><th>Kỳ</th><td class="text-truncate-cell">${ct.tenKy || '—'}</td></tr>
+                    <tr><th>Số lượng</th><td>${ct.sl}</td></tr>
+                    <tr><th>Đơn giá</th><td class="money-cell text-truncate-cell">${ct.donGia.toLocaleString()} ₫</td></tr>
+                    <tr><th>Thành tiền</th><td class="money-cell text-truncate-cell total-money">${(ct.sl * ct.donGia).toLocaleString()} ₫</td></tr>
+                </table>
+            </div>
+        </div>
+                                `).join('') : '<div class="text-center text-muted py-3 w-100">Không có chi tiết</div>'}
+                            </div>
+                            ${hd.lichSu && hd.lichSu.length > 0 ? `
+                            <div class="status-timeline">
+                                <h5><i class="bi bi-clock-history"></i> Lịch sử trạng thái</h5>
+                                ${hd.lichSu.map(ls => `
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot"></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-status">${ls.tenTrangThai || 'Không xác định'}</div>
+                                            <div class="timeline-time">${new Date(ls.thoiGianThayDoi).toLocaleString('vi-VN')}</div>
+                                            ${ls.ghiChu ? `<small class="timeline-note d-block mt-1">${ls.ghiChu}</small>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.append(card);
+            });
+        }
+
+        // Load dữ liệu lần đầu
+        $(document).ready(function () {
+            $.get("/Home/GetHoaDonDichVuJson")
+                .done(function (data) {
+                    allData = data;
+                    loadTrangThaiFilter();
+                    renderHoaDon(data);
+                })
+                .fail(function () {
+                    $("#invoiceContainer").html("<p class='text-center text-danger fs-4'>Lỗi tải dữ liệu</p>");
+                });
+        });
+    </script>
+}

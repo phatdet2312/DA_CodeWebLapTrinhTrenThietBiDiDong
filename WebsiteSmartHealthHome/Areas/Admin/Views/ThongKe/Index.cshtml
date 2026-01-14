@@ -1,0 +1,306 @@
+﻿@*Areas/Admin/ThongKe/Index.cshtml*@
+
+
+@{
+    ViewData["Title"] = "Thống Kê";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.css">
+<link rel="stylesheet" href="~/css/Admin_ThongKe.css">
+
+<h2 class="content-title">Thống Kê</h2>
+<div class="content-wrapper">
+    <!-- Khối thông tin thống kê -->
+    <div class="card-block">
+        <h3 class="card-title">Tổng quan</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Toà nhà</div>
+                <div class="info-value">@ViewBag.CountToaNha</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Căn hộ</div>
+                <div class="info-value">@ViewBag.CountCanHo</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Hợp đồng</div>
+                <div class="info-value">@ViewBag.CountHopDong</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Loại thanh toán hợp đồng</div>
+                <div class="info-value">@ViewBag.CountLoaiThanhToanHopDong</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Dịch vụ</div>
+                <div class="info-value">@ViewBag.CountDichVu</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Thiết bị thông minh</div>
+                <div class="info-value">@ViewBag.CountThietBiThongMinh</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Khách hàng</div>
+                <div class="info-value">@ViewBag.CountUser</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Phương thức thanh toán</div>
+                <div class="info-value">@ViewBag.ContPTTT</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Vai trò</div>
+                <div class="info-value">@ViewBag.ContVaiTro</div>
+            </div>
+        </div>
+    </div>
+    <div class="filter-container">
+        <h3 class="card-title">Lọc dữ liệu</h3>
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="filter-date" class="filter-label">Thời gian:</label>
+                <select id="filter-date" class="filter-select">
+                    <option value="0">---Toàn thời gian---</option>
+                    <option value="1">---24 giờ qua---</option>
+                    <option value="7">---7 ngày qua---</option>
+                    <option value="30">---1 tháng qua ---</option>
+                    <option value="90">--- 3 tháng qua ---</option>
+                    <option value="360">--- 1 năm qua ---</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-line" class="filter-label">Hiển thị:</label>
+                <select id="filter-line" class="filter-select">
+                    <option value="all">---Tất cả---</option>
+                    <option value="tongDoanhThu">---Tổng doanh thu---</option>
+                    <option value="doanhThuHopDong">---Doanh thu từ hợp đồng---</option>
+                    <option value="phiDichVu">---Phí từ dịch vụ---</option>
+                    <option value="soHopDongMoi">---Số hợp đồng mới---</option>
+                    <option value="soHoaDonThanhToan">---Số hóa đơn thanh toán---</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-chart-type" class="filter-label">Kiểu biểu đồ:</label>
+                <select id="filter-chart-type" class="filter-select">
+                    <option value="line">Biểu đồ đường</option>
+                    <option value="bar">Biểu đồ cột</option>
+                    <option value="area">Biểu đồ khu vực</option>
+                    <option value="donut">Biểu đồ tròn</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Biểu đồ -->
+    <div class="chart-container">
+        <h3 class="card-title">Biểu đồ thống kê</h3>
+        <div id="myfirstchart"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var chartData = []; // Lưu dữ liệu biểu đồ để tái sử dụng
+            var CharMorris = null; // Biến lưu đối tượng Morris Chart
+            // Hàm khởi tạo hoặc cập nhật biểu đồ
+            function initializeChart(ykeys, labels) {
+                var chartType = $('#filter-chart-type').val(); // Lấy kiểu biểu đồ từ bộ lọc
+                if (CharMorris) {
+                    // Xóa biểu đồ cũ nếu có
+                    $('#myfirstchart').empty();
+                    CharMorris = null;
+                }
+
+                // Tạo dữ liệu cho biểu đồ tròn nếu cần
+                if (chartType === 'donut') {
+                    // Định dạng dữ liệu cho biểu đồ tròn
+                    var donutData = [];
+                    var selectedLine = $('#filter-line').val();
+
+                    if (selectedLine === 'doanhThu') {
+                        donutData = chartData.map(function (item) {
+                            return { label: item.ngayThongKe, value: item.tongDoanhThu };
+                        });
+                    } else if (selectedLine === 'doanhThuHopDong') {
+                        donutData = chartData.map(function (item) {
+                            return { label: item.ngayThongKe, value: item.doanhThuHopDong };
+                        });
+                    } else if (selectedLine === 'phiDichVu') {
+                        donutData = chartData.map(function (item) {
+                            return { label: item.ngayThongKe, value: item.phiDichVu };
+                        });
+                    } else if (selectedLine === 'soluongBan') {
+                        donutData = chartData.map(function (item) {
+                            return { label: item.ngayThongKe, value: item.soHopDongMoi };
+                        });
+                    } else if (selectedLine === 'soLuongDonHang') {
+                        donutData = chartData.map(function (item) {
+                            return { label: item.ngayThongKe, value: item.soHoaDonThanhToan };
+                        });
+                    } else {
+                        // Trường hợp 'all': hiển thị tổng hợp (chỉ lấy một giá trị tổng)
+                        donutData = [
+                            { label: 'Số hợp đồng mới', value: chartData.reduce((sum, item) => sum + item.soHopDongMoi, 0) },
+                            { label: 'Số hóa đơn thanh toán', value: chartData.reduce((sum, item) => sum + item.soHoaDonThanhToan, 0) },
+                            { label: 'Doanh thu từ hợp đồng', value: (chartData.reduce((sum, item) => sum + item.doanhThuHopDong, 0).toFixed(3)) },
+                            { label: 'Phí từ dịch vụ', value: (chartData.reduce((sum, item) => sum + item.phiDichVu, 0).toFixed(3)) },
+                            { label: 'Tổng doanh thu', value: (chartData.reduce((sum, item) => sum + item.tongDoanhThu, 0).toFixed(3)) }
+                        ];
+                    }
+
+                    // Tạo biểu đồ tròn
+                    CharMorris = new Morris.Donut({
+                        element: 'myfirstchart',
+                        data: donutData,
+                        resize: true,
+                        parseTime: false
+
+                    });
+                } else {
+                    // Các biểu đồ khác (Line, Bar, Area)
+                    var chartConfig = {
+                        element: 'myfirstchart',
+                        data: chartData,
+                        xkey: 'ngayThongKe',
+                        ykeys: ykeys,
+                        labels: labels,
+                        resize: true,
+                        parseTime: false
+                    };
+
+                    if (chartType === 'bar') {
+                        CharMorris = new Morris.Bar(chartConfig);
+                    } else if (chartType === 'area') {
+                        CharMorris = new Morris.Area(chartConfig);
+                    } else {
+                        CharMorris = new Morris.Line(chartConfig);
+                    }
+                }
+            }
+
+            // Hàm để tải dữ liệu biểu đồ dựa trên bộ lọc ngày
+            function loadChartData(days) {
+                var startDate, endDate;
+                var ajaxData = {};
+
+                if (days != 0) {
+                    endDate = new Date();
+                    if (days === 1) {
+                        startDate = new Date(endDate.getTime() - 24 * 60 * 60 * 1000);
+                        ajaxData = {
+                            startDate: startDate.toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).replace(' ', 'T'),
+                            endDate: endDate.toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).replace(' ', 'T')
+                        };
+                    } else {
+                        startDate = new Date(endDate.getTime() - days * 24 * 60 * 60 * 1000);
+                        ajaxData = {
+                            startDate: startDate.toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).split(' ')[0],
+                            endDate: endDate.toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).split(' ')[0]
+                        };
+                    }
+                }
+
+                $.ajax({
+                    url: "@Url.Action("GetChartData", "ThongKe")",
+                    type: "POST",
+                    dataType: "json",
+                    data: ajaxData,
+                    success: function (data) {
+                        updateChart(data);
+                    },
+                    error: function (error) {
+                        console.error("Error fetching data:", error);
+                    }
+                });
+            }
+
+            // Hàm cập nhật biểu đồ
+            function updateChart(data) {
+                if (data && data.length > 0) {
+                    chartData = data.map(function (item) {
+                        return {
+                            ngayThongKe: item.ngayThongKe,
+                            soHopDongMoi: parseInt(item.soHopDongMoi),
+                            soHoaDonThanhToan: parseInt(item.soHoaDonThanhToan),
+                            tongDoanhThu: parseFloat(item.tongDoanhThu),
+                            doanhThuHopDong: parseFloat(item.doanhThuHopDong),
+                            phiDichVu: parseFloat(item.phiDichVu)
+                        };
+                    });
+                } else {
+                    console.warn("No data received for Morris chart update.");
+                    chartData = [];
+                }
+
+                // Cập nhật biểu đồ dựa trên bộ lọc đường
+                updateChartLines();
+            }
+
+            // Hàm cập nhật các đường hiển thị dựa trên bộ lọc
+            function updateChartLines() {
+                var selectedLine = $('#filter-line').val();
+                var ykeys, labels;
+
+                switch (selectedLine) {
+                    case 'tongDoanhThu':
+                        ykeys = ['tongDoanhThu'];
+                        labels = ['Tổng doanh thu (Triệu)'];
+                        break;
+                    case 'doanhThuHopDong':
+                        ykeys = ['doanhThuHopDong'];
+                        labels = ['Doanh thu từ hợp đồng (Triệu)'];
+                        break;
+                    case 'phiDichVu':
+                        ykeys = ['phiDichVu'];
+                        labels = ['Phí từ dịch vụ (Triệu)'];
+                        break;
+                    case 'soHopDongMoi':
+                        ykeys = ['soHopDongMoi'];
+                        labels = ['Số hợp đồng mới'];
+                        break;
+                    case 'soHoaDonThanhToan':
+                        ykeys = ['soHoaDonThanhToan'];
+                        labels = ['Số hóa đơn thanh toán'];
+                        break;
+                    case 'all':
+                    default:
+                        ykeys = ['soHopDongMoi', 'soHoaDonThanhToan', 'doanhThuHopDong', 'phiDichVu', 'tongDoanhThu'];
+                        labels = ['Số hợp đồng mới', 'Số hóa đơn thanh toán', 'Doanh thu từ hợp đồng (Triệu)', 'Phí từ dịch vụ (Triệu)', 'Tổng doanh thu (Triệu)'];
+                        break;
+                }
+
+                initializeChart(ykeys, labels);
+            }
+
+            // Lấy giá trị mặc định của bộ lọc ngày và tải dữ liệu
+            var defaultDays = parseInt($('#filter-date').val());
+            loadChartData(defaultDays);
+
+            // Xử lý sự kiện thay đổi bộ lọc ngày
+            $('#filter-date').on('change', function () {
+                var days = parseInt($(this).val());
+                loadChartData(days);
+            });
+
+            // Xử lý sự kiện thay đổi bộ lọc đường
+            $('#filter-line').on('change', function () {
+                updateChartLines();
+            });
+
+            // Xử lý sự kiện thay đổi bộ lọc kiểu biểu đồ
+            $('#filter-chart-type').on('change', function () {
+                updateChartLines(); // Gọi lại để vẽ lại biểu đồ với kiểu mới
+            });
+
+            // Xử lý sự kiện resize cửa sổ
+            $(window).on('resize', function () {
+                if (CharMorris) {
+                    CharMorris.redraw();
+                }
+            });
+        });
+    </script>
+}

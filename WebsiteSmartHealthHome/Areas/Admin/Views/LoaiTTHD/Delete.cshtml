@@ -1,0 +1,22 @@
+﻿@* Areas/Admin/Views/LoaiTTHD/Delete.cshtml *@
+@model WebsiteSmartHealthHome.Models.QuanLyHopDong.HoaDonHopDong.LoaiTTHD
+
+@{
+    ViewData["Title"] = "Xóa Loại Thanh Toán Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_LoaiTTHD.css">
+
+<h2 class="content-title">Xóa Loại Thanh Toán Hợp Đồng</h2>
+
+<div class="form-container">
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="MaLoaiTT" />
+        <p>Bạn có chắc chắn muốn xóa loại thanh toán <strong>@Model.TenLoaiTT</strong> không?</p>
+        <div class="action-bar-centered">
+            <button type="submit" class="action-btn delete-btn">Xóa</button>
+            <a asp-action="Index" asp-controller="LoaiTTHD" class="action-btn cancel-btn">Hủy</a>
+        </div>
+    </form>
+</div>

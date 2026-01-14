@@ -1,0 +1,322 @@
+﻿@* Views/HoaDonDichVu/ThanhToanDichVu.cshtml *@
+@{
+    ViewData["Title"] = "Thanh Toán Dịch Vụ";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/Layout_ThanhToanDichVu.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+</head>
+<body>
+    <!-- TOÀN BỘ HTML GIỮ NGUYÊN NHƯ BẠN ĐÃ CÓ -->
+    <div class="container my-5">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-receipt me-3"></i>Thanh Toán Dịch Vụ
+            </h1>
+            <p class="text-muted">Vui lòng chọn các kỳ cần thanh toán</p>
+        </div>
+
+        <!-- BẢNG DANH SÁCH KỲ CHƯA THANH TOÁN -->
+        <div class="card shadow-lg border-0 mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-list-ul me-2"></i>
+                    Các Kỳ Chưa Thanh Toán – Dịch vụ: <strong id="tenDichVu">...</strong>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="danhSachKy" class="mb-3"><!-- JS fill --></div>
+                <div class="d-flex gap-2">
+                    <button id="btnChonTatCa" class="btn btn-outline-primary btn-sm">Chọn tất cả</button>
+                    <button id="btnBoChonTatCa" class="btn btn-outline-secondary btn-sm">Bỏ chọn tất cả</button>
+                </div>
+                <div class="text-end mt-3">
+                    <h5>Tổng tiền: <strong id="tongTien" class="text-success">0 VND</strong></h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phương thức thanh toán -->
+        <div class="card shadow-lg border-0 mb-5">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Phương Thức Thanh Toán</h5>
+            </div>
+            <div class="card-body">
+                <select id="phuongThucThanhToan" class="form-select form-select-lg" required>
+                    <option value="">-- Chọn phương thức thanh toán --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="text-center">
+            <button id="btnThanhToan" class="btn btn-success btn-lg px-5 py-3 me-3" disabled>
+                <i class="fas fa-check-circle me-2"></i>Thanh Toán Ngay
+            </button>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-lg px-5 py-3">
+                <i class="fas fa-arrow-left me-2"></i>Quay Lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Modal thông báo -->
+    <div class="modal fade" id="thongBaoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Thông báo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">...</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const maDV = urlParams.get('maDV');
+        if (!maDV) {
+            document.body.innerHTML = `<div class="container text-center mt-5"><h3 class="text-danger">Lỗi: Thiếu mã dịch vụ!</h3></div>`;
+            throw new Error("Thiếu maDV");
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await Promise.all([
+                loadPhuongThucThanhToan(),
+                loadDanhSachDichVuCanThanhToan()
+            ]);
+        });
+
+        async function loadPhuongThucThanhToan() {
+            const res = await fetch('/HoaDonDichVu/LayDanhSachPTTT');
+            const json = await res.json();
+            if (json.success) {
+                const select = document.getElementById('phuongThucThanhToan');
+                json.data.forEach(pt => {
+                    const opt = document.createElement('option');
+                    opt.value = pt.maPT;
+                    opt.textContent = pt.tenPT;
+                    opt.dataset.ten = pt.tenPT;
+                    select.appendChild(opt);
+                });
+                select.onchange = () => {
+                    document.getElementById('btnThanhToan').disabled = !select.value;
+                };
+            }
+        }
+
+        async function loadDanhSachDichVuCanThanhToan() {
+            const res = await fetch(`/HoaDonDichVu/LayDichVuCanThanhToan?maDV=${maDV}`);
+            const json = await res.json();
+            if (json.success && json.data.length > 0) {
+                document.getElementById('tenDichVu').textContent = json.data[0].tenDV;
+                renderDanhSachKy(json.data);
+            } else {
+                document.getElementById('danhSachKy').innerHTML =
+                    `<p class="text-center text-success py-5 fs-4">Tất cả kỳ đã được thanh toán!</p>`;
+            }
+        }
+
+        function renderDanhSachKy(data) {
+            const container = document.getElementById('danhSachKy');
+            let tong = 0;
+            container.innerHTML = '';
+            data.forEach(item => {
+                tong += item.gia;
+
+                const div = document.createElement('div');
+                div.className = 'd-flex align-items-center justify-content-between p-3 border-bottom ky-item';
+                div.dataset.maDV = maDV;
+                div.dataset.maCanHo = item.maCanHo;
+
+                // Nếu có ảnh → thêm thumbnail nhỏ
+                const anhHTML = item.urlAnh
+                    ? `<div class="anh-minh-chung-khach">
+                            <img src="${item.urlAnh}" alt="Ảnh minh chứng" class="anh-minh-chung-thumbnail-khach" />
+                       </div>`
+                    : '';
+
+                div.innerHTML = `
+                    <div class="form-check d-flex align-items-center gap-3 flex-grow-1">
+                        <input class="form-check-input ky-checkbox" type="checkbox" value="${item.maKy}" checked>
+                        ${anhHTML}
+                        <label class="form-check-label fw-bold">
+                            <span class="text-primary">${item.toaNhaTang}</span> →
+                            <span class="text-dark">${item.tenCanHo}</span><br>
+                            <small class="text-muted">Kỳ ${item.tenKy}</small>
+                            ${item.ngayDenHan ? `<span class="text-danger ms-2">(Hạn: ${item.ngayDenHan})</span>` : ''}
+                        </label>
+                    </div>
+                    <span class="fw-bold text-success fs-5">${item.gia.toLocaleString('vi-VN')} ₫</span>
+                `;
+                container.appendChild(div);
+            });
+            document.getElementById('tongTien').textContent = tong.toLocaleString('vi-VN') + ' ₫';
+        }
+
+        // Chọn / Bỏ chọn tất cả
+        document.getElementById('btnChonTatCa').onclick = () =>
+            document.querySelectorAll('.ky-checkbox').forEach(cb => cb.checked = true);
+        document.getElementById('btnBoChonTatCa').onclick = () =>
+            document.querySelectorAll('.ky-checkbox').forEach(cb => cb.checked = false);
+
+        // Thanh toán
+        document.getElementById('btnThanhToan').onclick = async () => {
+            const checkedBoxes = document.querySelectorAll('.ky-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Vui lòng chọn ít nhất 1 kỳ!");
+                return;
+            }
+            const maPT = document.getElementById('phuongThucThanhToan').value;
+            const tenPT = document.getElementById('phuongThucThanhToan').selectedOptions[0].dataset.ten;
+            if (!maPT) {
+                alert("Vui lòng chọn phương thức thanh toán!");
+                return;
+            }
+
+            // Nếu chọn Vnpay → chuyển sang trang VnPay
+        if (tenPT === "VnPay") {
+            const formData = new FormData();
+            formData.append('tenTT', 'Đang thanh toán');
+            formData.append('maDV', maDV);
+            formData.append('maPT', maPT);
+            checkedBoxes.forEach((cb, index) => {
+                const div = cb.closest('.ky-item');
+                formData.append(`maKyList[${index}]`, cb.value);
+                formData.append(`maCanHoList[${index}]`, div.dataset.maCanHo);
+            });
+
+            const res = await fetch('/HoaDonDichVu/TaoHoaDonVaChuyenVnpay', {
+                method: 'POST',
+                body: formData
+            });
+            const json = await res.json();
+            let heartbeatInterval;
+            if (json.thanhCong) {
+                const maHoaDon = json.maHoaDon;
+
+                const width = 480;
+                const height = 720;
+                const left = (screen.width / 2) - (width / 2);
+                const top = (screen.height / 2) - (height / 2);
+
+                const popup = window.open(
+                    json.urlVnpay,
+                    'ThanhToanVNPAY',
+                    `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=no,toolbar=no,menubar=no,location=no,status=no`
+                );
+
+                if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+                    hienThiThongBao("Vui lòng cho phép popup để thanh toán qua VNPAY!", false);
+                    return;
+                }
+
+
+        heartbeatInterval = setInterval(async () => {
+                if (popup.closed) {
+                    clearInterval(heartbeatInterval);
+                    return;
+                }
+                const formData = new FormData();
+                formData.append('maHoaDon', maHoaDon);
+                await fetch('/HoaDonDichVu/CapNhatHeartbeat', {
+                    method: 'POST',
+                    body: formData
+                });
+            }, 30000);
+                // Overlay + blur đẹp
+                document.body.style.filter = 'blur(5px)';
+                document.body.style.transition = 'filter 0.4s ease';
+                const overlay = document.createElement('div');
+                overlay.innerHTML = `
+                    <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.7);z-index:9998;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;">
+                        <div style="background:white;color:#1e3a8a;padding:30px 50px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3);text-align:center;max-width:90%;">
+                            <div style="font-size:60px;margin-bottom:20px;">VNPAY</div>
+                            <h3 style="margin:0 0 15px 0;color:#1e3a8a;">Đang mở cổng thanh toán...</h3>
+                            <p style="margin:10px 0;color:#666;">Vui lòng hoàn tất trong cửa sổ mới</p>
+                            <div class="spinner-border text-primary" style="width:50px;height:50px;margin:20px 0;"></div>
+                            <p style="font-size:14px;color:#999;">Cửa sổ sẽ tự động đóng khi hoàn tất</p>
+                        </div>
+                    </div>`;
+                document.body.appendChild(overlay);
+
+                let hasShownCancelMessage = false;
+
+                const checkClosed = setInterval(() => {
+                    if (popup.closed) {
+                        clearInterval(checkClosed);
+                        clearInterval(heartbeatInterval);
+                        document.body.style.filter = '';
+                        if (document.body.contains(overlay)) document.body.removeChild(overlay);
+
+                        // CHỈ HIỆN THÔNG BÁO HỦY NẾU CHƯA THANH TOÁN XONG
+                        if (!hasShownCancelMessage && !document.body.dataset.vnpaySuccess) {
+                            hasShownCancelMessage = true;
+                            hienThiThongBao("Thanh toán đã bị hủy. Bạn có thể thử lại bất kỳ lúc nào!", false);
+                        }
+                    }
+                }, 500);
+
+                // KHI THANH TOÁN THÀNH CÔNG → VNPAY GỌI LẠI → CHUYỂN HƯỚNG ĐẾN TRANG KẾT QUẢ
+                window.vnpayCallback = function(success) {
+                    clearInterval(checkClosed);
+                    document.body.style.filter = '';
+                    if (document.body.contains(overlay)) document.body.removeChild(overlay);
+                    document.body.dataset.vnpaySuccess = "true";
+
+                    if (success) {
+                        location.href = '/HoaDonDichVu/PaymentCallbackVnpay'; // → Vào trang kết quả đẹp
+                    }
+                };
+
+            } else {
+                hienThiThongBao(json.thongDiep || "Có lỗi xảy ra!", false);
+            }
+            return;
+        }
+
+            // Các phương thức khác → giữ nguyên
+            const formData = new FormData();
+            formData.append('tenTT', 'Chờ thanh toán');
+            formData.append('maDV', maDV);  // ← Dòng này vẫn có → bình thường chạy ngon
+            formData.append('maPT', maPT);
+            checkedBoxes.forEach((cb, index) => {
+                const div = cb.closest('.ky-item');
+                formData.append(`maKyList[${index}]`, cb.value);
+                formData.append(`maCanHoList[${index}]`, div.dataset.maCanHo);
+            });
+
+            const res = await fetch('/HoaDonDichVu/XacNhanThanhToanDichVu', {
+                method: 'POST',
+                body: formData
+            });
+            const json = await res.json();
+            hienThiThongBao(json.thongDiep, json.thanhCong);
+            if (json.thanhCong) {
+                setTimeout(() => location.href = '/Home/HoaDonDichVu', 2000);
+            }
+        };
+
+        function hienThiThongBao(msg, success = true) {
+            const modal = new bootstrap.Modal(document.getElementById('thongBaoModal'));
+            document.getElementById('modalTitle').textContent = success ? 'Thành công' : 'Lỗi';
+            document.getElementById('modalBody').textContent = msg;
+            document.getElementById('modalBody').className = success ? 'text-success' : 'text-danger';
+            modal.show();
+        }
+    </script>
+</body>
+</html>

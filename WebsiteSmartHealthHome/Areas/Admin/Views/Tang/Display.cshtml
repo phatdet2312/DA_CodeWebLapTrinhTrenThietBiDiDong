@@ -1,0 +1,29 @@
+﻿@*Areas/Admin/Views/Tang/Display.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.Tang
+@{
+    ViewData["Title"] = "Chi tiết Tầng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_Tang.css">
+<h2 class="content-title">Chi tiết Tầng</h2>
+<hr class="content-divider" />
+<div class="form-container">
+    <div class="product-details">
+        <div class="product-info">
+            <table class="info-table">
+                <tr>
+                    <td class="label-cell"><strong>Tên tầng:</strong></td>
+                    <td>@Model.TenTang</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Tòa nhà:</strong></td>
+                    <td>@Model.ToaNha?.TenToaNha</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="action-bar">
+        <button type="button" class="action-btn edit-btn" onclick="window.location.href='@Url.Action("Update", "Tang", new { id = Model.MaTang })'">Chỉnh sửa</button>
+        <button type="button" class="action-btn cancel-btn" onclick="window.location.href='@Url.Action("Index", "Tang")'">Quay Lại</button>
+    </div>
+</div>

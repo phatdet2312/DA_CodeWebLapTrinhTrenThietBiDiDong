@@ -1,0 +1,50 @@
+﻿@*Areas/Admin/Views/DichVu/Display.cshtml*@
+
+
+@model WebsiteSmartHealthHome.Models.QuanLyDichVu.DichVu
+@{
+    ViewData["Title"] = "Chi Tiết Dịch Vụ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_DichVu.css">
+
+<h2 class="content-title">Chi Tiết Dịch Vụ</h2>
+<hr class="content-divider" />
+
+<div class="form-container">
+    <div class="banner-details" style="display: flex; gap: 20px; align-items: flex-start;">
+        <div class="banner-image-container">
+            @if (!string.IsNullOrEmpty(Model.UrlIcon))
+            {
+                <img src="@Model.UrlIcon" alt="Icon" class="preview-image" style="max-width: 120px;" />
+            }
+            else
+            {
+                <p class="error-message">Chưa có icon.</p>
+            }
+        </div>
+
+        <div class="banner-info" style="flex: 1;">
+            <table class="info-table" style="width: 100%;">
+                <tr>
+                    <td class="label-cell"><strong>Mã DV:</strong></td>
+                    <td>@Model.MaDV</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Tên Dịch Vụ:</strong></td>
+                    <td>@Model.TenDV</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Trạng Thái:</strong></td>
+                    <td>@(Model.TTHienThi ? "Bật" : "Tắt")</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="action-bar" style="margin-top: 20px;">
+        <button type="button" class="action-btn edit-btn" onclick="location.href='@Url.Action("Update", new { id = Model.MaDV })'">Chỉnh sửa</button>
+        <button type="button" class="action-btn cancel-btn" onclick="location.href='@Url.Action("Index")'">Quay Lại</button>
+    </div>
+</div>

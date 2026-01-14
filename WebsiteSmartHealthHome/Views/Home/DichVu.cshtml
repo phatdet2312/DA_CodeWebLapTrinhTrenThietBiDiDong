@@ -1,0 +1,83 @@
+﻿@* Views/Home/DichVu.cshtml *@
+
+@{
+    ViewData["Title"] = "Dịch Vụ Cư Dân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Web_DichVu.css" asp-append-version="true" />
+
+<!-- Hero Section -->
+<section class="services-hero">
+    <div class="container-fluid">
+        <div class="hero-content">
+            <h1 class="hero-title">Dịch Vụ Tiện Ích Cư Dân</h1>
+            <p class="hero-subtitle">Quản lý và theo dõi mọi dịch vụ căn hộ chỉ trong một chạm</p>
+            <a asp-controller="Home" asp-action="HoaDonDichVu" class="btn-cta">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                Xem Chi Tiết Dịch Vụ Của Tôi
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Services Grid – ĐỘNG 100% -->
+<section class="services-section">
+    <div class="container-fluid">
+        <div class="services-grid" id="servicesGrid">
+            <!-- JS sẽ tự động render từ JSON -->
+            <div class="text-center">
+                <div class="spinner-border text-warning" role="status">
+                    <span class="visually-hidden">Đang tải dịch vụ...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/service-icons.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Lấy danh sách dịch vụ từ API
+            $.get("/Home/GetDichVuJson")
+                .done(function (data) {
+                    const grid = $("#servicesGrid");
+                    grid.empty();
+
+                    if (data.length === 0) {
+                        grid.html("<p class='text-center text-muted'>Chưa có dịch vụ nào được kích hoạt.</p>");
+                        return;
+                    }
+
+                    data.forEach(dv => {
+                        if (!dv.tTHienThi) return; // Chỉ hiển thị dịch vụ bật
+
+                        const [iconClass, gradientClass] = getServiceIcon(dv.tenDV);
+        const card = `
+            <a href="/HoaDonDichVu/ThanhToanDichVu?maDV=${dv.maDV}&maCanHo=${dv.maCanHo}&maKy=${dv.maKy}"
+               class="service-card-link">
+                <div class="service-card" data-service="${dv.tenDV}">
+                    <div class="service-icon ${gradientClass}">
+                        <i class="ti ${iconClass}"></i>
+                        ${dv.soHoaDonChuaThanhToan > 0 ? `
+                            <span class="badge-unpaid">${dv.soHoaDonChuaThanhToan}</span>
+                        ` : ''}
+                    </div>
+                    <h3>${dv.tenDV}</h3>
+                    <p>${dv.soHoaDonChuaThanhToan > 0
+                        ? `<strong style="color:#fca5a5;">${dv.soHoaDonChuaThanhToan} hoá đơn chưa thanh toán</strong>`
+                        : 'Theo dõi chỉ số, hóa đơn và thanh toán'}
+                    </p>
+                </div>
+            </a>
+        `;
+                        grid.append(card);
+                    });
+                })
+                .fail(function () {
+                    $("#servicesGrid").html("<p class='text-center text-danger'>Lỗi tải dịch vụ. Vui lòng thử lại.</p>");
+                });
+        });
+    </script>
+}

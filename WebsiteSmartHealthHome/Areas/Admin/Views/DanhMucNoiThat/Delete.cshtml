@@ -1,0 +1,10 @@
+﻿@*Areas/Admin/Views/DanhMucNoiThat/Delete.cshtml*@
+
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.DanhMucNoiThat
+<h2>Xóa Danh Mục Nội Thất</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaDMNT" />
+	<p>Bạn có chắc chắn muốn xóa danh mục nội thất @Model.TenDMNT?</p>
+	<button type="submit" class="btn btn-danger">Xóa</button>
+</form>

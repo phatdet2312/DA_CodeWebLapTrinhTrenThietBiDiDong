@@ -1,0 +1,309 @@
+﻿@*Areas/Admin/Views/HopDong/Update.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyHopDong.HopDong
+@{
+    ViewData["Title"] = "Sửa Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HopDong.css">
+
+<h2 class="content-title">Sửa Hợp Đồng</h2>
+
+<div class="form-scroll-container">
+    <div class="form-container">
+        <form id="updateForm" asp-action="Update" asp-controller="HopDong" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="MaHopDong" />
+
+            <div class="form-group">
+                <label class="form-label">Khách Hàng</label>
+                <select asp-for="MaKH" class="filter-select" asp-items="@(new SelectList(ViewBag.KhachHangs, "MaKH", "TenKH"))"></select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Căn Hộ</label>
+                <select asp-for="MaCanHo" class="filter-select" asp-items="@(new SelectList(ViewBag.CanHos, "MaCanHo", "TenCanHo"))"></select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Loại Hợp Đồng</label>
+                <select asp-for="MaLoaiHD" class="filter-select" asp-items="@(new SelectList(ViewBag.LoaiHopDongs, "MaLoaiHD", "TenLoai"))"></select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Vai Trò Hợp Đồng</label>
+                <select asp-for="MaVaiTroHD" class="filter-select" asp-items="@(new SelectList(ViewBag.VaiTroHDs, "MaVaitroHD", "TenVaiTro"))"></select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GiaTriCanHo" class="form-label">Giá Trị Căn Hộ (VNĐ)</label>
+                <input asp-for="GiaTriCanHo" class="form-input" type="number" min="0" step="1000000" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GiaThoaThuan" class="form-label">Giá Thỏa Thuận (VNĐ)</label>
+                <input asp-for="GiaThoaThuan" class="form-input" type="number" min="0" step="1000000" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NgayLap" class="form-label">Ngày Lập</label>
+                <input asp-for="NgayLap" class="form-input" type="date" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NgayXuLyDuKien" class="form-label">Ngày Xử Lý Dự Kiến</label>
+                <input asp-for="NgayXuLyDuKien" class="form-input" type="date" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NgayHieuLuc" class="form-label">Ngày Hiệu Lực</label>
+                <input asp-for="NgayHieuLuc" class="form-input" type="date" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NgayHetHan" class="form-label">Ngày Hết Hạn</label>
+                <input asp-for="NgayHetHan" class="form-input" type="date" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DiaChiKyHopDong" class="form-label">Địa Chỉ Ký Hợp Đồng</label>
+                <input asp-for="DiaChiKyHopDong" class="form-input" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SDTNhanLienLac" class="form-label">SĐT Nhận Liên Lạc</label>
+                <input asp-for="SDTNhanLienLac" class="form-input" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ảnh Đại Diện</label>
+                <input type="file" name="urlAnhHD" class="form-input" accept="image/*" />
+                @if (!string.IsNullOrEmpty(Model.UrlAnhHD))
+                {
+                    <img src="@Model.UrlAnhHD" alt="Ảnh HD" id="xemTruocHinhThuNho" class="preview-image" />
+                }
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Danh Sách Ảnh Bổ Sung</label>
+                <input type="file" name="additionalImages" class="form-input" id="nhapThuVienAnh" multiple accept="image/*" />
+                <div class="update-gallery-preview" id="xemTruocThuVienAnh">
+                    @if (Model.DSA_HopDongS != null && Model.DSA_HopDongS.Any())
+                    {
+                        foreach (var anh in Model.DSA_HopDongS)
+                        {
+                            <div class="update-gallery-preview-item">
+                                <img src="@anh.UrlAnh" alt="Ảnh Hợp Đồng" class="preview-additional-image" />
+                                <button type="button" class="update-delete-btn" onclick="xoaAnh(this, @anh.MaAnh, true)">×</button>
+                            </div>
+                        }
+                    }
+                    <p id="khongCoAnh" style="@(Model.DSA_HopDongS != null && Model.DSA_HopDongS.Any() ? "display: none;" : "display: block;")">
+                        Không có ảnh nào trong danh sách ảnh.
+                    </p>
+                </div>
+                <button type="button" class="view-more-btn" id="viewMoreBtn">Xem thêm</button>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TrạngThaiHD" class="form-label">Trạng Thái Hiển Thị</label>
+                <select asp-for="TrạngThaiHD" class="filter-select">
+                    <option value="true">Bật</option>
+                    <option value="false">Tắt</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="action-bar-centered">
+    <button type="button" form="updateForm" class="action-btn confirm-btn" id="saveButton">Lưu</button>
+    <a asp-action="Index" class="action-btn cancel-btn">Hủy</a>
+</div>
+
+<!-- Modal xác nhận lưu -->
+<div class="modal" id="saveConfirmModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác Nhận</h5>
+                <button type="button" class="modal-close" data-modal-close>×</button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc lưu thay đổi?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                <button type="button" class="modal-btn confirm-btn" id="confirmSaveBtn">Xác Nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/additional-methods.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // === JQUERY VALIDATE CHO FORM UPDATE ===
+            $("#updateForm").validate({
+                rules: {
+                    MaKH: { required: true },
+                    MaCanHo: { required: true },
+                    MaLoaiHD: { required: true },
+                    MaVaiTroHD: { required: true },
+                    NgayLap: { required: true },
+                    NgayXuLyDuKien: { required: true },
+                    DiaChiKyHopDong: { required: true, minlength: 5 },
+                    SDTNhanLienLac: { required: true, digits: true, minlength: 10, maxlength: 11 },
+                    urlAnhHD: { accept: "image/*" },
+                    additionalImages: { accept: "image/*" }
+                },
+                messages: {
+                    MaKH: { required: "Vui lòng chọn khách hàng." },
+                    MaCanHo: { required: "Vui lòng chọn căn hộ." },
+                    MaLoaiHD: { required: "Vui lòng chọn loại hợp đồng." },
+                    MaVaiTroHD: { required: "Vui lòng chọn vai trò hợp đồng." },
+                    NgayLap: { required: "Vui lòng chọn ngày lập hợp đồng." },
+                    NgayXuLyDuKien: { required: "Vui lòng chọn ngày xử lý dự kiến." },
+                    DiaChiKyHopDong: {
+                        required: "Vui lòng nhập địa chỉ ký hợp đồng.",
+                        minlength: "Địa chỉ phải có ít nhất 5 ký tự."
+                    },
+                    SDTNhanLienLac: {
+                        required: "Vui lòng nhập số điện thoại liên lạc.",
+                        digits: "Chỉ được nhập số.",
+                        minlength: "Phải có ít nhất 10 số.",
+                        maxlength: "Không quá 11 số."
+                    },
+                    urlAnhHD: { accept: "Chỉ chấp nhận file ảnh." },
+                    additionalImages: { accept: "Chỉ chấp nhận file ảnh." }
+                },
+                errorElement: "span",
+                errorClass: "error-message",
+                errorPlacement: function (error, element) {
+                    error.insertAfter(element);
+                },
+                highlight: function (element) {
+                    $(element).addClass("error-border");
+                },
+                unhighlight: function (element) {
+                    $(element).removeClass("error-border");
+                }
+            });
+
+            // === PREVIEW ẢNH ĐẠI DIỆN KHI THAY ĐỔI ===
+            $('input[name="urlAnhHD"]').on('change', function (event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        let img = $("#xemTruocHinhThuNho");
+                        if (img.length === 0) {
+                            img = $('<img id="xemTruocHinhThuNho" class="preview-image">')
+                                .attr('src', e.target.result)
+                                .insertAfter($(event.target));
+                        } else {
+                            img.attr('src', e.target.result).show();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // === XỬ LÝ ẢNH BỔ SUNG ===
+            let fileList = new DataTransfer();
+            $('#nhapThuVienAnh').on('change', function () {
+                const files = this.files;
+                const previewContainer = $('#xemTruocThuVienAnh');
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileIndex = fileList.files.length;
+                    fileList.items.add(file);
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const div = $('<div>').addClass('update-gallery-preview-item').data('file-index', fileIndex);
+                        div.html(`
+                            <img src="${e.target.result}" class="preview-additional-image" />
+                            <button type="button" class="update-delete-btn" onclick="xoaAnhMoi(this, ${fileIndex})">×</button>
+                        `);
+                        previewContainer[0].insertBefore(div[0], previewContainer.find('#khongCoAnh')[0]);
+                        capNhatTrangThaiKhongCoAnh();
+                    };
+                    reader.readAsDataURL(file);
+                }
+                this.files = fileList.files;
+            });
+
+            window.xoaAnhMoi = function (button, fileIndex) {
+                button.parentElement.remove();
+                const newFileList = new DataTransfer();
+                for (let i = 0; i < fileList.files.length; i++) {
+                    if (i !== fileIndex) newFileList.items.add(fileList.files[i]);
+                }
+                fileList = newFileList;
+                $('#nhapThuVienAnh')[0].files = fileList.files;
+                $('#xemTruocThuVienAnh .update-gallery-preview-item').each(function (idx) {
+                    $(this).data('file-index', idx);
+                    $(this).find('.update-delete-btn').attr('onclick', `xoaAnhMoi(this, ${idx})`);
+                });
+                capNhatTrangThaiKhongCoAnh();
+            };
+
+            window.xoaAnh = function (nut, maAnh, laTuCSDL) {
+                const phanTuCha = nut.parentElement;
+                if (laTuCSDL) {
+                    $('<input>').attr({ type: 'hidden', name: 'DSA_HopDongToDelete', value: maAnh })
+                        .appendTo('#xemTruocThuVienAnh');
+                }
+                phanTuCha.remove();
+                capNhatTrangThaiKhongCoAnh();
+            };
+
+            function capNhatTrangThaiKhongCoAnh() {
+                const soLuong = $('#xemTruocThuVienAnh .update-gallery-preview-item').length;
+                $('#khongCoAnh').css('display', soLuong > 0 ? 'none' : 'block');
+                $('#viewMoreBtn').css('display', soLuong > 10 ? 'block' : 'none');
+            }
+
+            $('#viewMoreBtn').on('click', function () {
+                $('#xemTruocThuVienAnh').toggleClass('show-all');
+                $(this).text($('#xemTruocThuVienAnh').hasClass('show-all') ? 'Thu gọn' : 'Xem thêm');
+            });
+
+            // === MODAL XÁC NHẬN LƯU ===
+            let isConfirmed = false;
+            $('#updateForm').on('submit', function (e) {
+                if (!isConfirmed && !$(this).valid()) {
+                    e.preventDefault();
+                    alert("Vui lòng sửa các lỗi trước khi lưu!");
+                    return false;
+                }
+                if (!isConfirmed) {
+                    e.preventDefault();
+                    $('#saveConfirmModal').addClass('show');
+                }
+            });
+
+            $('#confirmSaveBtn').on('click', function () {
+                isConfirmed = true;
+                $('#saveConfirmModal').removeClass('show');
+                $('#updateForm').submit();
+            });
+
+            $('#saveButton').on('click', function () {
+                if ($("#updateForm").valid()) {
+                    $('#saveConfirmModal').addClass('show');
+                }
+            });
+
+            $('[data-modal-close], .modal-close').on('click', function () {
+                $('#saveConfirmModal').removeClass('show');
+                isConfirmed = false;
+            });
+
+            capNhatTrangThaiKhongCoAnh();
+        });
+    </script>
+}

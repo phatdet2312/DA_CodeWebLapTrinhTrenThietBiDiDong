@@ -1,0 +1,110 @@
+﻿@* Views/HoaDonHopDong/PaymentResult.cshtml *@
+
+@model WebsiteSmartHealthHome.Models.VnPay.PaymentResponseModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Kết Quả Thanh Toán Hợp Đồng";
+    var decodedOrderDescription = Uri.UnescapeDataString(Model.OrderDescription);
+    var isSuccess = Model.Success && Model.VnPayResponseCode == "00";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/Layout_PaymentResult.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+</head>
+<body>
+    @if (isSuccess)
+    {
+        <div class="confetti" id="confetti"></div>
+    }
+
+    <div class="container result-container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="status-icon @(isSuccess ? "success" : "failed")">
+                            @if (isSuccess)
+                            {
+                                <i class="fas fa-check-circle"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-times-circle"></i>
+                            }
+                        </div>
+                        <h2>@(isSuccess ? "Thanh Toán Hợp Đồng Thành Công!" : "Thanh Toán Thất Bại")</h2>
+                        <p class="mb-0 mt-3 fs-5 opacity-90">
+                            @(isSuccess ? "Cảm ơn bạn đã thanh toán đúng hạn!" : "Vui lòng thử lại hoặc liên hệ hỗ trợ.")
+                        </p>
+                    </div>
+                    <div class="card-body bg-light">
+                        <div class="info-grid">
+                            <div class="info-item"><strong>Mô tả giao dịch</strong><div class="fs-5">@decodedOrderDescription</div></div>
+                            <div class="info-item"><strong>Mã hóa đơn</strong><div class="fs-5 fw-bold text-primary">#@Model.OrderId</div></div>
+                            <div class="info-item"><strong>Mã giao dịch VNPAY</strong><div class="fs-5 monospace">@Model.TransactionId</div></div>
+                            <div class="info-item"><strong>Phương thức</strong><div class="fs-5">VNPAY</div></div>
+                            <div class="info-item"><strong>Trạng thái</strong><span class="badge @(isSuccess ? "bg-success" : "bg-danger") fs-6 px-4 py-2">@(isSuccess ? "THÀNH CÔNG" : "THẤT BẠI")</span></div>
+                            <div class="info-item"><strong>Mã phản hồi</strong><div class="fs-5 monospace">@Model.VnPayResponseCode</div></div>
+                        </div>
+                        <div class="text-center mt-5">
+                            <button onclick="quayVeTrangChinh()" class="btn btn-primary btn-home btn-lg">
+                                <i class="fas fa-home me-2"></i> Về Trang Hoá Đơn Hợp Đồng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @if (isSuccess)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+        <script>
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        </script>
+    }
+    <script>
+        if (window.opener && !window.opener.closed) {
+            const newWidth = screen.availWidth - 100;
+            const newHeight = screen.availHeight - 120;
+            const left = (screen.width - newWidth) / 2;
+            const top = (screen.height - newHeight) / 2 - 60;
+            window.resizeTo(newWidth, newHeight);
+            window.moveTo(left, top);
+            window.focus();
+            window.scrollTo(0, 0);
+        }
+        function quayVeTrangChinh() {
+            if (window.opener && !window.opener.closed) {
+                window.opener.location.href = '/Home/HoaDonHopDong';
+                window.close();
+            } else {
+                window.location.href = '/Home/HoaDonHopDong';
+            }
+        }
+        window.addEventListener('beforeunload', function() {
+            if (window.opener && !window.opener.closed) {
+                window.opener.location.href = '/Home/HoaDonHopDong';
+            }
+        });
+    </script>
+</body>
+</html>

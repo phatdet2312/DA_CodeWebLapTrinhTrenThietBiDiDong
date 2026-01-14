@@ -1,0 +1,12 @@
+﻿@*Areas/Admin/Views/Display.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyTTTT_MucTT.TTTTvaMucTT
+@{
+    ViewData["Title"] = "Chi Tiết Thanh Toán Tối Thiểu Và Mức Thanh Toán";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_TTTTvaMucTT.css">
+<h2 class="content-title">@Model.Ten</h2>
+<p class="sub-text">Mức độ: @Model.MucDo% | Chi tiết về thanh toán tối thiểu và mức thanh toán.</p>
+<div class="action-bar">
+    <a asp-action="Index" asp-controller="TTTTvaMucTT" class="action-link view-link">Quay lại danh sách</a>
+</div>

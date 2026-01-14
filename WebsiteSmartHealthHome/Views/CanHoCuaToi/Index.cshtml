@@ -1,0 +1,703 @@
+﻿<!--Views/CanHoCuaToi/Index.cshtml-->
+@{
+    ViewData["Title"] = "Căn Hộ Của Tôi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_CanHo.css" asp-append-version="true" />
+<!-- HERO – SIÊU PHẨM 2025 -->
+<section class="canho-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="gradient-text">Căn Hộ Của Tôi</span>
+        </h1>
+        <p class="hero-subtitle">
+            Không gian riêng tư • Thiết kế hoàn hảo • Tiện ích cao cấp
+        </p>
+    </div>
+    <div class="floating-particles"></div>
+</section>
+<!-- MAIN APARTMENT CARD -->
+<div class="canho-container">
+    <div class="apartment-card">
+        <!-- 3D Building Preview -->
+        <div class="building-3d">
+            <!-- Ảnh chính -->
+            <img src="/AnhHeThong/CanHo/CanHo_Chinh.png" alt="Căn hộ" class="apartment-3d-img" id="anhCanHo" />
+            <!-- Nút chuyển ảnh -->
+            <button class="gallery-prev" onclick="prevImage()">&lt;</button>
+            <button class="gallery-next" onclick="nextImage()">&gt;</button>
+            <!-- Danh sách ảnh nhỏ cuộn ngang -->
+            <div class="gallery-thumbs" id="galleryThumbs">
+                <!-- JS sẽ fill -->
+            </div>
+            <div class="glow-effect"></div>
+        </div>
+        <!-- Info Panel -->
+        <div class="info-panel">
+            <!-- Switch căn hộ nếu có nhiều -->
+            <div class="apartment-header">
+                <!-- TÊN CĂN HỘ -->
+                <h2 class="apartment-name" id="tenCanHo">A-1508</h2>
+                <!-- SWITCH HỢP ĐỒNG – BÂY GIỜ NẰM NGANG, CÙNG DÒNG -->
+                <div class="switch-apartment-inline" id="switchHopDong" style="display: none;">
+                    <span class="me-2 text-muted">Hợp đồng:</span>
+                    <select id="chonHopDong" class="form-select form-select-sm d-inline-block" style="width: auto; min-width: 200px;">
+                        <!-- JS sẽ fill -->
+                    </select>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <i class="bi bi-building text-primary"></i>
+                    <div>
+                        <span class="label">Vị trí căn hộ</span>
+                        <strong </strong>
+                        <strong id="tenToa">Toà A - Diamond Tower</strong>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="bi bi-cash-stack text-warning"></i>
+                    <div>
+                        <span class="label">Vai trò</span>
+                        <strong id="loaiVaVaiTro" class="value-break">??</strong>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="bi bi-currency-exchange"></i>
+                    <div>
+                        <span class="label">Giá thoả thuận</span>
+                        <strong id="giaThoaThuan" class="value-break">3 PN • 2 WC • 1 Bếp • 1 Ban công</strong>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="bi bi-calendar-check text-success"></i>
+                    <div>
+                        <span class="label">Ngày hiệu lực</span>
+                        <strong id="ngayHieuLuc" class="value-break">15/12/2024</strong>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="bi bi-calendar-x text-danger"></i>
+                    <div>
+                        <span class="label">Hạn hợp đồng</span>
+                        <strong id="ngayHetHan" class="value-break">15/12/2030</strong>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="bi bi-people text-primary"></i>
+                    <div>
+                        <span class="label">Số thành viên</span>
+                        <strong id="soThanhVien" class="text-success">Hiệu lực</strong>
+                    </div>
+                </div>
+            </div>
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="bi bi-calendar-check"></i>
+                    <div>
+                        <span>Hợp đồng</span>
+                        <strong class="success" id="hopDongStatus">Còn hiệu lực</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <span>Bảo trì</span>
+                        <strong class="success">Đầy đủ</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="bi bi-star-fill"></i>
+                    <div>
+                        <span>Đánh giá</span>
+                        <strong class="gold">4.9/5.0</strong>
+                    </div>
+                </div>
+            </div>
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="#" class="btn-primary">
+                    <i class="bi bi-camera"></i> 360°
+                </a>
+                <a href="/Home/ThanhToanHopDong" class="btn-secondary">
+                    <i class="bi bi-file-text"></i> Hợp đồng
+                </a>
+                <a href="/Home/DichVu" class="btn-accent">
+                    <i class="bi bi-receipt"></i> Dịch vụ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- PHÒNG CỦA TÔI – DỮ LIỆU THẬT -->
+<div class="phong-container">
+    <div class="section-title">
+        <h2><i class="bi bi-door-open"></i> Phòng Của Tôi</h2>
+        <p>Không gian riêng tư • Thiết kế tinh tế • Tiện nghi đầy đủ</p>
+    </div>
+    <div class="phong-grid" id="phongGrid">
+        <!-- JS sẽ fill dữ liệu thật ở đây -->
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-hourglass-split" style="font-size: 3rem;"></i>
+            <p>Đang tải danh sách phòng...</p>
+        </div>
+    </div>
+</div>
+<!-- MODAL ĐIỀU KHIỂN THIẾT BỊ + XEM ẢNH PHÒNG -->
+<div class="smart-home-modal" id="smartHomeModal">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content-smart">
+        <div class="modal-header-smart">
+            <h2 id="modalRoomName">Phòng Khách</h2>
+            <button class="close-btn" id="closeSmartModal">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- TAB SWITCH -->
+        <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="devices">Thiết bị</button>
+            <button class="tab-btn" data-tab="gallery">Ảnh phòng (<span id="photoCount">0</span>)</button>
+        </div>
+
+        <!-- NỘI DUNG TAB: Thiết bị -->
+        <div class="tab-content active" id="tab-devices">
+            <div class="devices-grid" id="devicesGrid">
+                <!-- JS sẽ fill thiết bị -->
+            </div>
+        </div>
+
+        <!-- NỘI DUNG TAB: Ảnh phòng -->
+        <div class="tab-content" id="tab-gallery">
+            <div class="room-gallery">
+                <div class="gallery-main">
+                    <img id="mainPhoto" src="/AnhHeThong/Phong/phongmacdinh.jpg" alt="Ảnh phòng" />
+                    <button class="gallery-prev-btn"><i class="bi bi-chevron-left"></i></button>
+                    <button class="gallery-next-btn"><i class="bi bi-chevron-right"></i></button>
+                </div>
+                <div class="gallery-thumbs" id="roomThumbs">
+                    <!-- JS sẽ fill thumbnail -->
+                </div>
+            </div>
+            <div class="no-photo" id="noPhotoMessage" style="display: none; text-align: center; padding: 40px; color: #94a3b8;">
+                <i class="bi bi-image" style="font-size: 3rem; opacity: 0.5;"></i>
+                <p>Chưa có ảnh nào cho phòng này</p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Floating Orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<!-- MODAL THÔNG BÁO – GIỐNG HỆT ADMIN VIEW BẠN GỬI -->
+<div class="notification-modal" id="notificationModal">
+    <div class="notification-content">
+        <i id="notificationIcon" class="fas notification-icon"></i>
+        <p class="notification-message" id="notificationMessage"></p>
+        <button class="notification-close" id="notificationClose">×</button>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <script>
+        let danhSachHopDong = []; // Lưu danh sách hợp đồng
+        let hopDongHienTaiIndex = 0; // Index hợp đồng hiện tại
+        let thietBiConnection = null;
+        let currentMaPhong = null; // Lưu phòng đang mở
+        let pollingInterval = null;
+        let currentRoomPhotos = []; // Lưu danh sách ảnh phòng hiện tại
+        let currentPhotoIndex = 0;
+        // Load dữ liệu lần đầu
+            // Khởi tạo kết nối SignalR
+        function khoiTaoSignalR() {
+            thietBiConnection = new signalR.HubConnectionBuilder()
+                .withUrl("/thietBiHub")
+                .withAutomaticReconnect()
+                .build();
+
+            // Nhận cập nhật từ server
+            thietBiConnection.on("CapNhatThietBi", (data) => {
+                capNhatThietBiTrenGiaoDien(data);
+            });
+
+            thietBiConnection.start()
+                .then(() => console.log("SignalR kết nối thành công"))
+                .catch(err => console.error("SignalR lỗi:", err));
+        }
+        // Hàm cập nhật giao diện khi nhận dữ liệu realtime
+        function capNhatThietBiTrenGiaoDien(data) {
+            const card = document.querySelector(`.device-card .toggle-switch[data-id="${data.maCT}"]`)?.closest('.device-card');
+            if (!card) return;
+
+            // Cập nhật trạng thái on/off
+            if (typeof data.trangThai === 'boolean') {
+                const checkbox = card.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = data.trangThai;
+                card.classList.toggle('on', data.trangThai);
+            }
+
+            // Cập nhật slider và hiển thị giá trị
+            if (data.nhietDo !== undefined && data.nhietDo !== null) {
+                const slider = card.querySelector('input[data-type="nhietdo"]');
+                if (slider) {
+                    slider.value = data.nhietDo;
+                    slider.closest('.slider-control').querySelector('.value-display').textContent = data.nhietDo + '°C';
+                }
+            }
+            if (data.amLuong !== undefined && data.amLuong !== null) {
+                const slider = card.querySelector('input[data-type="amluong"]');
+                if (slider) {
+                    slider.value = data.amLuong;
+                    slider.closest('.slider-control').querySelector('.value-display').textContent = data.amLuong + '%';
+                }
+            }
+            if (data.doMoRem !== undefined && data.doMoRem !== null) {
+                const slider = card.querySelector('input[data-type="domorem"]');
+                if (slider) {
+                    slider.value = data.doMoRem;
+                    slider.closest('.slider-control').querySelector('.value-display').textContent = data.doMoRem + '%';
+                }
+            }
+        }
+
+        async function taiDuLieuHopDong() {
+            try {
+                const res = await fetch('/CanHoCuaToi/LayDanhSachHopDongCuaKhach');
+                danhSachHopDong = await res.json();
+                if (danhSachHopDong.length === 0) {
+                    document.querySelector('.apartment-card').innerHTML = '<p class="text-center text-muted py-5">Chưa có căn hộ nào</p>';
+                    return;
+                }
+                // Ẩn switch nếu chỉ có 1 hợp đồng
+                const switchEl = document.getElementById('switchHopDong');
+                if (danhSachHopDong.length === 1) {
+                    switchEl.style.display = 'none';
+                } else {
+                    switchEl.style.display = 'block';
+                    // Fill dropdown
+                    const select = document.getElementById('chonHopDong');
+                    select.innerHTML = '';
+                    danhSachHopDong.forEach((hd, index) => {
+                        const opt = document.createElement('option');
+                        opt.value = index;
+                        opt.textContent = `${hd.tenCanHo} - HĐ ${hd.maHopDong}`;
+                        select.appendChild(opt);
+                    });
+                    select.onchange = (e) => {
+                        hopDongHienTaiIndex = parseInt(e.target.value);
+                        taiChiTietHopDong(danhSachHopDong[hopDongHienTaiIndex].maHopDong);
+                    };
+                }
+                // Hiển thị hợp đồng đầu tiên
+                taiChiTietHopDong(danhSachHopDong[0].maHopDong);
+            } catch (error) {
+                hienThiThongBao("Lỗi tải dữ liệu căn hộ: " + error.message, false);
+            }
+        }
+        // Load chi tiết 1 hợp đồng
+        async function taiChiTietHopDong(maHopDong) {
+            try {
+                const res = await fetch(`/CanHoCuaToi/LayChiTietHopDong?maHopDong=${maHopDong}`);
+                const data = await res.json();
+                if (!data.thanhCong) {
+                    hienThiThongBao(data.thongDiep || "Lỗi tải chi tiết hợp đồng!", false);
+                    return;
+                }
+                // Cập nhật thông tin
+                document.getElementById('tenCanHo').textContent = data.tenCanHo;
+                document.getElementById('tenToa').innerHTML = `${data.tenToa}<br><span style="font-size:0.9em; opacity:0.9;">${data.tenTang} - Dãy ${data.viTriDay}</span>`;
+                document.getElementById('loaiVaVaiTro').textContent = data.tenVaiTro;
+                document.getElementById('giaThoaThuan').textContent = Number(data.giaThoaThuan || 0).toLocaleString('vi-VN') + ' ₫';
+                document.getElementById('ngayHieuLuc').textContent = data.ngayHieuLuc;
+                document.getElementById('ngayHetHan').textContent = data.ngayHetHan;
+                document.getElementById('soThanhVien').textContent = `${data.soThanhVien} người đang ở`;
+                document.getElementById('hopDongStatus').textContent = data.trangThaiHD;
+                // Cập nhật ảnh chính
+                const anhEl = document.getElementById('anhCanHo');
+                anhEl.src = data.urlAnh;
+                // Tạo danh sách tất cả ảnh: ảnh chính + ảnh bổ sung
+                const tatCaAnh = [data.urlAnh];
+                if (data.danhSachAnh && data.danhSachAnh.length > 0) {
+                    tatCaAnh.push(...data.danhSachAnh.filter(url => url && url !== data.urlAnh));
+                }
+                // Tạo thumbnails
+                const thumbsContainer = document.getElementById('galleryThumbs');
+                thumbsContainer.innerHTML = '';
+                tatCaAnh.forEach((url, index) => {
+                    const thumb = document.createElement('img');
+                    thumb.src = url;
+                    thumb.className = 'gallery-thumb';
+                    if (index === 0) thumb.classList.add('active');
+                    thumb.onclick = () => {
+                        anhEl.src = url;
+                        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+                        thumb.classList.add('active');
+                        currentIndex = index;
+                    };
+                    thumbsContainer.appendChild(thumb);
+                });
+                // Nút < > toàn cục
+                let currentIndex = 0;
+                window.prevImage = () => {
+                    currentIndex = (currentIndex - 1 + tatCaAnh.length) % tatCaAnh.length;
+                    anhEl.src = tatCaAnh[currentIndex];
+                    document.querySelectorAll('.gallery-thumb').forEach((t, i) => {
+                        t.classList.toggle('active', i === currentIndex);
+                    });
+                };
+                window.nextImage = () => {
+                    currentIndex = (currentIndex + 1) % tatCaAnh.length;
+                    anhEl.src = tatCaAnh[currentIndex];
+                    document.querySelectorAll('.gallery-thumb').forEach((t, i) => {
+                        t.classList.toggle('active', i === currentIndex);
+                    });
+                };
+             taiPhongCuaCanHo(data.maCanHo);
+            } catch (error) {
+                hienThiThongBao("Lỗi tải chi tiết: " + error.message, false);
+            }
+        }
+        async function taiPhongCuaCanHo(maCanHo) {
+            try {
+                const res = await fetch(`/CanHoCuaToi/LayPhongCuaCanHo?maCanHo=${maCanHo}`);
+                const response = await res.json();
+                const phongGrid = document.getElementById('phongGrid');
+                if (!response.thanhCong || !response.phongs || response.phongs.length === 0) {
+                    phongGrid.innerHTML = `
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-image" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p>Chưa có phòng nào được thêm vào căn hộ này.</p>
+                        </div>`;
+                    return;
+                }
+                phongGrid.innerHTML = '';
+                response.phongs.forEach(phong => {
+                    const anhDaiDien = phong.danhSachAnhPhong.length > 0
+                        ? phong.danhSachAnhPhong[0]
+                        : "/AnhHeThong/Phong/phongmacdinh.jpg";
+                    const card = document.createElement('div');
+                    card.className = 'phong-card';
+                    card.innerHTML = `
+                        <div class="phong-img">
+                            <img src="${anhDaiDien}" alt="${phong.tenPhong}"
+                                 onerror="this.src='/AnhHeThong/Phong/phongmacdinh.jpg'" />
+                            <div class="phong-overlay">
+                                <span class="phong-name">${phong.tenPhong}</span>
+                            </div>
+                        </div>
+                        <div class="phong-info">
+                            <h3>${phong.tenPhong}</h3>
+                            <p><i class="bi bi-images"></i> ${phong.danhSachAnhPhong.length} ảnh</p>
+                        </div>
+                    `;
+                    // CLICK VÀO PHÒNG → MỞ MODAL ĐIỀU KHIỂN
+                   card.onclick = () => moModalDieuKhien(phong.maPhong, phong.tenPhong, phong.danhSachAnhPhong);
+                    phongGrid.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Lỗi tải phòng:", error);
+            }
+        }
+
+
+
+        async function moModalDieuKhien(maPhong, tenPhong, danhSachAnhPhong = []) {
+            currentMaPhong = maPhong;
+            document.getElementById('modalRoomName').textContent = tenPhong;
+            currentRoomPhotos = danhSachAnhPhong || [];
+            currentPhotoIndex = 0;
+
+            // Cập nhật số lượng ảnh
+            document.getElementById('photoCount').textContent = currentRoomPhotos.length;
+
+            toggleLoading(true);
+            const grid = document.getElementById('devicesGrid');
+            grid.innerHTML = '<p class="text-center text-white">Đang tải thiết bị...</p>';
+
+            try {
+                await taiThietBiTuServer(maPhong);
+
+                // Load ảnh phòng
+                loadRoomGallery();
+
+                // Polling
+                if (pollingInterval) clearInterval(pollingInterval);
+                pollingInterval = setInterval(async () => {
+                    await taiThietBiTuServer(maPhong, false);
+                }, 15000);
+
+                // SignalR
+                if (thietBiConnection?.state === signalR.HubConnectionState.Connected) {
+                    await thietBiConnection.invoke("JoinRoom", maPhong);
+                }
+
+                document.getElementById('smartHomeModal').classList.add('active');
+                toggleLoading(false);
+            } catch (err) {
+                console.error("Lỗi mở modal:", err);
+                grid.innerHTML = '<p class="text-danger">Lỗi tải dữ liệu thiết bị!</p>';
+                document.getElementById('smartHomeModal').classList.add('active');
+                toggleLoading(false);
+            }
+        }
+
+        // Load gallery ảnh phòng
+        function loadRoomGallery() {
+            const mainPhoto = document.getElementById('mainPhoto');
+            const thumbsContainer = document.getElementById('roomThumbs');
+            const noPhotoMsg = document.getElementById('noPhotoMessage');
+
+            if (!currentRoomPhotos.length) {
+                noPhotoMsg.style.display = 'block';
+                document.getElementById('tab-gallery').querySelector('.room-gallery').style.display = 'none';
+                return;
+            }
+
+            noPhotoMsg.style.display = 'none';
+            document.getElementById('tab-gallery').querySelector('.room-gallery').style.display = 'block';
+
+            mainPhoto.src = currentRoomPhotos[0] || '/AnhHeThong/Phong/phongmacdinh.jpg';
+            thumbsContainer.innerHTML = '';
+
+            currentRoomPhotos.forEach((url, index) => {
+                const thumb = document.createElement('img');
+                thumb.src = url;
+                thumb.className = 'room-thumb';
+                if (index === 0) thumb.classList.add('active');
+                thumb.onclick = () => {
+                    currentPhotoIndex = index;
+                    mainPhoto.src = url;
+                    document.querySelectorAll('.room-thumb').forEach(t => t.classList.remove('active'));
+                    thumb.classList.add('active');
+                };
+                thumbsContainer.appendChild(thumb);
+            });
+        }
+
+         // Chuyển ảnh
+        document.querySelector('.gallery-prev-btn')?.addEventListener('click', () => {
+            if (currentRoomPhotos.length === 0) return;
+            currentPhotoIndex = (currentPhotoIndex - 1 + currentRoomPhotos.length) % currentRoomPhotos.length;
+            document.getElementById('mainPhoto').src = currentRoomPhotos[currentPhotoIndex];
+            updateActiveThumb();
+        });
+
+        document.querySelector('.gallery-next-btn')?.addEventListener('click', () => {
+            if (currentRoomPhotos.length === 0) return;
+            currentPhotoIndex = (currentPhotoIndex + 1) % currentRoomPhotos.length;
+            document.getElementById('mainPhoto').src = currentRoomPhotos[currentPhotoIndex];
+            updateActiveThumb();
+        });
+
+        function updateActiveThumb() {
+            document.querySelectorAll('.room-thumb').forEach((t, i) => {
+                t.classList.toggle('active', i === currentPhotoIndex);
+            });
+        }
+
+        // Xử lý chuyển tab
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${tab}`).classList.add('active');
+            });
+        });
+
+
+         async function taiThietBiTuServer(maPhong, showLoading = true) {
+            const grid = document.getElementById('devicesGrid');
+            if (showLoading) grid.innerHTML = '<p class="text-center text-white">Đang tải thiết bị...</p>';
+
+            const res = await fetch(`/CanHoCuaToi/LayThietBiCuaPhong?maPhong=${maPhong}`);
+            const json = await res.json();
+
+            if (!json.success || !json.data.length) {
+                grid.innerHTML = '<p class="text-center text-white opacity-75">Chưa có thiết bị thông minh nào trong phòng này.</p>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            json.data.forEach(tb => {
+                const card = document.createElement('div');
+                card.className = `device-card ${tb.trangThai ? 'on' : ''} ${tb.isOnline ? '' : 'offline'}`;
+
+                // Thêm badge online/offline
+                let statusBadge = tb.isOnline
+                    ? '<span class="status-badge-online">Online</span>'
+                    : '<span class="status-badge-offline">Offline</span>';
+
+                let controlHTML = '';
+                if (tb.loaiThietBi.toLowerCase().includes("điều hòa") || tb.loaiThietBi.toLowerCase().includes("máy lạnh")) {
+                        controlHTML = `
+                            <div class="toggle-switch" data-id="${tb.maCT}" data-type="dieuhoa">
+                                <input type="checkbox" ${tb.trangThai ? 'checked' : ''}>
+                                <div class="toggle-slider"><i class="bi bi-snow"></i></div>
+                            </div>
+                            <div class="slider-control">
+                                <label>Nhiệt độ</label>
+                                <input type="range" min="16" max="30" value="${tb.nhietDo || 24}" data-id="${tb.maCT}" data-type="nhietdo">
+                                <div class="value-display">${tb.nhietDo || 24}°C</div>
+                            </div>`;
+                    }
+                    else if (tb.loaiThietBi.toLowerCase().includes("loa")) {
+                        controlHTML = `
+                            <div class="toggle-switch" data-id="${tb.maCT}" data-type="loa">
+                                <input type="checkbox" ${tb.trangThai ? 'checked' : ''}>
+                                <div class="toggle-slider"><i class="bi bi-volume-up-fill"></i></div>
+                            </div>
+                            <div class="slider-control">
+                                <label>Âm lượng</label>
+                                <input type="range" min="0" max="100" value="${tb.amLuong || 50}" data-id="${tb.maCT}" data-type="amluong">
+                                <div class="value-display">${tb.amLuong || 50}%</div>
+                            </div>`;
+                    }
+                    else if (tb.loaiThietBi.toLowerCase().includes("rèm")) {
+                        controlHTML = `
+                            <div class="toggle-switch" data-id="${tb.maCT}" data-type="rem">
+                                <input type="checkbox" ${tb.trangThai ? 'checked' : ''}>
+                                <div class="toggle-slider"><i class="bi bi-window"></i></div>
+                            </div>
+                            <div class="slider-control">
+                                <label>Mức mở</label>
+                                <input type="range" min="0" max="100" value="${tb.doMoRem || 50}" data-id="${tb.maCT}" data-type="domorem">
+                                <div class="value-display">${tb.doMoRem || 50}%</div>
+                            </div>`;
+                    }
+                    else {
+                        controlHTML = `
+                            <div class="toggle-switch" data-id="${tb.maCT}" data-type="basic">
+                                <input type="checkbox" ${tb.trangThai ? 'checked' : ''}>
+                                <div class="toggle-slider"><i class="bi ${tb.icon}"></i></div>
+                            </div>`;
+                    }
+
+                card.innerHTML = `
+                    <div class="device-type">${tb.loaiThietBi}</div>
+                    ${statusBadge}
+                    <div class="device-icon"><i class="bi ${tb.icon}"></i></div>
+                    <div class="device-name">${tb.tenThietBi}</div>
+                    ${controlHTML}
+                `;
+                grid.appendChild(card);
+            });
+
+            // Re-attach events
+            grid.removeEventListener('click', handleDeviceControl);
+            grid.removeEventListener('input', handleSliderControl);
+            grid.addEventListener('click', handleDeviceControl);
+            grid.addEventListener('input', handleSliderControl);
+        }
+
+
+
+        
+
+                // TÁCH RA 2 HÀM RIÊNG ĐỂ DỄ XÓA
+        async function handleDeviceControl(e) {
+            const toggle = e.target.closest('.toggle-switch');
+            if (!toggle) return;
+
+            const checkbox = toggle.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+
+            const maCT = toggle.dataset.id;
+            const trangThaiMoi = checkbox.checked;
+
+            const formData = new FormData();
+            formData.append('maCT', maCT);
+            formData.append('trangThai', trangThaiMoi);
+
+            await fetch('/CanHoCuaToi/CapNhatTrangThaiThietBi', {
+                method: 'POST',
+                body: formData
+            });
+
+            const card = toggle.closest('.device-card');
+            card.classList.toggle('on', trangThaiMoi);
+        }
+
+        async function handleSliderControl(e) {
+            if (e.target.type !== 'range') return;
+
+            const maCT = e.target.dataset.id;
+            const loai = e.target.dataset.type;
+            const giaTri = e.target.value;
+
+            const formData = new FormData();
+            formData.append('maCT', maCT);
+            formData.append('loaiCapNhat', loai);
+            formData.append('giaTri', giaTri);
+
+            await fetch('/CanHoCuaToi/CapNhatGiaTriThietBi', {
+                method: 'POST',
+                body: formData
+            });
+
+            const display = e.target.closest('.slider-control').querySelector('.value-display');
+            if (loai === 'nhietdo') display.textContent = giaTri + '°C';
+            else if (loai === 'amluong') display.textContent = giaTri + '%';
+            else if (loai === 'domorem') display.textContent = giaTri + '%';
+        }
+
+        // ĐÓNG MODAL
+        document.getElementById('closeSmartModal').onclick = () => {
+            if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+            if (currentMaPhong && thietBiConnection) {
+                thietBiConnection.invoke("LeaveRoom", currentMaPhong);
+            }
+            currentMaPhong = null;
+            document.getElementById('smartHomeModal').classList.remove('active');
+        };
+        document.getElementById('modalBackdrop').onclick = () => {
+            if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+            if (currentMaPhong && thietBiConnection) {
+                thietBiConnection.invoke("LeaveRoom", currentMaPhong);
+            }
+            currentMaPhong = null;
+            document.getElementById('smartHomeModal').classList.remove('active');
+        };
+        // Modal thông báo – GIỐNG HỆT ADMIN VIEW BẠN GỬI
+        function hienThiThongBao(thongDiep, laThanhCong = true) {
+            const modal = document.getElementById('notificationModal');
+            if (!modal) return; // Kiểm tra modal tồn tại
+            const messageEl = document.getElementById('notificationMessage');
+            const iconEl = document.getElementById('notificationIcon');
+            // Fix "undefined" – kiểm tra thongDiep
+            if (!thongDiep) thongDiep = laThanhCong ? "Thành công!" : "Lỗi!";
+            messageEl.textContent = thongDiep;
+            modal.classList.remove('success', 'error');
+            iconEl.classList.remove('fa-check-circle', 'fa-exclamation-circle', 'success', 'error');
+            if (laThanhCong) {
+                modal.classList.add('success');
+                iconEl.classList.add('fa-check-circle', 'success');
+            } else {
+                modal.classList.add('error');
+                iconEl.classList.add('fa-exclamation-circle', 'error');
+            }
+            modal.classList.add('active');
+            setTimeout(() => modal.classList.remove('active'), 3000);
+        }
+        // Đóng modal khi click X
+        document.getElementById('notificationClose').onclick = () => {
+            document.getElementById('notificationModal').classList.remove('active');
+        };
+            // Khởi động SignalR khi trang load
+        document.addEventListener('DOMContentLoaded', () => {
+            khoiTaoSignalR();
+            taiDuLieuHopDong();
+        });
+    </script>
+}

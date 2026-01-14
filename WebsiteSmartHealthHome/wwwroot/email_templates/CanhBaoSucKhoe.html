@@ -1,0 +1,157 @@
+﻿<!--wwwroot/email_templates/CanhBaoSucKhoe.html-->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CẢNH BÁO SỨC KHỎE KHẨN CẤP</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+
+            .header h1 {
+                margin: 0;
+                font-size: 28px;
+                font-weight: 700;
+            }
+
+            .header p {
+                margin: 10px 0 0;
+                font-size: 16px;
+                opacity: 0.95;
+            }
+
+        .body {
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .alert-box {
+            background: #fee2e2;
+            border-left: 6px solid #dc2626;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .alert-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #991b1b;
+            margin: 0 0 15px 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .danger {
+            color: #dc2626;
+        }
+
+        .warning {
+            color: #f59e0b;
+        }
+
+        .normal {
+            color: #16a34a;
+        }
+
+        .footer {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 25px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 14px 32px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CẢNH BÁO SỨC KHỎE KHẨN CẤP</h1>
+            <p>Chúng tôi phát hiện chỉ số sức khỏe của bạn đang ở mức <strong>NGUY HIỂM</strong></p>
+        </div>
+        <div class="body">
+            <p>Xin chào <strong>{{TenKH}}</strong>,</p>
+            <p>Hệ thống đã ghi nhận <strong>các chỉ số bất thường nghiêm trọng</strong> từ thiết bị đo sức khỏe của bạn:</p>
+
+            <div class="alert-box">
+                <div class="alert-title">Chi tiết bất thường ({{ThoiGianDo}})</div>
+                <div class="info-grid">
+                    {{ChiTietChiSo}}
+                </div>
+            </div>
+
+            <div style="background: #fef3c7; padding: 20px; border-radius: 12px; border-left: 5px solid #f59e0b; margin: 25px 0;">
+                <strong>Lời khuyên khẩn cấp:</strong><br>
+                {{LoiKhuyen}}
+            </div>
+
+            <div style="text-align: center;">
+                <a href="http://localhost:5143" class="btn">Xem chi tiết sức khỏe ngay</a>
+            </div>
+
+            <p>Nếu bạn cảm thấy khó chịu, vui lòng liên hệ ngay với bác sĩ hoặc đến cơ sở y tế gần nhất.</p>
+            <p>Trân trọng,<br><strong>Đội ngũ HomeConnect Health</strong></p>
+        </div>
+        <div class="footer">
+            <p>© 2025 HomeConnect - Hệ thống giám sát sức khỏe thông minh</p>
+            <p>Email này được gửi tự động, vui lòng không trả lời.</p>
+        </div>
+    </div>
+</body>
+</html>

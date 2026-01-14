@@ -1,0 +1,75 @@
+﻿@* Areas/Admin/Views/LoaiTTHD/Add.cshtml *@
+@model WebsiteSmartHealthHome.Models.QuanLyHopDong.HoaDonHopDong.LoaiTTHD
+
+@{
+    ViewData["Title"] = "Thêm Loại Thanh Toán Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_LoaiTTHD.css">
+
+<h2 class="content-title">Thêm Loại Thanh Toán Hợp Đồng</h2>
+
+<div class="form-scroll-container">
+    <div class="form-container">
+        <form id="addForm" asp-action="Add" asp-controller="LoaiTTHD" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label asp-for="TenLoaiTT" class="form-label">Tên Loại Thanh Toán</label>
+                <input asp-for="TenLoaiTT" class="form-input" />
+                <span asp-validation-for="TenLoaiTT" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="UrlIcon" class="form-label">Icon Loại Thanh Toán</label>
+                <input type="file" name="urlIcon" class="form-input" accept="image/*" />
+                <span asp-validation-for="UrlIcon" class="error-message"></span>
+                <img id="previewImage" src="" alt="Preview Image" class="preview-image" style="display: none;" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="action-bar-centered">
+    <button type="submit" form="addForm" class="action-btn confirm-btn">Đăng Tải</button>
+    <form asp-action="Index" asp-controller="LoaiTTHD" method="get" style="display: inline;">
+        <button type="submit" class="action-btn cancel-btn">Hủy</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("form").validate({
+                rules: {
+                    TenLoaiTT: { required: true },
+                    urlIcon: { required: true, accept: "image/*" }
+                },
+                messages: {
+                    TenLoaiTT: { required: "Vui lòng nhập tên loại thanh toán." },
+                    urlIcon: {
+                        required: "Vui lòng chọn icon loại thanh toán.",
+                        accept: "Vui lòng chọn file ảnh hợp lệ."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+
+            $('input[name="urlIcon"]').on('change', function (event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const img = $("#previewImage");
+                        img.attr('src', e.target.result);
+                        img.show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+    </script>
+}

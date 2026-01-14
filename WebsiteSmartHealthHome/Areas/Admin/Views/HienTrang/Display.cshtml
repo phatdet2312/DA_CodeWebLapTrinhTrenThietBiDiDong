@@ -1,0 +1,13 @@
+﻿@*Areas/Admin/Views/HienTrang/Display.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.HienTrang
+@{
+    ViewData["Title"] = "Chi tiết Hiện Trạng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HienTrang.css">
+<h2 class="content-title">@Model.TenHienTrang</h2>
+<p class="sub-text">Mức độ: @Model.MucDo% | Chi tiết về hiện trạng.</p>
+<div class="action-bar">
+    <a asp-action="Index" asp-controller="HienTrang" class="action-link view-link">Quay lại danh sách</a>
+</div>

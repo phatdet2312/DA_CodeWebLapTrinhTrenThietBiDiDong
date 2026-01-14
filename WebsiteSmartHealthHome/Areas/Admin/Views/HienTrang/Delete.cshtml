@@ -1,0 +1,9 @@
+﻿@*Areas/Admin/Views/HienTrang/Delete.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.HienTrang
+<h2>Xóa Hiện Trạng</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaHienTrang" />
+	<p>Bạn có chắc chắn muốn xóa hiện trạng @Model.TenHienTrang?</p>
+	<button type="submit" class="btn btn-danger">Xóa</button>
+</form>

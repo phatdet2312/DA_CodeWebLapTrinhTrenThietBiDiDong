@@ -1,0 +1,522 @@
+﻿@*Areas/Admin/Views/CanHo/Add.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyCanHo.CanHo
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Thêm Căn Hộ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_CanHo.css">
+<h2 class="content-title">Thêm Căn Hộ</h2>
+<div class="form-scroll-container">
+    <div class="form-container">
+        <form id="addForm" asp-action="Add" asp-controller="CanHo" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label asp-for="TenCanHo" class="form-label">Tên Căn Hộ</label>
+                <input asp-for="TenCanHo" class="form-input" />
+                <span asp-validation-for="TenCanHo" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Gia" class="form-label">Giá</label>
+                <input asp-for="Gia" class="form-input" type="number" step="0.01" />
+                <span asp-validation-for="Gia" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MoTa" class="form-label">Mô Tả</label>
+                <div class="custom-editor">
+                    <div class="toolbar">
+                        <button type="button" onclick="execCmd('bold')" title="Bold"><b>B</b></button>
+                        <button type="button" onclick="execCmd('italic')" title="Italic"><i>I</i></button>
+                        <button type="button" onclick="execCmd('underline')" title="Underline"><u>U</u></button>
+                        <button type="button" onclick="execCmd('strikeThrough')" title="Strikethrough"><s>S</s></button>
+                        <select onchange="execCmd('fontName', this.value)" title="Font Family">
+                            <option value="">Font</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Verdana">Verdana</option>
+                        </select>
+                        <select onchange="execCmd('fontSize', this.value)" title="Font Size">
+                            <option value="">Size</option>
+                            <option value="2">10pt</option>
+                            <option value="3">12pt</option>
+                            <option value="4">14pt</option>
+                            <option value="5">18pt</option>
+                        </select>
+                        <input type="color" onchange="execCmd('foreColor', this.value)" title="Text Color">
+                        <button type="button" onclick="execCmd('insertUnorderedList')" title="Bullet List">•</button>
+                        <button type="button" onclick="execCmd('insertOrderedList')" title="Numbered List">1.</button>
+                        <button type="button" onclick="insertTable()" title="Insert Table">Table</button>
+                        <button type="button" onclick="insertImage()" title="Insert Image">Image</button>
+                        <button type="button" onclick="insertLink()" title="Insert Link">Link</button>
+                    </div>
+                    <div id="descriptionEditor" contenteditable="true">@Html.Raw(Model?.MoTa ?? "")</div>
+                    <input type="hidden" asp-for="MoTa" id="descriptionHidden" />
+                </div>
+                <span asp-validation-for="MoTa" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="maHienTrang" class="form-label">Hiện Trạng</label>
+                <select name="maHienTrang" asp-items="ViewBag.hienTrangs" class="filter-select">
+                    <option value="">-- Chọn hiện trạng (tùy chọn) --</option>
+                </select>
+                <span class="error-message" data-valmsg-for="maHienTrang"></span>
+            </div>
+            <div class="form-group">
+                <label for="maMucTT" class="form-label">Thanh Toán Tối Thiểu & Mức TT</label>
+                <select name="maMucTT" asp-items="ViewBag.ttttvaMucTTs" class="filter-select">
+                    <option value="">-- Chọn thanh toán (tùy chọn) --</option>
+                </select>
+                <span class="error-message" data-valmsg-for="maMucTT"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaTang" class="form-label">Tầng</label>
+                <select asp-for="MaTang" asp-items="ViewBag.tangs" class="filter-select">
+                    <option value="">-- Chọn tầng --</option>
+                </select>
+                <span class="error-message" data-valmsg-for="MaTang"></span>
+            </div>
+            <div class="form-group">
+                <label for="viTriDay" class="form-label">Vị Trí Dãy (1-10)</label>
+                <input type="number" name="viTriDay" id="viTriDay" class="form-input" min="1" max="10" required />
+                <span class="error-message" data-valmsg-for="viTriDay"></span>
+            </div>
+            <div class="form-group">
+                <label for="thuTu" class="form-label">Thứ Tự (0-10000)</label>
+                <input type="number" name="thuTu" id="thuTu" class="form-input" min="0" max="10000" required />
+                <span class="error-message" data-valmsg-for="thuTu"></span>
+            </div>
+            <div class="form-group">
+                <label for="dai" class="form-label">Chiều Dài</label>
+                <input type="number" name="dai" class="form-input" min="0" placeholder="Nhập chiều dài" />
+                <span class="error-message" data-valmsg-for="dai"></span>
+            </div>
+            <div class="form-group">
+                <label for="rong" class="form-label">Chiều Rộng</label>
+                <input type="number" name="rong" class="form-input" min="0" placeholder="Nhập chiều rộng" />
+                <span class="error-message" data-valmsg-for="rong"></span>
+            </div>
+            <div class="form-group">
+                <label for="cao" class="form-label">Chiều Cao</label>
+                <input type="number" name="cao" class="form-input" min="0" placeholder="Nhập chiều cao" />
+                <span class="error-message" data-valmsg-for="cao"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TamNhin" class="form-label">Tầm nhìn (View)</label>
+                <input asp-for="TamNhin" class="form-input" placeholder="VD: Hướng Đông Nam, View sông, Landmark 81..." />
+                <small class="sub-text">Không bắt buộc. Ví dụ: View hồ bơi, hướng biển, Landmark 81...</small>
+                <span asp-validation-for="TamNhin" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UrlAnh" class="form-label">Ảnh Căn Hộ (Ảnh Đại Diện)</label>
+                <input type="file" name="urlAnh" class="form-input" accept="image/*" />
+                <span asp-validation-for="UrlAnh" class="error-message"></span>
+                <img id="previewImage" src="" alt="Preview Image" class="preview-image" style="display: none;" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Danh Sách Ảnh Bổ Sung</label>
+                <input type="file" name="additionalImages" class="form-input" id="nhapThuVienAnh" multiple accept="image/*" />
+                <small class="sub-text">Chọn nhiều ảnh bằng cách giữ Ctrl (hoặc Cmd) và click vào ảnh.</small>
+                <label class="form-label sub-label">Xem Trước Danh Sách:</label>
+                <div class="update-gallery-preview" id="xemTruocThuVienAnh">
+                    <p id="khongCoAnh" style="display: block;">Không có ảnh nào trong danh sách ảnh.</p>
+                </div>
+                <button type="button" class="view-more-btn" id="viewMoreBtn" style="display: none;">Xem thêm</button>
+            </div>
+            <!-- PHẦN PHÒNG MỚI -->
+            <div class="form-group">
+                <label class="form-label">Danh Sách Phòng</label>
+                <div id="danhSachPhongContainer" class="phong-container"></div>
+                <button type="button" id="themPhongBtn" class="action-btn add-btn" style="margin-bottom: 10px;">Thêm Phòng</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="action-bar-centered">
+    <button type="button" form="addForm" class="action-btn confirm-btn" id="saveButton">Đăng Tải</button>
+</div>
+
+<!-- Modal xác nhận lưu -->
+<div class="modal" id="saveConfirmModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác Nhận</h5>
+                <button type="button" class="modal-close" id="cancelSaveBtn" data-modal-close> ×</button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc lưu thay đổi?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel-btn" id="cancelSaveBtn" data-modal-close>Hủy</button>
+                <button type="button" class="modal-btn confirm-btn" id="confirmSaveBtn">Xác Nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+                // Hàm toàn cục cho trình soạn thảo
+                function execCmd(command, value = null) {
+                    document.execCommand(command, false, value);
+                    $('#descriptionEditor').focus();
+                }
+                function insertTable() {
+                    const table = $('<table>').css({ border: '1px solid #ccc' });
+                    const tbody = $('<tbody>');
+                    for (let i = 0; i < 2; i++) {
+                        const tr = $('<tr>');
+                        for (let j = 0; j < 2; j++) {
+                            const td = $('<td>').css({ border: '1px solid #ccc', padding: '5px' }).html(' ');
+                            tr.append(td);
+                        }
+                        tbody.append(tr);
+                    }
+                    table.append(tbody);
+                    $('#descriptionEditor').append(table);
+                }
+                function insertImage() {
+                    const input = $('<input>').attr({ type: 'file', accept: 'image/*' });
+                    input.on('change', function (e) {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const img = $('<img>').attr({ src: e.target.result, style: 'max-width: 100%' });
+                                $('#descriptionEditor').append(img);
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                    input.click();
+                }
+                function insertLink() {
+                    const url = prompt('Nhập URL:');
+                    if (url) {
+                        const a = $('<a>').attr('href', url).text(url);
+                        $('#descriptionEditor').append(a);
+                    }
+                }
+                $(document).ready(function () {
+                    $("#addForm").validate({
+                        
+                        rules: {
+                            TenCanHo: {
+                                required: true,
+                                minlength: 2
+                            },
+                            Gia: {
+                                required: true,
+                                number: true,
+                                min: 0
+                            },
+                            MoTa: {
+                                required: true
+                            },
+                            MaTang: {
+                                required: true
+                            },
+                            viTriDay: {
+                                required: true,
+                                range: [1, 10]
+                            },
+                            thuTu: {
+                                required: true,
+                                range: [0, 10000]
+                            },
+                            dai: { // name="dai" (không bắt buộc, nhưng thêm rule nếu cần)
+                                number: true,
+                                min: 0
+                            },
+                            rong: {
+                                number: true,
+                                min: 0
+                            },
+                            cao: {
+                                number: true,
+                                min: 0
+                            },
+                            maHienTrang: { // Optional, chỉ number check
+                                number: true,
+                                min: 0
+                            },
+                            maMucTT: {
+                                number: true,
+                                min: 0
+                            },
+                            'input[name^="tenPhongList"]': {
+                                required: true,
+                                minlength: 2
+                            },
+                            urlAnh: {
+                                accept: "image/*"
+                            },
+                            additionalImages: {
+                                accept: "image/*"
+                            }
+                        },
+                        messages: {
+                            TenCanHo: {
+                                required: "Vui lòng nhập tên căn hộ.",
+                                minlength: "Tên căn hộ phải có ít nhất 2 ký tự."
+                            },
+                            Gia: {
+                                required: "Vui lòng nhập giá căn hộ.",
+                                number: "Giá phải là số.",
+                                min: "Giá không được nhỏ hơn 0."
+                            },
+                            MoTa: {
+                                required: "Vui lòng nhập mô tả căn hộ."
+                            },
+                            MaTang: {
+                                required: "Vui lòng chọn tầng."
+                            },
+                                viTriDay: {
+                                required: "Vui lòng nhập vị trí dãy.",
+                                range: "Vị trí dãy phải từ 1 đến 10."
+                            },
+                            thuTu: {
+                                required: "Vui lòng nhập thứ tự căn hộ.",
+                                range: "Thứ tự phải từ 0 đến 10000."
+                            },
+                            dai: {
+                                number: "Chiều dài phải là số.",
+                                min: "Chiều dài không được nhỏ hơn 0."
+                            },
+                            rong: {
+                                number: "Chiều rộng phải là số.",
+                                min: "Chiều rộng không được nhỏ hơn 0."
+                            },
+                            cao: {
+                                number: "Chiều cao phải là số.",
+                                min: "Chiều cao không được nhỏ hơn 0."
+                            },
+                            maHienTrang: {
+                                number: "Hiện trạng phải là số.",
+                                min: "Hiện trạng không được nhỏ hơn 0."
+                            },
+                            maMucTT: {
+                                number: "Thanh toán phải là số.",
+                                min: "Thanh toán không được nhỏ hơn 0."
+                            },
+                            urlAnh: {
+                                accept: "Vui lòng chọn file ảnh hợp lệ."
+                            },
+                            additionalImages: {
+                                accept: "Vui lòng chọn file ảnh hợp lệ."
+                            },
+                            'input[name^="tenPhongList"]': {
+                                required: "Vui lòng nhập tên phòng.",
+                                minlength: "Tên phòng phải có ít nhất 2 ký tự."
+                            },
+                        },
+                        errorElement: "span",
+                        errorClass: "error-message",
+                        errorPlacement: function(error, element) {
+                            error.insertAfter(element); // Đảm bảo lỗi hiển thị sau input
+                        }
+                    });
+
+                    // Xác nhận lưu
+        let isConfirmed = false;
+        $('#addForm').on('submit', function (e) {
+            if (!isConfirmed) {
+                e.preventDefault();
+                $('#saveConfirmModal').addClass('show');
+                return false;
+            }
+        });
+        $('#confirmSaveBtn').on('click', function () {
+            isConfirmed = true;
+                    $('input[name^="tenPhongList"]').each(function() {
+                                    $(this).rules("add", {
+                                        required: true,
+                                        minlength: 2,
+                                        messages: {
+                                            required: "Vui lòng nhập tên phòng.",
+                                            minlength: "Tên phòng phải có ít nhất 2 ký tự."
+                                        }
+                                     });
+                                });
+            $('#saveConfirmModal').removeClass('show');
+            $('#addForm').submit();
+        });
+        $('#cancelSaveBtn, .modal-close').on('click', function () {
+            $('#saveConfirmModal').removeClass('show');
+            isConfirmed = false;
+        });
+        $('#saveConfirmModal').on('click', function (e) {
+            if ($(e.target).hasClass('modal')) {
+                $(this).removeClass('show');
+                isConfirmed = false;
+            }
+        });
+        $('#saveButton').on('click', function () {
+            $('#saveConfirmModal').addClass('show');
+        });
+
+        // Submit nội dung (giữ nguyên, di chuyển xuống dưới)
+        $('#addForm').on('submit', function () {
+            const content = $('#descriptionEditor').html();
+            $('#descriptionHidden').val(content);
+        });
+
+                    // === XỬ LÝ ẢNH ĐẠI DIỆN ===
+                    $('input[name="urlAnh"]').on('change', function (event) {
+                        const file = event.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const img = $("#previewImage");
+                                img.attr('src', e.target.result);
+                                img.show();
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                    // === XỬ LÝ DANH SÁCH ẢNH BỔ SUNG ===
+                    let fileList = new DataTransfer();
+                    $('#nhapThuVienAnh').on('change', function () {
+                        const files = this.files;
+                        const previewContainer = $('#xemTruocThuVienAnh');
+                        for (let i = 0; i < files.length; i++) {
+                            const file = files[i];
+                            const fileIndex = fileList.files.length;
+                            fileList.items.add(file);
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const div = $('<div>').addClass('update-gallery-preview-item').data('file-index', fileIndex);
+                                div.html(`
+                                    <img src="${e.target.result}" alt="Ảnh Căn Hộ" class="preview-additional-image" />
+                                    <button type="button" class="update-delete-btn" onclick="xoaAnh(this, ${fileIndex})">×</button>
+                                `);
+                                previewContainer[0].insertBefore(div[0], previewContainer.find('#khongCoAnh')[0]);
+                                updateNoImageState();
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                        $('#nhapThuVienAnh')[0].files = fileList.files;
+                    });
+                    window.xoaAnh = function (button, fileIndex) {
+                        const parentElement = button.parentElement;
+                        parentElement.remove();
+                        const newFileList = new DataTransfer();
+                        for (let i = 0; i < fileList.files.length; i++) {
+                            if (i !== fileIndex) newFileList.items.add(fileList.files[i]);
+                        }
+                        fileList = newFileList;
+                        $('#nhapThuVienAnh')[0].files = fileList.files;
+                        $('#xemTruocThuVienAnh .update-gallery-preview-item').each(function (index) {
+                            $(this).data('file-index', index);
+                            $(this).find('.update-delete-btn').attr('onclick', `xoaAnh(this, ${index})`);
+                        });
+                        updateNoImageState();
+                    };
+                    function updateNoImageState() {
+                        const previewContainer = $('#xemTruocThuVienAnh');
+                        const noImageText = $('#khongCoAnh');
+                        const imageCount = previewContainer.find('div.update-gallery-preview-item').length;
+                        noImageText.css('display', imageCount > 0 ? 'none' : 'block');
+                        $('#viewMoreBtn').css('display', imageCount > 10 ? 'block' : 'none');
+                    }
+                    $('#viewMoreBtn').on('click', function () {
+                        const gallery = $('#xemTruocThuVienAnh');
+                        if (gallery.hasClass('show-all')) {
+                            gallery.removeClass('show-all');
+                            $(this).text('Xem thêm');
+                        } else {
+                            gallery.addClass('show-all');
+                            $(this).text('Thu gọn');
+                        }
+                    });
+                    // === XỬ LÝ PHÒNG ===
+                    let phongIndex = 0;
+                    let phongFileLists = {}; // Object để quản lý fileList cho từng phòng theo index
+                    $('#themPhongBtn').on('click', function () {
+                        const container = $('#danhSachPhongContainer');
+                        const phongDiv = $(`
+                            <div class="phong-item">
+                                <div class="form-group">
+                                    <label class="form-label">Tên Phòng</label>
+                                    <input type="text" name="tenPhongList[${phongIndex}]" class="form-input" placeholder="Nhập tên phòng" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Ảnh Phòng</label>
+                                    <input type="file" name="anhPhongFilesList[${phongIndex}]" class="form-input" multiple accept="image/*" />
+                                    <small class="sub-text">Chọn nhiều ảnh</small>
+                                    <label class="form-label sub-label">Xem Trước Ảnh Phòng:</label>
+                                    <div class="update-gallery-preview" id="xemTruocAnhPhong_${phongIndex}">
+                                        <p class="khong-co-anh-phong">Không có ảnh</p>
+                                    </div>
+                                </div>
+                                <button type="button" class="action-btn delete-btn" onclick="xoaPhong(this)">Xóa Phòng</button>
+                            </div>
+                        `);
+                        container.append(phongDiv);
+                        // Khởi tạo fileList cho phòng mới
+                        phongFileLists[phongIndex] = new DataTransfer();
+                        phongIndex++;
+                        // Xử lý ảnh phòng
+                        phongDiv.find('input[type="file"]').on('change', function () {
+                            const files = this.files;
+                            const previewContainer = phongDiv.find('.update-gallery-preview');
+                            const noImageText = previewContainer.find('.khong-co-anh-phong');
+                            const currentIndex = phongDiv.index(); // Hoặc dùng phongIndex - 1, nhưng dùng index của div
+                            const currentFileList = phongFileLists[currentIndex];
+                            for (let i = 0; i < files.length; i++) {
+                                const file = files[i];
+                                const fileIndex = currentFileList.files.length;
+                                currentFileList.items.add(file);
+                                const reader = new FileReader();
+                                reader.onload = function (e) {
+                                    const div = $('<div>').addClass('update-gallery-preview-item').data('file-index', fileIndex);
+                                    div.html(`
+                                        <img src="${e.target.result}" alt="Ảnh Phòng" class="preview-additional-image" />
+                                        <button type="button" class="update-delete-btn" onclick="xoaAnhPhong(this, ${fileIndex}, ${currentIndex})">×</button>
+                                    `);
+                                    previewContainer.append(div);
+                                    noImageText.hide();
+                                    updateNoImagePhongState(previewContainer, noImageText);
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                            $(this)[0].files = currentFileList.files;
+                        });
+                    });
+                    window.xoaPhong = function (button) {
+                        $(button).closest('.phong-item').remove();
+                    };
+                    // Hàm xóa ảnh phòng tương tự xoaAnh
+                    window.xoaAnhPhong = function (button, fileIndex, phongIdx) {
+                        const parentElement = button.parentElement;
+                        parentElement.remove();
+                        const currentFileList = phongFileLists[phongIdx];
+                        const newFileList = new DataTransfer();
+                        for (let i = 0; i < currentFileList.files.length; i++) {
+                            if (i !== fileIndex) newFileList.items.add(currentFileList.files[i]);
+                        }
+                        phongFileLists[phongIdx] = newFileList;
+                        // Cập nhật files cho input tương ứng
+                        $(`input[name="anhPhongFilesList[${phongIdx}]"]`)[0].files = newFileList.files;
+                        // Re-index onclick cho các ảnh còn lại
+                        $(`#xemTruocAnhPhong_${phongIdx} .update-gallery-preview-item`).each(function (index) {
+                            $(this).data('file-index', index);
+                            $(this).find('.update-delete-btn').attr('onclick', `xoaAnhPhong(this, ${index}, ${phongIdx})`);
+                        });
+                        const previewContainer = $(`#xemTruocAnhPhong_${phongIdx}`);
+                        const noImageText = previewContainer.find('.khong-co-anh-phong');
+                        updateNoImagePhongState(previewContainer, noImageText);
+                    };
+                    function updateNoImagePhongState(previewContainer, noImageText) {
+                        const imageCount = previewContainer.find('div.update-gallery-preview-item').length;
+                        noImageText.css('display', imageCount > 0 ? 'none' : 'block');
+                    }
+                    // Submit nội dung
+                    $('#addForm').on('submit', function () {
+                        const content = $('#descriptionEditor').html();
+                        $('#descriptionHidden').val(content);
+                    });
+                });
+    </script>
+}

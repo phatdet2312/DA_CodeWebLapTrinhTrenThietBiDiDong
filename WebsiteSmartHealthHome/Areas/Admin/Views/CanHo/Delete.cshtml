@@ -1,0 +1,8 @@
+﻿@*Areas/Admin/Views/CanHo/Delete.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyCanHo.CanHo
+<h2>Delete Apartment</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaCanHo" />
+	<p>Are you sure you want to delete @Model.TenCanHo?</p>
+	<button type="submit" class="btn btn-danger">Xoá</button>
+</form>

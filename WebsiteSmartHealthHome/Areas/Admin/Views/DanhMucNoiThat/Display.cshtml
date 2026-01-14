@@ -1,0 +1,14 @@
+﻿@*Areas/Admin/Views/DanhMucNoiThat/Display.cshtml*@
+
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.DanhMucNoiThat
+@{
+    ViewData["Title"] = "Chi tiết Danh Mục Nội Thất";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_DanhMucNoiThat.css">
+<h2 class="content-title">@Model.TenDMNT</h2>
+<p class="sub-text">Chi tiết về danh mục nội thất.</p>
+<div class="action-bar">
+    <a asp-action="Index" asp-controller="DanhMucNoiThat" class="action-link view-link">Quay lại danh sách</a>
+</div>

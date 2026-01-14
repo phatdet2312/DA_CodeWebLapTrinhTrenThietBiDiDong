@@ -1,0 +1,102 @@
+﻿@*Areas/Admin/Views/HopDong/Display.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyHopDong.HopDong
+@{
+    ViewData["Title"] = "Chi Tiết Hợp Đồng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HopDong.css">
+
+<h2 class="content-title">Chi Tiết Hợp Đồng #@Model.MaHopDong</h2>
+<hr class="content-divider" />
+
+<div class="form-container">
+    <div class="product-details">
+        <div class="product-image-container">
+            @if (!string.IsNullOrEmpty(Model.UrlAnhHD))
+            {
+                <img src="@Model.UrlAnhHD" alt="Ảnh Hợp Đồng" class="preview-image" />
+            }
+            else
+            {
+                <p class="error-message">Chưa có ảnh đại diện.</p>
+            }
+        </div>
+        <div class="product-info">
+            <table class="info-table">
+                <tr>
+                    <td class="label-cell"><strong>Khách hàng:</strong></td>
+                    <td>@(Model.KhachHang?.TenKH ?? "Chưa có")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Căn hộ:</strong></td>
+                    <td>@(Model.CanHo?.TenCanHo ?? "Chưa có")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Loại hợp đồng:</strong></td>
+                    <td>@(Model.LoaiHopDong?.TenLoai ?? "Chưa có")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Vai trò:</strong></td>
+                    <td>@(Model.VaiTroHD?.TenVaiTro ?? "Chưa có")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Giá trị căn hộ:</strong></td>
+                    <td>@(Model.GiaTriCanHo?.ToString("#,##0") ?? "Chưa có") VNĐ</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Giá thỏa thuận/Thuê:</strong></td>
+                    <td>@(Model.GiaThoaThuan?.ToString("#,##0") ?? "Chưa có") VNĐ</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Ngày lập:</strong></td>
+                    <td>@Model.NgayLap.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Ngày xử lý dự kiến:</strong></td>
+                    <td>@Model.NgayXuLyDuKien?.ToString("dd/MM/yyyy")</td>
+                </tr>
+
+                <tr>
+                    <td class="label-cell"><strong>Ngày hiệu lực:</strong></td>
+                    <td>@(Model.NgayHieuLuc?.ToString("dd/MM/yyyy") ?? "Chưa có")</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Ngày hết hạn:</strong></td>
+                    <td>@(Model.NgayHetHan?.ToString("dd/MM/yyyy") ?? "Chưa có")</td>
+                </tr> 
+
+                <tr>
+                    <td class="label-cell"><strong>Địa chỉ ký:</strong></td>
+                    <td>@Model.DiaChiKyHopDong</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>SĐT liên lạc:</strong></td>
+                    <td>@Model.SDTNhanLienLac</td>
+                </tr>
+                <tr>
+                    <td class="label-cell"><strong>Trạng thái:</strong></td>
+                    <td>@(Model.TrạngThaiHD == true ? "Bật" : "Tắt")</td>
+                </tr>
+            </table>
+
+            @if (Model.DSA_HopDongS != null && Model.DSA_HopDongS.Any())
+            {
+                <div class="update-gallery-preview">
+                    <label class="form-label sub-label">Danh sách ảnh bổ sung:</label>
+                    @foreach (var anh in Model.DSA_HopDongS)
+                    {
+                        <div class="update-gallery-preview-item">
+                            <img src="@anh.UrlAnh" alt="Ảnh Hợp Đồng" class="preview-additional-image" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="action-bar" style="margin-top: 20px;">
+        <button type="button" class="action-btn edit-btn" onclick="location.href='@Url.Action("Update", new { id = Model.MaHopDong })'">Chỉnh sửa</button>
+        <button type="button" class="action-btn cancel-btn" onclick="location.href='@Url.Action("Index")'">Quay Lại</button>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+﻿@*Areas/Admin/Views/Tang/Delete.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.Tang
+<h2>Xóa Tầng</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaTang" />
+	<p>Bạn có chắc chắn muốn xóa @Model.TenTang?</p>
+	<button type="submit" class="btn btn-danger">Xóa</button>
+</form>

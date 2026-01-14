@@ -1,0 +1,12 @@
+﻿@*Areas/Admin/Views/ToaNha/Display.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.ToaNha
+@{
+    ViewData["Title"] = "Chi tiết Tòa Nhà";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_ToaNha.css">
+<h2 class="content-title">@Model.TenToaNha</h2>
+<p class="sub-text">Chi tiết về tòa nhà.</p>
+<div class="action-bar">
+    <a asp-action="Index" asp-controller="ToaNha" class="action-link view-link">Quay lại danh sách</a>
+</div>

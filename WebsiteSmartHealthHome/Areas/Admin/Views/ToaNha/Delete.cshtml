@@ -1,0 +1,8 @@
+﻿@*Areas/Admin/Views/ToaNha/Delete.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.ToaNha
+<h2>Xóa Tòa Nhà</h2>
+<form asp-action="DeleteConfirmed" method="post">
+	<input type="hidden" asp-for="MaToaNha" />
+	<p>Bạn có chắc chắn muốn xóa tòa nhà @Model.TenToaNha?</p>
+	<button type="submit" class="btn btn-danger">Xóa</button>
+</form>

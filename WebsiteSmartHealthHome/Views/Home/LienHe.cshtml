@@ -1,0 +1,182 @@
+﻿@*Views/Home/LienHe.cshtml*@
+
+
+@model WebsiteSmartHealthHome.Models.QuanLyLienHe.LienHeViewModel
+@{
+    ViewData["Title"] = "Liên Hệ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="contact-page">
+    <div class="container-fluid">
+        <!-- Tiêu đề -->
+        <h2 class="section-title">Liên Hệ Với TechTrend</h2>
+        <p class="section-subtitle">Chúng tôi luôn sẵn sàng hỗ trợ bạn. Vui lòng gửi thông tin hoặc câu hỏi của bạn qua biểu mẫu dưới đây!</p>
+
+        <!-- Nội dung chính -->
+        <div class="contact-content">
+            <!-- Thông tin liên hệ -->
+            <div class="contact-info">
+                <h3>Thông Tin Liên Hệ</h3>
+                <ul class="info-list">
+                    <li>
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span>Địa chỉ: 123 Đường Công Nghệ, Quận 9, TP. Hồ Chí Minh, Việt Nam</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-telephone-fill"></i>
+                        <span>Hotline: <a href="tel:+84234567890">+84 234 567 890</a></span>
+                    </li>
+                    <li>
+                        <i class="bi bi-envelope-fill"></i>
+                        <span>Email: <a href="mailto:support@techtrend.vn">support@techtrend.vn</a></span>
+                    </li>
+                    <li>
+                        <i class="bi bi-clock-fill"></i>
+                        <span>Giờ làm việc: Thứ 2 - Thứ 7, 8:00 - 17:00</span>
+                    </li>
+                </ul>
+                <!-- Mạng xã hội -->
+                <div class="social-links">
+                    <h4>Kết Nối Với Chúng Tôi</h4>
+                    <ul class="social-list">
+                        <li><a href="#" class="social-link"><i class="fab fa-facebook"></i></a></li>
+                        <li><a href="#" class="social-link"><i class="fab fa-x-twitter"></i></a></li>
+                        <li><a href="#" class="social-link"><i class="fab fa-instagram-square"></i></a></li>
+                        <li><a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Biểu mẫu liên hệ -->
+            <div class="contact-form">
+                <h3>Gửi Tin Nhắn</h3>
+                <form asp-action="LienHe" asp-controller="Home" method="post" id="contactForm">
+                    <div class="form-group">
+                        <label asp-for="HoTen">Họ và Tên</label>
+                        <input asp-for="HoTen" class="form-control" placeholder="Nhập họ và tên" />
+                        <span asp-validation-for="HoTen" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Email">Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="Nhập email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="SoDienThoai">Số Điện Thoại</label>
+                        <input asp-for="SoDienThoai" class="form-control" placeholder="Nhập số điện thoại" />
+                        <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="NoiDung">Nội Dung</label>
+                        <textarea asp-for="NoiDung" class="form-control" rows="5" placeholder="Nhập nội dung tin nhắn"></textarea>
+                        <span asp-validation-for="NoiDung" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Gửi Tin Nhắn</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bản đồ -->
+        <div class="contact-map">
+            <h3>Vị Trí Của Chúng Tôi</h3>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.609762138614!2d106.80730801459065!3d10.841127592284135!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752731176b07b1%3A0xb752b24b379bae5e!2sFPT%20University%20HCMC!5e0!3m2!1sen!2s!4v1698791234567!5m2!1sen!2s"
+                    width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/css/Web_LienHe.css" asp-append-version="true" />
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Hiệu ứng fade-in cho các phần tử
+            $('.contact-info, .contact-form, .contact-map').each(function(index) {
+                $(this).delay(index * 200).fadeIn(500);
+            });
+
+            // Xử lý form validation
+            $('#contactForm').validate({
+                rules: {
+                    HoTen: {
+                        required: true,
+                        minlength: 2
+                    },
+                    Email: {
+                        required: true,
+                        email: true
+                    },
+                    SoDienThoai: {
+                        required: true,
+                        digits: true,
+                        minlength: 10,
+                        maxlength: 11
+                    },
+                    NoiDung: {
+                        required: true,
+                        minlength: 10
+                    }
+                },
+                messages: {
+                    HoTen: {
+                        required: "Vui lòng nhập họ và tên",
+                        minlength: "Họ và tên phải có ít nhất 2 ký tự"
+                    },
+                    Email: {
+                        required: "Vui lòng nhập email",
+                        email: "Vui lòng nhập email hợp lệ"
+                    },
+                    SoDienThoai: {
+                        required: "Vui lòng nhập số điện thoại",
+                        digits: "Số điện thoại chỉ được chứa số",
+                        minlength: "Số điện thoại phải có ít nhất 10 số",
+                        maxlength: "Số điện thoại không được quá 11 số"
+                    },
+                    NoiDung: {
+                        required: "Vui lòng nhập nội dung",
+                        minlength: "Nội dung phải có ít nhất 10 ký tự"
+                    }
+                },
+                errorElement: 'span',
+                errorPlacement: function (error, element) {
+                    error.addClass('text-danger');
+                    error.insertAfter(element);
+                },
+                highlight: function (element) {
+                    $(element).addClass('is-invalid');
+                },
+                unhighlight: function (element) {
+                    $(element).removeClass('is-invalid');
+                }
+            });
+
+            // Gửi form qua AJAX với hiệu ứng loading
+            $('#contactForm').on('submit', function (e) {
+                e.preventDefault();
+                if ($(this).valid()) {
+                    toggleLoading(true, '.site-main'); // Hiển thị loading
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: $(this).attr('method'),
+                        data: $(this).serialize(),
+                        success: function (response) {
+                            toggleLoading(false, '.site-main'); // Ẩn loading
+                            if (response.success) {
+                                $('#contactForm')[0].reset();
+                                alert('Tin nhắn của bạn đã được gửi thành công!');
+                            } else {
+                                alert('Có lỗi xảy ra: ' + response.message);
+                            }
+                        },
+                        error: function () {
+                            toggleLoading(false, '.site-main'); // Ẩn loading
+                            alert('Lỗi kết nối. Vui lòng thử lại sau.');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

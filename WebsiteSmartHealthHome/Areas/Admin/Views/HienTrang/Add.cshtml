@@ -1,0 +1,60 @@
+﻿@*Areas/Admin/Views/HienTrang/Add.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.BenTrongCanHo.ChiTietNoiThat.HienTrang
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Thêm Hiện Trạng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_HienTrang.css">
+<h2 class="content-title">Thêm Hiện Trạng</h2>
+<form asp-action="Add" asp-controller="HienTrang" method="post" enctype="multipart/form-data">
+    <div class="form-group">
+        <label asp-for="TenHienTrang" class="form-label">Tên Hiện Trạng</label>
+        <input asp-for="TenHienTrang" class="form-input" />
+        <span asp-validation-for="TenHienTrang" class="error-message"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="MucDo" class="form-label">Mức Độ (%)</label>
+        <input asp-for="MucDo" class="form-input" type="number" min="1" max="100" />
+        <span asp-validation-for="MucDo" class="error-message"></span>
+    </div>
+    <div class="action-bar">
+        <button type="submit" class="action-btn confirm-btn">Thêm</button>
+    </div>
+</form>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("form").validate({
+                rules: {
+                    TenHienTrang: {
+                        required: true,
+                        minlength: 2
+                    },
+                    MucDo: {
+                        required: true,
+                        min: 1,
+                        max: 100
+                    }
+                },
+                messages: {
+                    TenHienTrang: {
+                        required: "Vui lòng nhập tên hiện trạng.",
+                        minlength: "Tên hiện trạng phải có ít nhất 2 ký tự."
+                    },
+                    MucDo: {
+                        required: "Vui lòng nhập mức độ.",
+                        min: "Mức độ phải từ 1 đến 100.",
+                        max: "Mức độ phải từ 1 đến 100."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+        });
+    </script>
+}

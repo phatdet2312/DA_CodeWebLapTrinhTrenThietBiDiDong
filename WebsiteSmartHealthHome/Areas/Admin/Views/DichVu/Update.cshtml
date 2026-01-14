@@ -1,0 +1,150 @@
+﻿@*Areas/Admin/Views/DichVu/Update.cshtml*@
+
+@model WebsiteSmartHealthHome.Models.QuanLyDichVu.DichVu
+@{
+    ViewData["Title"] = "Sửa Dịch Vụ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_DichVu.css">
+
+<h2 class="content-title">Sửa Dịch Vụ</h2>
+<div class="form-scroll-container">
+    <div class="form-container">
+        <form asp-action="Update" asp-controller="DichVu" method="post" enctype="multipart/form-data" id="bannerForm">
+            <input type="hidden" asp-for="MaDV" />
+
+            <div class="form-group">
+                <label asp-for="TenDV" class="form-label">Tên Dịch Vụ</label>
+                <input asp-for="TenDV" class="form-input" />
+                <span asp-validation-for="TenDV" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Icon Dịch Vụ</label>
+                <input type="file" name="urlIcon" class="form-input" accept="image/*" />
+                <div class="thumbnail-preview">
+                    @if (!string.IsNullOrEmpty(Model.UrlIcon))
+                    {
+                        <img src="@Model.UrlIcon" alt="Icon" id="xemTruocHinh" class="preview-image" />
+                    }
+                    else
+                    {
+                        <p class="error-message">Chưa có icon.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TTHienThi" class="form-label">Trạng Thái Hiển Thị</label>
+                <select asp-for="TTHienThi" class="filter-select">
+                    <option value="true">Bật</option>
+                    <option value="false">Tắt</option>
+                </select>
+                <span asp-validation-for="TTHienThi" class="error-message"></span>
+            </div>
+
+            <div class="error-message">
+                @Html.ValidationSummary(true, "", new { @class = "error-message" })
+            </div>
+
+            <!-- Modal xác nhận lưu -->
+            <div class="modal" id="saveConfirmModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Xác Nhận</h5>
+                            <button type="button" class="modal-close" data-modal-close>×</button>
+                        </div>
+                        <div class="modal-body">
+                            Bạn có chắc lưu thay đổi?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="modal-btn cancel-btn" data-modal-close>Hủy</button>
+                            <button type="button" class="modal-btn confirm-btn" id="confirmSaveBtn">Xác Nhận</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="action-bar-centered">
+    <button type="button" class="action-btn confirm-btn" id="saveButton">Lưu</button>
+    <form asp-action="Index" asp-controller="DichVu" method="get" style="display: inline;">
+        <button type="submit" class="action-btn cancel-btn">Hủy</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Validation giống hệt Banner
+            $("#bannerForm").validate({
+                rules: {
+                    TenDV: {
+                        required: true
+                    },
+                    urlIcon: {
+                        accept: "image/*"
+                    }
+                },
+                messages: {
+                    TenDV: {
+                        required: "Vui lòng nhập tên dịch vụ."
+                    },
+                    urlIcon: {
+                        accept: "Vui lòng chọn file ảnh hợp lệ."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+
+            // Preview ảnh giống hệt
+            $('input[name="urlIcon"]').on('change', function () {
+                var tep = this.files[0];
+                if (tep) {
+                    var docTep = new FileReader();
+                    docTep.onload = function (e) {
+                        $('#xemTruocHinh').attr('src', e.target.result);
+                    };
+                    docTep.readAsDataURL(tep);
+                }
+            });
+
+            // Xác nhận lưu giống hệt
+            let isConfirmed = false;
+            $('#bannerForm').on('submit', function (e) {
+                if (!isConfirmed) {
+                    e.preventDefault();
+                    $('#saveConfirmModal').addClass('show');
+                    return false;
+                }
+            });
+
+            $('#confirmSaveBtn').on('click', function () {
+                isConfirmed = true;
+                $('#saveConfirmModal').removeClass('show');
+                $('#bannerForm').submit();
+            });
+
+            $('#saveButton').on('click', function () {
+                $('#saveConfirmModal').addClass('show');
+            });
+
+            $('[data-modal-close], .modal-close, .modal').on('click', function (e) {
+                if ($(e.target).hasClass('modal') || $(e.target).hasClass('modal-close')) {
+                    $('#saveConfirmModal').removeClass('show');
+                    isConfirmed = false;
+                }
+            });
+        });
+    </script>
+}

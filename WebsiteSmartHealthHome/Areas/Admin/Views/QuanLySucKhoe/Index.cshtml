@@ -1,0 +1,783 @@
+﻿@{
+    ViewData["Title"] = "Quản Lý Sức Khỏe Cư Dân";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Admin_QuanLySucKhoe.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<div class="health-dashboard">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="bi bi-heart-pulse-fill"></i>
+            Quản Lý Sức Khỏe Cư Dân
+        </h1>
+        <div class="header-search">
+            <div class="search-container">
+                <input type="text" id="timCuDan" placeholder="Tìm cư dân hoặc mã KH..." class="search-input" autocomplete="off" />
+                <i class="bi bi-search search-icon"></i>
+                <div id="goiYCuDan" class="suggestions"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" id="tongCuDan">0</div>
+                <div class="stat-label">Tổng cư dân có dữ liệu</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-info">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" id="soDoHomNay">0</div>
+                <div class="stat-label">Đo hôm nay</div>
+            </div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon bg-warning">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" id="tyLeBatThuong">0%</div>
+                <div class="stat-label">Bất thường hiện tại</div>
+            </div>
+        </div>
+        <div class="stat-card danger">
+            <div class="stat-icon bg-danger">
+                <i class="bi bi-bell-fill"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" id="soCanhBao">0</div>
+                <div class="stat-label">Cảnh báo mới</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cảnh báo + Bộ lọc -->
+    <div class="main-grid">
+        <!-- Bộ lọc -->
+        <div class="filter-panel">
+            <div class="panel-header">
+                <h3><i class="bi bi-funnel-fill"></i> Bộ Lọc Dữ Liệu</h3>
+            </div>
+            <div class="filter-content">
+                <div class="filter-group">
+                    <label>Loại người dùng</label>
+                    <select id="locLoaiNguoiDung" class="filter-select">
+                        <option value="cuDan">Cư dân (có hợp đồng)</option>
+                        <option value="khachHang">Tất cả khách hàng</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Tòa nhà</label>
+                    <select id="locToaNha" class="filter-select">
+                        <option value="">Tất cả tòa</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Tầng</label>
+                    <select id="locTang" class="filter-select">
+                        <option value="">Tất cả tầng</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Căn hộ</label>
+                    <select id="locCanHo" class="filter-select">
+                        <option value="">Tất cả căn</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Khách hàng</label>
+                    <select id="locKH" class="filter-select">
+                        <option value="">Tất cả KH</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Thời gian</label>
+                    <select id="chonThoiGian" class="filter-select">
+                        <option value="0">Toàn thời gian</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="1">24 giờ qua</option>
+                        <option value="7">7 ngày qua</option>
+                        <option value="30">1 tháng qua</option>
+                        <option value="90">3 tháng qua</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Chỉ số biểu đồ</label>
+                    <select id="chonChiSo" class="filter-select">
+                        <option value="all">Tất cả</option>
+                        <option value="nhipTim">Nhịp tim</option>
+                        <option value="oxyMau">Oxy máu</option>
+                        <option value="nhipTho">Nhịp thở</option>
+                        <option value="huyetAp">Huyết áp</option>
+                        <option value="doCanThang">Độ căng thẳng</option>
+                        <option value="hvr">HVR</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Biểu đồ chính (chiếm phần lớn) -->
+        <div class="chart-main">
+            <div class="panel-header">
+                <h3><i class="bi bi-graph-up"></i> Biểu Đồ Theo Dõi Chỉ Số Sức Khỏe</h3>
+            </div>
+            <div id="bieudoSucKhoe" class="chart-content"></div>
+        </div>
+    </div>
+
+    <!-- Cảnh báo realtime (đặt xuống dưới biểu đồ) -->
+
+
+        <div class="alert-panel">
+            <div class="panel-header">
+                <h3><i class="bi bi-exclamation-octagon-fill"></i> Cảnh Báo Sức Khỏe Nguy Cấp</h3>
+                <span class="badge-danger" id="soCanhBaoHeader">0</span>
+            </div>
+            <div class="alert-list" id="danhSachCanhBao">
+                <p class="no-data">Không có cảnh báo</p>
+            </div>
+        </div>
+
+    <div class="stats-detail-panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-clipboard-data"></i> Thống Kê Chi Tiết Chỉ Số Sức Khỏe</h3>
+        </div>
+        <div class="stats-grid-detail" id="thongKeSucKhoe">
+            <div class="stats-item-detail loading">
+                <div class="spinner-small"></div>
+                <p>Đang tải thống kê...</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bảng dữ liệu -->
+    <div class="data-table-panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-table"></i> Chi Tiết Các Lần Đo</h3>
+            <div class="table-actions">
+                <button id="exportCSV" class="btn-export">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                </button>
+                <button id="exportPDF" class="btn-export pdf">
+                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                </button>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã đo</th>
+                        <th>Cư dân</th>
+                        <th>Nhịp tim</th>
+                        <th>Oxy máu</th>
+                        <th>Nhịp thở</th>
+                        <th>Huyết áp</th>
+                        <th>Độ căng thẳng</th>
+                        <th>HVR</th>
+                        <th>Thời gian</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="bangSucKhoe">
+                    <tr>
+                        <td colspan="11" class="text-center loading-row">
+                            <div class="spinner"></div>
+                            <p>Đang tải dữ liệu...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng tổng hợp khách hàng & số lần đo -->
+    <div class="data-table-panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-person-lines-fill"></i> Tổng Hợp Theo Cư Dân</h3>
+        </div>
+        <div class="table-container">
+            <table class="data-table summary-table">
+                <thead>
+                    <tr>
+                        <th>Mã KH</th>
+                        <th>Tên cư dân</th>
+                        <th>Số lần đo</th>
+                        <th>Lần đo gần nhất</th>
+                        <th>Trạng thái tổng quát</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="bangTongHopCuDan">
+                    <tr>
+                        <td colspan="6" class="text-center loading-row">
+                            <div class="spinner"></div>
+                            <p>Đang tải tổng hợp...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        let sucKhoeData = []; // Dữ liệu toàn bộ
+        let chartMorris = null; // Biểu đồ
+        let maKHHienTai = null; // Để theo dõi cư dân đang xem
+
+        $(document).ready(function () {
+            locDuLieu(); // Load dữ liệu mặc định
+             taiToaNha();
+
+            // Tìm kiếm cư dân (gợi ý AJAX)
+            $('#timCuDan').on('input', function () {
+                let tuKhoa = $(this).val().trim();
+                if (tuKhoa.length > 1) {
+                    $.ajax({
+                        url: '/Admin/QuanLySucKhoe/LayGoiYCuDan',
+                        data: { tuKhoa: tuKhoa },
+                        success: function (danhSach) {
+                            let html = '';
+                            danhSach.forEach(item => {
+                                html += `<div class="suggestion-item" data-ma-kh="${item.maKH}">${item.tenKH} (Mã: ${item.maKH})</div>`;
+                            });
+                            $('#goiYCuDan').html(html).addClass('show');
+                        }
+                    });
+                } else {
+                    $('#goiYCuDan').empty().removeClass('show');
+                }
+            });
+
+            // Click gợi ý: Xem chi tiết cư dân
+            $(document).on('click', '.suggestion-item', function () {
+                maKHHienTai = $(this).data('ma-kh');
+                layChiSoTheoMaKH(maKHHienTai);
+                $('#timCuDan').val($(this).text());
+                $('#goiYCuDan').removeClass('show');
+            });
+
+        $('#locLoaiNguoiDung').on('change', function () {
+            const loai = $(this).val();
+            if (loai === 'khachHang') {
+                // Vô hiệu hóa tòa/tầng/căn
+                $('#locToaNha, #locTang, #locCanHo').prop('disabled', true).val('');
+                $('#locKH').prop('disabled', false);
+            } else {
+                // Kích hoạt lại
+                $('#locToaNha, #locTang, #locCanHo').prop('disabled', false);
+            }
+            // Reset các select bị disable
+            $('#locTang, #locCanHo, #locKH').empty().append('<option value="">Tất cả</option>');
+            locDuLieu(); // Reload dữ liệu
+        });
+
+        // Load danh sách KH khi chọn "Khách hàng"
+        $('#locLoaiNguoiDung').on('change', function () {
+            if ($(this).val() === 'khachHang') {
+               taiTatCaKhachHang();
+            }
+        });
+
+
+        // Chain: Tòa → Tầng
+        $('#locToaNha').on('change', function () {
+            let maToa = $(this).val();
+            $('#locTang').empty().append('<option value="">Tất cả tầng</option>');
+            $('#locCanHo').empty().append('<option value="">Tất cả căn</option>');
+            $('#locKH').empty().append('<option value="">Tất cả KH</option>');
+            if (maToa) {
+                $.ajax({
+                    url: '/Admin/QuanLySucKhoe/LayTangTheoToa',
+                    data: { maToaNha: maToa },
+                    success: function (data) {
+                        data.forEach(t => $('#locTang').append(`<option value="${t.maTang}">${t.tenTang}</option>`));
+                    }
+                });
+            }
+            locDuLieu();
+        });
+
+        // Tầng → Căn
+        $('#locTang').on('change', function () {
+            let maTang = $(this).val();
+            $('#locCanHo').empty().append('<option value="">Tất cả căn</option>');
+            $('#locKH').empty().append('<option value="">Tất cả KH</option>');
+            if (maTang) {
+                $.ajax({
+                    url: '/Admin/QuanLySucKhoe/LayCanHoTheoTang',
+                    data: { maTang: maTang },
+                    success: function (data) {
+                        data.forEach(c => $('#locCanHo').append(`<option value="${c.maCanHo}">${c.tenCanHo}</option>`));
+                    }
+                });
+            }
+            locDuLieu();
+        });
+
+        // Căn → KH (nhiều KH/căn)
+        $('#locCanHo').on('change', function () {
+            let maCan = $(this).val();
+            $('#locKH').empty().append('<option value="">Tất cả KH trong căn</option>');
+            if (maCan) {
+                $.ajax({
+                    url: '/Admin/QuanLySucKhoe/LayKHTheoCanHo',
+                    data: { maCanHo: maCan },
+                    success: function (data) {
+                        data.forEach(k => $('#locKH').append(`<option value="${k.maKH}">${k.tenKH}</option>`));
+                    }
+                });
+            }
+            locDuLieu();
+        });
+
+        $('#locKH').on('change', function () {
+            
+            locDuLieu();
+        });
+
+            // Lọc thời gian
+            $('#chonThoiGian').on('change', function () {
+                let ngay = $(this).val();
+                if (ngay == 0) {
+                    locDuLieu();
+                } else if (ngay == "today") {
+                    let batDau = new Date().setHours(0,0,0,0);
+                    let ketThuc = new Date().setHours(23,59,59,999);
+                    locDuLieu(new Date(batDau), new Date(ketThuc));
+                } else {
+                    let ketThuc = new Date();
+                    let batDau = new Date(ketThuc.getTime() - ngay * 24 * 60 * 60 * 1000);
+                    locDuLieu(batDau, ketThuc);
+                }
+
+            });
+
+            // Lọc chỉ số (cho biểu đồ)
+            $('#chonChiSo').on('change', function () {
+                locDuLieu();
+                capNhatBieuDo();
+            });
+
+            // Export CSV
+            $('#exportCSV').on('click', function () {
+                let csv = Papa.unparse(sucKhoeData);
+                let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                let link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'suckhoe_cudan.csv';
+                link.click();
+            });
+
+            // Export PDF (sử dụng jsPDF)
+            $('#exportPDF').on('click', function () {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.text('Báo Cáo Sức Khỏe Cư Dân', 10, 10);
+                let y = 20;
+                sucKhoeData.forEach(item => {
+                    doc.text(`${item.tenKH} - ${item.thoiGianDo}: Nhịp tim ${item.nhipTim}, Oxy ${item.oxyMau}`, 10, y);
+                    y += 10;
+                });
+                doc.save('suckhoe_cudan.pdf');
+            });
+
+
+                // Gửi cảnh báo (dòng chi tiết)
+        $(document).on('click', '.guiCanhBao', function () {
+            let maSucKhoe = $(this).closest('tr').find('td:first').text();
+            xuLyNutGui($(this), '/Admin/QuanLySucKhoe/GuiEmailCanhBao', { maSucKhoe: maSucKhoe }, "Đã gửi cảnh báo sức khỏe thành công!");
+        });
+
+        // Gửi nhắc nhở (bảng tổng hợp)
+        $(document).on('click', '.btn-remind', function () {
+            let maKH = $(this).data('ma-kh');
+            xuLyNutGui($(this), '/Admin/QuanLySucKhoe/GuiNhacNho', { maKH: maKH }, "Đã gửi nhắc nhở đo sức khỏe thành công!");
+        });
+        });
+
+        // Hàm chung để xử lý nút gửi (cảnh báo hoặc nhắc nhở)
+        function xuLyNutGui($btn, url, data, textThanhCong) {
+            const textGoc = $btn.text().trim(); // Lưu text gốc (Gửi cảnh báo hoặc Gửi nhắc nhở)
+            $btn.prop('disabled', true).html('<i class="spinner-small-white"></i> Đang gửi...');
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data,
+                success: function (res) {
+                    if (res.success) {
+                        //hienThiThongBao(textThanhCong || "Đã gửi thành công!", true);
+                    } else {
+                        //hienThiThongBao(res.message || "Không thể gửi!", false);
+                    }
+                },
+                error: function () {
+                    //hienThiThongBao("Lỗi kết nối khi gửi!", false);
+                },
+                complete: function () {
+                    // Khôi phục trạng thái sau 3 giây
+                    setTimeout(() => {
+                        $btn.prop('disabled', false).text(textGoc);
+                    }, 3000);
+                }
+            });
+        }
+
+        // Load theo cư dân
+        function layChiSoTheoMaKH(maKH) {
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayChiSoTheoMaKH',
+                data: { maKH: maKH },
+                success: function (data) {
+                    sucKhoeData = data;
+                    hienThiBang(data);
+                    hienThiCanhBao();
+                    hienThiThongKe();
+                    capNhatBieuDo();
+                }
+            });
+        }
+
+         function taiTatCaKhachHang(){
+             $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayTatCaKhachHang', // Action mới ở bước 4
+                    success: function (data) {
+                        $('#locKH').empty().append('<option value="">Tất cả khách hàng</option>');
+                        data.forEach(k => $('#locKH').append(`<option value="${k.maKH}">${k.tenKH}</option>`));
+                    }
+            });
+         }
+
+        function taiToaNha(){
+
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayToaNha',
+                success: function (data) {
+                    data.forEach(t => $('#locToaNha').append(`<option value="${t.maToaNha}">${t.tenToaNha}</option>`));
+                }
+            });
+        }
+
+        // Hàm lọc tổng hợp
+        function locDuLieu(batDau = null, ketThuc = null) {
+
+            let maToa = $('#locToaNha').val();
+            let maTang = $('#locTang').val();
+            let maCan = $('#locCanHo').val();
+            let maKH = $('#locKH').val();
+            let loaiNguoiDung = $('#locLoaiNguoiDung').val();
+
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayChiSoTheoLoc',
+                data: {
+                    batDau: batDau ? batDau.toISOString() : null,
+                    ketThuc: ketThuc ? ketThuc.toISOString() : null,
+                    maToaNha: maToa,
+                    maTang: maTang,
+                    maCanHo: maCan,
+                    maKH: maKH,
+                    loaiNguoiDung: loaiNguoiDung
+                },
+                success: function (data) {
+                    sucKhoeData = data;
+                    hienThiBang(data);
+                    hienThiCanhBao(); // Cập nhật cảnh báo theo data lọc
+                    hienThiThongKe(); // Cập nhật thống kê theo data lọc
+                    capNhatBieuDo(); // Biểu đồ theo chỉ số chọn
+                    capNhatThongKeNhanh();
+                    hienThiBangTongHop();
+                }
+            });
+        }
+
+        // Hiển thị bảng
+
+
+        function hienThiBang(data) {
+            let html = '';
+            data.forEach(item => {
+                let trangThai = kiemTraBatThuong(item);
+                let doCanThangClass = 'normal';
+                if (item.doCanThang && (item.doCanThang.includes("CĂNG THẲNG") || item.doCanThang.includes("CỰC KỲ")))
+                    doCanThangClass = 'danger';
+
+                html += `
+                    <tr class="${trangThai.tongHop === 'danger' ? 'danger-row' : ''}">
+                        <td>${item.maSucKhoe}</td>
+                        <td class="ten-cudan" data-ma-kh="${item.maKH}">
+                            <strong>${item.tenKH}</strong>
+                            <br><small style="color:#6b7280; font-size:11px;">${item.viTri}</small>
+                        </td>
+                        <td class="${trangThai.nhipTim}">${item.nhipTim ?? '-'}</td>
+                        <td class="${trangThai.oxyMau}">${item.oxyMau ?? '-'}</td>
+                        <td class="${trangThai.nhipTho}">${item.nhipTho ?? '-'}</td>
+                        <td class="${trangThai.huyetAp}">${item.huyetAp}</td>
+                        <td class="${doCanThangClass}">${item.doCanThang}</td>
+                        <td class="${trangThai.hvr}">${item.hvr ?? '-'}</td>
+                        <td>${item.thoiGianDo}</td>
+                        <td>
+                            <span class="status-badge ${trangThai.tongHop === 'danger' ? 'danger' : 'normal'}">
+                                ${trangThai.tongHop === 'danger' ? 'Bất thường' : 'Bình thường'}
+                            </span>
+                        </td>
+                        <td><button class="guiCanhBao" data-ma-kh="${item.maKH}">Gửi cảnh báo</button></td>
+                    </tr>
+                `;
+            });
+            $('#bangSucKhoe').html(html || '<tr><td colspan="11" class="text-center">Không có dữ liệu</td></tr>');
+            $('.ten-cudan').on('click', function () {
+                maKHHienTai = $(this).data('ma-kh');
+                layChiSoTheoMaKH(maKHHienTai);
+            });
+        }
+
+
+        function hienThiBangTongHop() {
+            let maToa = $('#locToaNha').val();
+            let maTang = $('#locTang').val();
+            let maCan = $('#locCanHo').val();
+            let maKH = $('#locKH').val();
+            let loaiNguoiDung = $('#locLoaiNguoiDung').val();
+
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayListMaKHTheoLoc',
+                data: {
+                    maToaNha: maToa || null,
+                    maTang: maTang || null,
+                    maCanHo: maCan || null,
+                    maKH: maKH || null,
+                    loaiNguoiDung: loaiNguoiDung
+                },
+                success: function (listKH) {
+                    if (!listKH || listKH.length === 0) {
+                        $('#bangTongHopCuDan').html('<tr><td colspan="6" class="text-center">Không có khách hàng nào</td></tr>');
+                        return;
+                    }
+
+                    // Group dữ liệu đo theo MaKH
+                    const groupByKH = sucKhoeData.reduce((acc, item) => {
+                        if (!acc[item.maKH]) {
+                            acc[item.maKH] = { soLanDo: 0, doGanNhat: null, trangThai: 'normal' };
+                        }
+                        acc[item.maKH].soLanDo++;
+                        if (!acc[item.maKH].doGanNhat || item.thoiGianDo > acc[item.maKH].doGanNhat.thoiGianDo) {
+                            acc[item.maKH].doGanNhat = { thoiGianDo: item.thoiGianDo, trangThai: kiemTraBatThuong(item).tongHop };
+                        }
+                        if (kiemTraBatThuong(item).tongHop === 'danger') acc[item.maKH].trangThai = 'danger';
+                        return acc;
+                    }, {});
+
+                    let html = '';
+                    listKH.forEach(kh => {
+                        const data = groupByKH[kh.maKH] || { soLanDo: 0, doGanNhat: null, trangThai: 'chua-do' };
+                        const trangThaiHienThi = data.soLanDo === 0 ? 'Chưa đo' : (data.trangThai === 'danger' ? 'Có bất thường' : 'Bình thường');
+                        const classRow = data.trangThai === 'danger' ? 'danger-row' : data.soLanDo === 0 ? 'chua-do-row' : '';
+
+                        html += `
+                            <tr class="${classRow}">
+                                <td>#${kh.maKH}</td>
+                                <td class="ten-cudan" data-ma-kh="${kh.maKH}">
+                                    <strong>${kh.tenKH}</strong>
+                                    <br><small style="color:#6b7280; font-size:11px;">${kh.viTri}</small>
+                                </td>
+                                <td><strong>${data.soLanDo}</strong> lần</td>
+                                <td>${data.doGanNhat?.thoiGianDo || '-'}</td>
+                                <td>
+                                    <span class="status-badge ${data.trangThai === 'danger' ? 'danger' : data.soLanDo === 0 ? 'chua-do' : 'normal'}">
+                                        ${trangThaiHienThi}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn-remind" data-ma-kh="${kh.maKH}">Gửi nhắc nhở</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    $('#bangTongHopCuDan').html(html);
+                }
+            });
+        }
+
+        // Kiểm tra bất thường (ngưỡng y tế chuẩn)
+        function kiemTraBatThuong(item) {
+            let nhipTim = 'normal';
+            if (item.nhipTim !== null && (item.nhipTim < 60 || item.nhipTim > 100)) nhipTim = 'danger';
+
+            let oxyMau = 'normal';
+            if (item.oxyMau !== null && item.oxyMau < 95) oxyMau = 'danger';
+
+            let nhipTho = 'normal';
+            if (item.nhipTho !== null && (item.nhipTho < 12 || item.nhipTho > 20)) nhipTho = 'danger';
+
+            let huyetAp = 'normal';
+            if (item.huyetAp && item.huyetAp !== '-') {
+                let [cao, thap] = item.huyetAp.split('/').map(Number);
+                if (isNaN(cao) || isNaN(thap)) {
+                    huyetAp = 'normal';
+                } else if (cao < 90 || cao > 140 || thap < 60 || thap > 90) {
+                    huyetAp = 'danger';
+                }
+            }
+
+            let hvr = 'normal';
+            if (item.hvr !== null && item.hvr < 30) hvr = 'danger';
+
+            let tongHop = (nhipTim === 'danger' || oxyMau === 'danger' || nhipTho === 'danger' || huyetAp === 'danger' || hvr === 'danger') ? 'danger' : 'normal';
+
+            return { nhipTim, oxyMau, nhipTho, huyetAp, hvr, tongHop };
+        }
+
+        // Hiển thị cảnh báo
+        function hienThiCanhBao() {
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayCanhBao',
+                success: function (data) {
+                    let html = '';
+                    data.forEach(item => {
+                        html += `<div class="alert-item">${item.tenKH} - ${item.thoiGianDo}: ${item.canhBao}</div>`;
+                    });
+                    $('#danhSachCanhBao').html(html || '<p class="no-alert">Không có cảnh báo</p>');
+                    capNhatThongKeNhanh();
+                }
+            });
+        }
+
+        function capNhatThongKeNhanh() {
+            // 1. Tổng cư dân
+            const tongCuDan = new Set(sucKhoeData.map(d => d.maKH)).size;
+            $("#tongCuDan").text(tongCuDan);
+
+            // 2. Số đo hôm nay
+            const today = new Date().toLocaleDateString('vi-VN');
+            const soDoHomNay = sucKhoeData.filter(d => d.thoiGianDo.startsWith(today)).length;
+            $("#soDoHomNay").text(soDoHomNay);
+
+            // 3. Tỷ lệ bất thường — gọi async, không block
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayThongKe',
+                data: { maKH: maKHHienTai },
+                // async: true (mặc định), KHÔNG ĐƯỢC ĐẶT FALSE
+                success: function (data) {
+                    $("#tyLeBatThuong").text(
+                        data.phanTramBatThuong
+                            ? data.phanTramBatThuong.toFixed(1) + '%'
+                            : '0%'
+                    );
+                },
+                error: function () {
+                    $("#tyLeBatThuong").text('?%'); // fallback
+                }
+            });
+
+            // 4. Số cảnh báo — đếm từ DOM (đã load rồi)
+            const soCanhBao = $("#danhSachCanhBao .alert-item").length;
+            $("#soCanhBao").text(soCanhBao);
+            $("#soCanhBaoHeader").text(soCanhBao);
+        }
+
+        // Hiển thị thống kê
+               function hienThiThongKe() {
+            $('#thongKeSucKhoe').html(`
+                <div class="stats-item-detail loading">
+                    <div class="spinner-small"></div>
+                    <p>Đang tải thống kê...</p>
+                </div>
+            `);
+
+            $.ajax({
+                url: '/Admin/QuanLySucKhoe/LayThongKe',
+                data: { maKH: maKHHienTai },
+                success: function (data) {
+                    let html = `
+                        <div class="stats-item-detail">
+                            <label>Nhịp tim trung bình</label>
+                            <span>${data.tbNhipTim.toFixed(1)} BPM</span>
+                            <small>Min: ${data.minNhipTim} | Max: ${data.maxNhipTim}</small>
+                        </div>
+                        <div class="stats-item-detail">
+                            <label>Oxy máu trung bình</label>
+                            <span>${data.tbOxy.toFixed(1)} %</span>
+                            <small>Thấp nhất: ${data.minOxy}%</small>
+                        </div>
+                        <div class="stats-item-detail">
+                            <label>Nhịp thở trung bình</label>
+                            <span>${data.tbNhipTho.toFixed(1)} lần/phút</span>
+                            <small>Min: ${data.minNhipTho} | Max: ${data.maxNhipTho}</small>
+                        </div>
+                        <div class="stats-item-detail">
+                            <label>HVR trung bình</label>
+                            <span>${data.tbHVR.toFixed(1)} ms</span>
+                            <small>Thấp nhất: ${data.minHVR} ms</small>
+                        </div>
+                        <div class="stats-item-detail warning">
+                            <label>Tỷ lệ bất thường</label>
+                            <span>${data.phanTramBatThuong}%</span>
+                            <small>Trong khoảng thời gian hiện tại</small>
+                        </div>
+                    `;
+                    $('#thongKeSucKhoe').html(html);
+                },
+                error: function () {
+                    $('#thongKeSucKhoe').html('<p class="text-center text-danger">Lỗi tải thống kê</p>');
+                }
+            });
+        }
+
+
+
+        // Cập nhật biểu đồ
+        function capNhatBieuDo() {
+            if (chartMorris) chartMorris.setData([]);
+            let chonChiSo = $('#chonChiSo').val();
+            let ykeys = [chonChiSo];
+            let labels = [chonChiSo.charAt(0).toUpperCase() + chonChiSo.slice(1)];
+            if (chonChiSo === 'all') {
+                    ykeys = ['nhipTim', 'oxyMau', 'nhipTho', 'hvr'];
+                    labels = ['Nhịp tim (BPM)', 'Oxy máu (%)', 'Nhịp thở', 'HVR (ms)'];
+            }
+            chartMorris = new Morris.Line({
+                element: 'bieudoSucKhoe',
+                data: sucKhoeData.map(d => ({
+                    thoiGian: d.thoiGianDo,
+                    nhipTim: d.nhipTim,
+                    oxyMau: d.oxyMau,
+                    nhipTho: d.nhipTho,
+                    hvr: d.hvr
+                })),
+                xkey: 'thoiGian',
+                ykeys: ykeys,
+                labels: labels,
+                lineColors: ['#007bff', '#28a745', '#ffc107', '#dc3545'],
+                parseTime: false,
+                resize: true,
+                hideHover: 'auto'
+            });
+        }
+    </script>
+}

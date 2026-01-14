@@ -1,0 +1,129 @@
+﻿<!--wwwroot/email_templates/NhacNhoDoSucKhoe.html-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Nhắc nhở đo sức khỏe định kỳ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+
+            .header h1 {
+                margin: 0;
+                font-size: 28px;
+                font-weight: 700;
+            }
+
+            .header p {
+                margin: 10px 0 0;
+                font-size: 16px;
+                opacity: 0.95;
+            }
+
+        .body {
+            padding: 30px;
+            color: #1f2937;
+        }
+
+        .highlight-box {
+            background: #dbeafe;
+            border-left: 6px solid #3b82f6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .highlight-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1d4ed8;
+            margin: 0 0 15px 0;
+        }
+
+        .tip-list {
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+
+            .tip-list li {
+                margin: 10px 0;
+                font-size: 15px;
+            }
+
+        .footer {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 25px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 14px 32px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Nhắc Nhở Đo Sức Khỏe Định Kỳ</h1>
+            <p>Chăm sóc sức khỏe của bạn là ưu tiên hàng đầu!</p>
+        </div>
+        <div class="body">
+            <p>Xin chào <strong>{{TenKH}}</strong>,</p>
+            <p>Chúng tôi nhận thấy bạn <strong>{{ThoiGianChuaDo}}</strong> chưa thực hiện đo sức khỏe.</p>
+
+            <div class="highlight-box">
+                <div class="highlight-title">Lợi ích của việc đo định kỳ</div>
+                <ul class="tip-list">
+                    <li>Theo dõi kịp thời các biến đổi về nhịp tim, huyết áp, oxy máu</li>
+                    <li>Phát hiện sớm dấu hiệu bất thường để phòng ngừa</li>
+                    <li>Duy trì lối sống lành mạnh và tinh thần thoải mái</li>
+                    <li>Dữ liệu giúp bác sĩ tư vấn chính xác hơn khi cần</li>
+                </ul>
+            </div>
+
+            <p><strong>Khuyến nghị:</strong> Hãy dành 2-3 phút mỗi ngày hoặc ít nhất 1 lần/tuần để đo sức khỏe bằng thiết bị HomeConnect.</p>
+
+            <div style="text-align: center;">
+                <a href="http://localhost:5143" class="btn">Mở ứng dụng và đo ngay</a>
+            </div>
+
+            <p>Cảm ơn bạn đã đồng hành cùng HomeConnect trong hành trình chăm sóc sức khỏe!</p>
+            <p>Trân trọng,<br><strong>Đội ngũ HomeConnect Health</strong></p>
+        </div>
+        <div class="footer">
+            <p>© 2025 HomeConnect - Hệ thống giám sát sức khỏe thông minh</p>
+            <p>Email này được gửi tự động để nhắc nhở chăm sóc sức khỏe.</p>
+        </div>
+    </div>
+</body>
+</html>

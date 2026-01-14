@@ -1,0 +1,119 @@
+﻿@*Areas/Admin/Views/Tang/Update.cshtml*@
+@model WebsiteSmartHealthHome.Models.QuanLyBDS.ViTriCanHo.Tang
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Sửa Tầng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_Tang.css">
+<h2 class="content-title">Sửa Tầng</h2>
+<div class="form-scroll-container">
+    <div class="form-container">
+        <form asp-action="Update" asp-controller="Tang" method="post" enctype="multipart/form-data" id="UpdateForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="MaTang" />
+            <!-- Tên tầng -->
+            <div class="form-group">
+                <label asp-for="TenTang" class="form-label">Tên Tầng</label>
+                <input asp-for="TenTang" class="form-input" />
+                <span asp-validation-for="TenTang" class="error-message"></span>
+            </div>
+            <!-- Tòa nhà tầng -->
+            <div class="form-group">
+                <label asp-for="MaToaNha" class="form-label">Tòa Nhà</label>
+                <select asp-for="MaToaNha" asp-items="@ViewBag.toaNhas" class="filter-select">
+                    <option value="">-- Chọn tòa nhà --</option>
+                </select>
+                <span class="error-message" data-valmsg-for="MaToaNha"></span>
+            </div>
+            <div class="error-message">
+                @Html.ValidationSummary(true, "", new { @class = "error-message" })
+            </div>
+            <!-- Modal xác nhận lưu -->
+            <div class="modal" id="saveConfirmModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Xác Nhận</h5>
+                            <button type="button" class="modal-close" id="cancelSaveBtn" data-modal-close> ×</button>
+                        </div>
+                        <div class="modal-body">
+                            Bạn có chắc lưu thay đổi?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="modal-btn cancel-btn" id="cancelSaveBtn" data-modal-close>Hủy</button>
+                            <button type="button" class="modal-btn confirm-btn" id="confirmSaveBtn">Xác Nhận</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Nút gửi -->
+<div class="action-bar-centered">
+    <button type="button" form="UpdateForm" class="action-btn confirm-btn" id="saveButton">Lưu</button>
+    <form asp-action="Index" asp-controller="Tang" method="get" style="display: inline;">
+        <button type="submit" class="action-btn cancel-btn">Hủy</button>
+    </form>
+</div>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Validation
+            $("#UpdateForm").validate({
+                rules: {
+                    TenTang: {
+                        required: true,
+                        minlength: 2
+                    },
+                    MaToaNha: {
+                        required: true
+                    }
+                },
+                messages: {
+                    TenTang: {
+                        required: "Vui lòng nhập tên tầng.",
+                        minlength: "Tên tầng phải có ít nhất 2 ký tự."
+                    },
+                    MaToaNha: {
+                        required: "Vui lòng chọn tòa nhà."
+                    }
+                },
+                errorElement: "span",
+                errorClass: "error-message"
+            });
+            // Xác nhận lưu
+            let isConfirmed = false;
+            $('#UpdateForm').on('submit', function (e) {
+                if (!isConfirmed) {
+                    e.preventDefault();
+                    $('#saveConfirmModal').addClass('show');
+                    return false;
+                }
+            });
+            $('#confirmSaveBtn').on('click', function () {
+                isConfirmed = true;
+                $('#saveConfirmModal').removeClass('show');
+                $('#UpdateForm').submit();
+            });
+            $('#cancelSaveBtn, .modal-close').on('click', function () {
+                $('#saveConfirmModal').removeClass('show');
+                isConfirmed = false;
+            });
+            $('#saveConfirmModal').on('click', function (e) {
+                if ($(e.target).hasClass('modal')) {
+                    $(this).removeClass('show');
+                    isConfirmed = false;
+                }
+            });
+            // Mở modal xác nhận lưu
+            $('#saveButton').on('click', function () {
+                $('#saveConfirmModal').addClass('show');
+            });
+        });
+    </script>
+}

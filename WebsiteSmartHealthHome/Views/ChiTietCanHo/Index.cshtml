@@ -1,0 +1,250 @@
+﻿<!--Views/ChiTietCanHo/Index.cshtml-->
+@{
+    ViewData["Title"] = "Chi Tiết Căn Hộ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_ChiTietCanHo.css" asp-append-version="true" />
+
+<!-- HERO CHI TIẾT -->
+<section class="chi-tiet-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="gradient-text" id="tenCanHoHero">Đang tải...</span>
+        </h1>
+        <p class="hero-subtitle">
+            Không gian sống thượng lưu • Thiết kế tinh tế • Tiện ích đẳng cấp
+        </p>
+    </div>
+</section>
+
+<!-- GALLERY ẢNH CHÍNH – THIẾT KẾ MỚI SIÊU SANG, HOVER MỚI HIỆN NÚT + THUMB -->
+<div class="gallery-container">
+    <div class="gallery-main-new">
+        <img id="anhChinh" src="/AnhHeThong/CanHo/CanHo_Chinh.png" alt="Căn hộ" class="gallery-img-new" />
+
+        <!-- Nút prev/next – chỉ hiện khi hover -->
+        <div class="gallery-nav-new">
+            <button class="gallery-btn-new" onclick="prevImage()">&lt;</button>
+            <button class="gallery-btn-new" onclick="nextImage()">&gt;</button>
+        </div>
+
+        <!-- Danh sách ảnh nhỏ – chỉ hiện khi hover -->
+        <div class="gallery-thumbs-new" id="galleryThumbs">
+            <!-- JS sẽ fill -->
+        </div>
+    </div>
+</div>
+
+<!-- THÔNG TIN CHI TIẾT -->
+<section class="info-section">
+    <div class="container">
+        <div class="info-grid" id="infoGrid">
+            <!-- JS sẽ fill 6 thẻ info-card -->
+        </div>
+    </div>
+</section>
+
+<!-- MÔ TẢ -->
+<section class="description-section">
+    <div class="container">
+        <div class="description-content">
+            <h2>Mô Tả Chi Tiết</h2>
+            <p id="moTa">Đang tải mô tả...</p>
+        </div>
+    </div>
+</section>
+
+<!-- DANH SÁCH PHÒNG -->
+<section class="rooms-section">
+    <div class="container">
+        <h2 class="text-center text-white mb-5">Phòng Trong Căn Hộ</h2>
+        <div class="rooms-grid" id="phongGrid">
+            <div class="text-center text-muted py-5">
+                <p>Đang tải danh sách phòng...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TIỆN ÍCH & ĐÁNH GIÁ (GIỮ DEMO) -->
+<section class="tienich-section">
+    <div class="container">
+        <h2 class="text-center text-white mb-5">Tiện Ích Nổi Bật</h2>
+        <div class="tienich-grid" id="tienIchList"></div>
+    </div>
+</section>
+
+<section class="danhgia-section">
+    <div class="container">
+        <h2 class="text-center text-white mb-5">Đánh Giá Từ Khách Hàng</h2>
+        <div class="danhgia-grid" id="danhGiaList"></div>
+    </div>
+</section>
+
+<!-- NÚT MUA / THUÊ -->
+<section class="action-section">
+    <div class="container text-center">
+        <div class="action-buttons">
+            <button onclick="muaCanHo()" class="action-btn buy-btn">
+                <i class="fas fa-shopping-cart me-2"></i> Mua Ngay
+            </button>
+            <button onclick="thueCanHo()" class="action-btn rent-btn">
+                <i class="fas fa-key me-2"></i> Thuê Ngay
+            </button>
+        </div>
+        <p class="text-muted mt-4">
+            Đặt cọc chỉ <strong>1.000.000 ₫</strong> để giữ chỗ – Hoàn tiền 100% nếu không ưng ý!
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let tatCaAnh = [];
+        let currentIndex = 0;
+
+        async function taiDuLieu() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const maCanHo = urlParams.get('id') || @ViewBag.MaCanHo;
+            if (!maCanHo) {
+                alert("Không tìm thấy mã căn hộ!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/ChiTietCanHo/LayChiTietCanHoJson?maCanHo=${maCanHo}`);
+                const json = await res.json();
+                if (!json.thanhCong) {
+                    alert(json.thongDiep);
+                    return;
+                }
+                const data = json;
+
+                // Hero
+                document.getElementById('tenCanHoHero').textContent = data.tenCanHo;
+
+                // Ảnh
+                tatCaAnh = [data.urlAnh];
+                if (data.danhSachAnh && data.danhSachAnh.length > 0) {
+                    tatCaAnh.push(...data.danhSachAnh.filter(x => x && x !== data.urlAnh));
+                }
+
+                document.getElementById('anhChinh').src = tatCaAnh[0] || '/images/no-image.jpg';
+
+                const thumbs = document.getElementById('galleryThumbs');
+                thumbs.innerHTML = '';
+                tatCaAnh.forEach((url, i) => {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.className = 'thumb-img-new';
+                    if (i === 0) img.classList.add('active');
+                    img.onclick = () => {
+                        document.getElementById('anhChinh').src = url;
+                        currentIndex = i;
+                        document.querySelectorAll('.thumb-img-new').forEach(t => t.classList.remove('active'));
+                        img.classList.add('active');
+                    };
+                    thumbs.appendChild(img);
+                });
+
+                // Thông tin 6 ô
+                const infoHtml = `
+                    <div class="info-card"><i class="bi bi-building"></i><h4>Vị Trí</h4><p>${data.tenToa}<br><strong>${data.tenTang} - Dãy ${data.viTriDay}</strong></p></div>
+                    <div class="info-card"><i class="bi bi-arrows-fullscreen"></i><h4>Diện Tích</h4><p><strong>${data.Dai} × ${data.Rong} × ${data.Cao}m</strong></p></div>
+                    <div class="info-card"><i class="bi bi-bed"></i><h4>Phòng Ngủ</h4><p><strong>${data.SoPhong} phòng</strong></p></div>
+                    <div class="info-card"><i class="bi bi-eye"></i><h4>Tầm Nhìn</h4><p><strong>${data.tamNhin}</strong></p></div>
+                    <div class="info-card"><i class="bi bi-cash-stack"></i><h4>Giá Bán</h4><p><strong>${data.giaBan > 0 ? (data.giaBan / 1000000000).toFixed(1) + ' Tỷ' : 'Liên hệ'}</strong></p></div>
+                    <div class="info-card"><i class="bi bi-calendar-event"></i><h4>Giá Thuê</h4><p><strong>${data.giaThue > 0 ? (data.giaThue / 1000000).toFixed(0) + ' Triệu/tháng' : 'Không cho thuê'}</strong></p></div>
+                `;
+                document.getElementById('infoGrid').innerHTML = infoHtml;
+
+                // Mô tả
+                document.getElementById('moTa').textContent = data.moTa;
+
+                // Tiện ích & Đánh giá (giữ demo)
+                document.getElementById('tienIchList').innerHTML = data.tienIch.map(t => `
+                    <div class="tienich-item"><i class="bi bi-check-circle-fill"></i><h4>${t}</h4></div>
+                `).join('');
+
+                document.getElementById('danhGiaList').innerHTML = data.danhGia.map(d => `
+                    <div class="danhgia-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <strong>${d.ten}</strong>
+                            <span class="text-warning">${'★'.repeat(Math.floor(d.diem))} ${d.diem}/5.0</span>
+                        </div>
+                        <p class="mb-0">"${d.noiDung}"</p>
+                    </div>
+                `).join('');
+
+                // Load phòng
+                taiPhongCuaCanHo(maCanHo);
+
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi tải dữ liệu!");
+            }
+        }
+
+        function prevImage() {
+            currentIndex = (currentIndex - 1 + tatCaAnh.length) % tatCaAnh.length;
+            document.getElementById('anhChinh').src = tatCaAnh[currentIndex];
+            capNhatThumb();
+        }
+
+        function nextImage() {
+            currentIndex = (currentIndex + 1) % tatCaAnh.length;
+            document.getElementById('anhChinh').src = tatCaAnh[currentIndex];
+            capNhatThumb();
+        }
+
+        function capNhatThumb() {
+            document.querySelectorAll('.thumb-img-new').forEach((t, i) => {
+                t.classList.toggle('active', i === currentIndex);
+            });
+        }
+
+        async function taiPhongCuaCanHo(maCanHo) {
+            try {
+                const res = await fetch(`/ChiTietCanHo/LayPhongCuaCanHo?maCanHo=${maCanHo}`);
+                const json = await res.json();
+                const grid = document.getElementById('phongGrid');
+                if (!json.thanhCong || json.phongs.length === 0) {
+                    grid.innerHTML = '<p class="text-center text-muted">Chưa có phòng nào được thêm.</p>';
+                    return;
+                }
+                grid.innerHTML = json.phongs.map(p => {
+                    const anh = p.danhSachAnhPhong.length > 0 ? p.danhSachAnhPhong[0] : '/images/no-image.jpg';
+                    return `<div class="room-card">
+                        <img src="${anh}" alt="${p.tenPhong}" class="room-img" onerror="this.src='/images/no-image.jpg'" />
+                        <div class="room-info">
+                            <h3>${p.tenPhong}</h3>
+                            <p><i class="bi bi-images"></i> ${p.danhSachAnhPhong.length} ảnh</p>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch {
+                document.getElementById('phongGrid').innerHTML = '<p class="text-danger">Lỗi tải phòng</p>';
+            }
+        }
+        function muaCanHo() {
+            const maCanHo = new URLSearchParams(window.location.search).get('id') || @ViewBag.MaCanHo;
+            if (!maCanHo) {
+                alert("Không tìm thấy căn hộ!");
+                return;
+            }
+            // Chuyển sang trang thanh toán mua/thuê
+            window.location.href = `/ThanhToanMuaThueCanHo/Index?canho=${maCanHo}&loai=mua`;
+        }
+
+        function thueCanHo() {
+            const maCanHo = new URLSearchParams(window.location.search).get('id') || @ViewBag.MaCanHo;
+            if (!maCanHo) {
+                alert("Không tìm thấy căn hộ!");
+                return;
+            }
+            window.location.href = `/ThanhToanMuaThueCanHo/Index?canho=${maCanHo}&loai=thue`;
+        }
+        document.addEventListener('DOMContentLoaded', taiDuLieu);
+    </script>
+}

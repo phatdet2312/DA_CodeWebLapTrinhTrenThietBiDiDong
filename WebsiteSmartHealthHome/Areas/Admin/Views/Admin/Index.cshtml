@@ -1,0 +1,34 @@
+﻿@*Areas/Admin/Views/Admin/index.cshtml*@
+@{
+    ViewData["Title"] = "Trang Chủ Quản Trị";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/Admin_Index.css" asp-append-version="true" />
+
+<div class="admin-index">
+    <h2>Chào mừng đến với Trang Quản Trị</h2>
+    <p class="sub-text">Quản lý danh mục, sản phẩm, kho, phương thức thanh toán và hóa đơn một cách dễ dàng.</p>
+
+    <div class="dashboard-cards">
+        <div class="card">
+            <h4>Danh Mục</h4>
+            <p>Quản lý danh mục</p>
+            <a href="/Admin/DanhMuc/index" clAass="custom-link">Xem chi tiết</a>
+        </div>
+        <div class="card">
+            <h4>Sản Phẩm</h4>
+            <p>Quản lý sản phẩm</p>
+            <a href="/Admin/SanPham/index" class="custom-link">Xem chi tiết</a>
+        </div>
+        <div class="card">
+            <h4>Kho</h4>
+            <p>Quản lý kho</p>
+            <a href="/Admin/Kho/index" class="custom-link">Xem chi tiết</a>
+        </div>
+        <div class="card">
+            <h4>Hóa Đơn</h4>
+            <p>Quản lý hóa đơn</p>
+            <a href="/Admin/HoaDon/index" class="custom-link">Xem chi tiết</a>
+        </div>
+    </div>
+</div>

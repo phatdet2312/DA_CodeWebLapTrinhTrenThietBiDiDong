@@ -1,0 +1,1170 @@
+﻿<!-- Areas/Admin/Views/CT_DichVu/ChiTietDichVu.cshtml-->
+@model IEnumerable<WebsiteSmartHealthHome.Models.QuanLyDichVu.CT_DichVu>
+@{
+    ViewData["Title"] = "Chi Tiết Dịch Vụ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var dichVu = ViewBag.DichVu as WebsiteSmartHealthHome.Models.QuanLyDichVu.DichVu;
+}
+<link rel="stylesheet" href="~/css/Admin_ChiTietDichVu.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+<div class="content-wrapper">
+    <div class="content-title">
+        Chi tiết dịch vụ: #@dichVu.MaDV - @dichVu.TenDV
+    </div>
+    <!-- 2 CỘT CÂN ĐỐI HOÀN HẢO -->
+    <!-- 2 CỘT: Thông tin + Hình tròn danh sách kỳ -->
+    <div class="service-detail-grid">
+        <!-- CỘT 1: Thông tin dịch vụ -->
+        <div class="card-block info-service" id="infoCard">
+            <h3 class="card-title">Thông tin dịch vụ</h3>
+            <div class="info-pair">
+                <span class="info-label">Mã dịch vụ</span>
+                <span class="info-value">@dichVu.MaDV</span>
+            </div>
+            <div class="info-pair">
+                <span class="info-label">Tên dịch vụ</span>
+                <span class="info-value">@dichVu.TenDV</span>
+            </div>
+            @if (!string.IsNullOrEmpty(dichVu.UrlIcon))
+            {
+                <div class="info-pair">
+                    <span class="info-label">Icon</span>
+                    <span class="info-value">
+                        <img src="@dichVu.UrlIcon" alt="Icon" style="width: 80px; height: 80px; border-radius: 12px;" />
+                    </span>
+                </div>
+            }
+        </div>
+        <!-- CỘT 2: HÌNH TRÒN DANH SÁCH KỲ -->
+        <div class="ky-circle-container">
+            <div class="ky-circle-card">
+                <div class="circle-header">
+                    <h3 class="card-title circle-title">Danh sách kỳ</h3>
+                    <button type="button" id="btn-them-ky-global" class="btn-them-ky-mini" title="Thêm kỳ mới">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="ky-circle-scroll" id="danhSachKyGlobal">
+                    <div class="loading-ky">
+                        <div class="spinner"></div>
+                        <p>Đang tải kỳ...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bảng căn hộ - dạng sổ ra -->
+    <div class="table-container">
+        <h3 class="card-title">Danh sách căn hộ sử dụng dịch vụ (<span id="tongSoCanHo">0</span> căn hộ)</h3>
+        <table class="data-table" id="bangCanHo">
+            <thead>
+                <tr>
+                    <th width="5%"></th>
+                    <th width="20%">Căn hộ</th>
+                    <th width="20%">Kỳ hiện tại</th>
+                    <th width="15%">Giá</th>
+                    <th width="15%">Hạn</th>
+                    <th width="13%">Trạng thái</th>
+                    <th width="10%">Tổng kỳ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- JS sẽ fill -->
+            <tfoot>
+                <tr class="tong-phi-row-new">
+                    <td colspan="7">
+                        <div class="tong-phi-container-new">
+                            <!-- Bộ lọc bên trái -->
+                            <div class="filter-group-compact">
+                                <div class="filter-item">
+                                    <label>Kỳ:</label>
+                                    <select id="filterKy" class="filter-select-compact">
+                                        <option value="0">Tất cả kỳ mới nhất</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item">
+                                    <label>Tòa:</label>
+                                    <select id="filterToaNha" class="filter-select-compact">
+                                        <option value="">Tất cả tòa</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item">
+                                    <label>Tầng:</label>
+                                    <select id="filterTang" class="filter-select-compact">
+                                        <option value="">Tất cả tầng</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item">
+                                    <label>Căn hộ:</label>
+                                    <select id="filterCanHo" class="filter-select-compact">
+                                        <option value="">Tất cả căn hộ</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Tổng phí bên phải -->
+                            <div class="tong-phi-final">
+                                <span class="tong-phi-label-final">TỔNG PHÍ DỊCH VỤ:</span>
+                                <span id="tongPhiHienThi" class="tong-phi-so-final">0đ</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<div class="action-bar" style="margin-top: 30px; justify-content: space-between; align-items: center;">
+    <!-- Bên trái: Gán kỳ -->
+    <button type="button" id="moModalGanKy" class="btn-gan-ky">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+        Gán kỳ thanh toán cho căn hộ
+    </button>
+    <!-- Bên phải: Quay lại -->
+    <a href="@Url.Action("Index", "DichVu")" class="primary-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Quay lại danh sách dịch vụ
+    </a>
+</div>
+<!-- MODAL GÁN KỲ -->
+<div class="modal-gan-dichvu" id="modalGanKy">
+    <div class="modal-gan-content">
+        <div class="modal-gan-header">
+            <span>Gán kỳ @dichVu.TenDV cho các căn hộ</span>
+            <button class="modal-gan-close">×</button>
+        </div>
+        <div class="modal-gan-body">
+            <!-- Input chung -->
+            <div class="input-group-row">
+                <div>
+                    <label>Phí (đồng/kỳ)</label>
+                    <input type="number" id="giaChung" placeholder="Ví dụ: 2500000" />
+                </div>
+                <div>
+                    <label>hạn</label>
+                    <input type="date" id="ngayDenHan" />
+                </div>
+                <div>
+                    <label>Ghi chú</label>
+                    <textarea id="ghiChuChung" placeholder="Ghi chú chung..."></textarea>
+                </div>
+            </div>
+            <!-- Bộ lọc -->
+            <div class="filter-row">
+                <select id="locToaNha" class="filter-select">
+                    <option value="">-- tòa nhà --</option>
+                </select>
+                <select id="locTang" class="filter-select">
+                    <option value="">-- tầng --</option>
+                </select>
+                <select id="locKy" class="filter-select">
+                    <option value="">-- Chọn kỳ--</option>
+                </select>
+            </div>
+            <!-- Danh sách căn hộ -->
+            <div class="danh-sach-can-ho" id="danhSachCanHo">
+                <div class="select-all-row">
+                    <input type="checkbox" id="chonTatCa" />
+                    <label for="chonTatCa">Chọn tất cả căn hộ hiển thị</label>
+                </div>
+                <!-- JS sẽ fill vào đây -->
+            </div>
+        </div>
+        <div class="modal-gan-footer">
+            <button class="btn-huy">Hủy</button>
+            <button class="btn-luu-gan" id="btnLuuGanKy">Gán kỳ cho các căn hộ đã chọn</button>
+        </div>
+    </div>
+</div>
+<div class="xoa-ky-modal" id="xoaKyModal">
+    <div class="xoa-ky-content">
+        <div class="xoa-ky-header">
+            <h3>Xóa kỳ thanh toán</h3>
+            <button class="xoa-ky-close">×</button>
+        </div>
+        <div class="xoa-ky-body">
+            <p>Bạn có chắc chắn muốn <strong>xóa kỳ này</strong> không?</p>
+            <p style="color:#dc3545; margin-top:10px;" id="xoaKyCanhBao"></p>
+        </div>
+        <div class="xoa-ky-footer">
+            <button class="btn-huy-xoa">Hủy</button>
+            <button class="btn-xac-nhan-xoa">Xóa kỳ</button>
+        </div>
+    </div>
+</div>
+<!-- DÙNG LẠI MODAL CỦA XÓA KỲ HOẶC TẠO MỚI -->
+<div class="xoa-ky-modal" id="xoaCTModal">
+    <div class="xoa-ky-content">
+        <div class="xoa-ky-header">
+            <h3>Xóa dịch vụ khỏi căn hộ</h3>
+            <button class="xoa-ky-close">×</button>
+        </div>
+        <div class="xoa-ky-body">
+            <p>Bạn có chắc chắn muốn <strong>xóa dịch vụ này</strong> khỏi căn hộ không?</p>
+            <p style="color:#dc3545; margin-top:10px;" id="xoaCTCanhBao"></p>
+        </div>
+        <div class="xoa-ky-footer">
+            <button class="btn-huy-xoa">Hủy</button>
+            <button class="btn-xac-nhan-xoa">Xóa dịch vụ</button>
+        </div>
+    </div>
+</div>
+<div class="notification-modal" id="notificationModal">
+    <div class="notification-content">
+        <i id="notificationIcon" class="fas notification-icon"></i>
+        <p class="notification-message" id="notificationMessage"></p>
+        <button class="notification-close" id="notificationClose">×</button>
+    </div>
+</div>
+<div class="invoice-modal-overlay" id="invoiceDetailModal">
+    <div class="invoice-modal-container">
+        <div class="invoice-modal-content">
+            <div class="invoice-modal-header">
+                <h3><i class="bi class="bi bi-receipt"></i> Chi tiết thanh toán kỳ dịch vụ</h3>
+                <button class="invoice-modal-close">&times;</button>
+            </div>
+            <div class="invoice-modal-body" id="invoiceDetailContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+                    <p class="mt-3 fs-4 text-white">Đang tải chi tiết thanh toán...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+                $(document).ready(function () {
+                    const modal = $("#modalGanKy");
+                    const maDV = @ViewBag.MaDV;
+                    let anhTam = {};
+
+
+
+
+
+
+
+
+
+
+                    // ==================== MODAL GÁN KỲ ====================
+                    // MỞ MODAL + LOAD DỮ LIỆU
+                    $("#moModalGanKy").on("click", function () {
+
+                        modal.addClass("active");
+                        resetModalGanKy();
+                        taiDuLieuModal();
+                    });
+                    // ĐÓNG MODAL
+                    $(".modal-gan-close, .btn-huy").on("click", () => modal.removeClass("active"));
+                    $(document).on("click", function(e) {
+                        if (modal.hasClass("active") && modal[0] === e.target) {
+                            modal.removeClass("active");
+                        }
+                    });
+
+                    function resetModalGanKy() {
+                        // 1. Reset các input chung
+                        $("#giaChung").val("");
+                        $("#ngayDenHan").val("");
+                        $("#ghiChuChung").val("");
+
+                        // 2. Reset bộ lọc
+                        $("#locToaNha").val("");
+                        $("#locTang").val("").empty().append('<option value="">-- tầng --</option>');
+                        $("#locKy").val("");
+
+                        // 3. Reset checkbox chọn tất cả
+                        $("#chonTatCa").prop("checked", false);
+
+                        // 4. XÓA HOÀN TOÀN danh sách căn hộ cũ (bao gồm cả preview ảnh)
+                        $("#danhSachCanHo").find(".can-ho-item").remove();
+
+                        // 5. Reset object ảnh tạm
+                        for (var key in anhTam) {
+                            if (anhTam.hasOwnProperty(key)) {
+                                delete anhTam[key];
+                             }
+                        }
+                    }
+
+                    // LOAD DỮ LIỆU MODAL
+                    function taiDuLieuModal() {
+                        $.get("@Url.Action("LoadDuLieuModalGanKy")", { maDV: maDV })
+                            .done(res => {
+                                const toaSelect = $("#locToaNha");
+                                toaSelect.empty().append('<option value="">--Tòa--</option>');
+                                res.toaNhas.forEach(t => toaSelect.append(`<option value="${t.maToaNha}">${t.tenToaNha}</option>`));
+                                const kySelect = $("#locKy");
+                                kySelect.empty().append('<option value="">--Chọn kỳ--</option>');
+                                res.kys.forEach(k => kySelect.append(`<option value="${k.maKy}">${k.tenKy}</option>`));
+                            });
+                    }
+                    // LỌC TẦNG KHI CHỌN TÒA
+                    $("#locToaNha").on("change", function () {
+                        const maToaNha = $(this).val();
+                        $("#locTang").empty().append('<option value="">--tầng--</option>');
+                        if (!maToaNha) {
+                            locCanHo();
+                            return;
+                        }
+                        $.get("@Url.Action("LayTangTheoToaNha")", { maToaNha })
+                            .done(tangs => {
+                                tangs.forEach(t => $("#locTang").append(`<option value="${t.maTang}">${t.tenTang}</option>`));
+                                locCanHo();
+                            });
+                    });
+                    // LỌC CĂN HỘ KHI CHỌN TÒA HOẶC TẦNG
+                    $("#locTang, #locToaNha").on("change", locCanHo);
+                    function locCanHo() {
+                        const maToaNha = $("#locToaNha").val() || null;
+                        const maTang = $("#locTang").val() || null;
+                        $.get("@Url.Action("LayCanHoTheoLoc")", { maToaNha, maTang })
+                            .done(canhos => {
+                                const container = $("#danhSachCanHo");
+                                container.find(".can-ho-item").remove();
+                                canhos.forEach(ch => {
+        container.append(`
+            <div class="can-ho-item" data-macanho="${ch.maCanHo}">
+                <input type="checkbox" value="${ch.maCanHo}" class="can-ho-checkbox" />
+                <div class="can-ho-info">
+                    <div class="can-ho-ten">${ch.tenCanHo}</div>
+                    <div class="can-ho-vi-tri">Tầng ${ch.tenTang} - Tòa ${ch.tenToaNha}</div>
+                </div>
+                        <div class="per-apartment-controls">
+            <div style="display:flex; flex-direction:column; width:100%;">
+                <small style="color:#666; font-size:10px;">Giá riêng</small>
+                <input type="number" class="input-gia-rieng" placeholder="Giá riêng" min="0" />
+            </div>
+            <div style="display:flex; flex-direction:column; width:100%;">
+                <small style="color:#666; font-size:10px;">Hạn riêng</small>
+                <input type="date" class="input-ngay-rieng" />
+            </div>
+        </div>
+                <div class="anh-minh-chung-container">
+                    <button type="button" class="btn-them-anh-mini" title="Thêm ảnh minh chứng">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 14.899L15.055 3.845M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/>
+                            <circle cx="18.5" cy="5.5" r="2.5"/>
+                            <path d="M12 13h6"/>
+                        </svg>
+                    </button>
+                    <div class="anh-preview" style="display: none;">
+                        <img src="" alt="Ảnh minh chứng" class="thumbnail-anh" />
+                        <button type="button" class="btn-xoa-anh-mini" title="Xóa ảnh">×</button>
+                    </div>
+                </div>
+                <input type="file" class="input-anh-hidden" accept="image/*" style="display:none;" />
+            </div>
+        `);
+                                });
+                                $("#chonTatCa").prop("checked", false);
+                            });
+                    }
+                    // CHỌN TẤT CẢ
+                    $(document).on("change", "#chonTatCa", function () {
+                        $(".can-ho-checkbox").prop("checked", this.checked);
+                    });
+                    $(document).on("change", ".can-ho-checkbox", function () {
+                        const total = $(".can-ho-checkbox").length;
+                        const checked = $(".can-ho-checkbox:checked").length;
+                        $("#chonTatCa").prop("checked", total === checked && total > 0);
+                    });
+
+
+                    // GÁN KỲ HÀNG LOẠT
+               $("#btnLuuGanKy").on("click", function () {
+            const maKy = $("#locKy").val();
+            if (!maKy) {
+                hienThiThongBao("Vui lòng chọn kỳ áp dụng!", false);
+                return;
+            }
+            const danhSachCanHo = $(".can-ho-checkbox:checked").map((_, el) => $(el).val()).get();
+            if (danhSachCanHo.length === 0) {
+                hienThiThongBao("Vui lòng chọn ít nhất một căn hộ!", false);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("maDV", maDV);
+            formData.append("maKy", maKy);
+
+            // Giá và ngày chung
+            const giaChung = $("#giaChung").val() ? parseInt($("#giaChung").val()) : null;
+            const ngayDenHanChung = $("#ngayDenHan").val() || null;
+            const ghiChuChung = $("#ghiChuChung").val() || null;
+
+            danhSachCanHo.forEach(maCanHo => {
+                const item = $(`.can-ho-item[data-macanho="${maCanHo}"]`);
+                const giaRieng = item.find(".input-gia-rieng").val() ? parseInt(item.find(".input-gia-rieng").val()) : null;
+                const ngayRieng = item.find(".input-ngay-rieng").val() || null;
+
+                formData.append("danhSachCanHo", maCanHo);
+                formData.append("giaList", giaRieng !== null ? giaRieng : (giaChung || 0));
+                formData.append("ngayDenHanList", ngayRieng || ngayDenHanChung || "");
+                formData.append("ghiChuList", ghiChuChung || "");
+
+                if (anhTam[maCanHo]) {
+                    formData.append("maCanHoAnh", maCanHo);
+                    formData.append("anhMinhChung", anhTam[maCanHo]);
+                }
+            });
+
+            $.ajax({
+                url: "@Url.Action("GanKyHangLoat")",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(res) {
+                    hienThiThongBao(res.message || "Gán kỳ thành công!", res.success);
+                    if (res.success) {
+                        modal.removeClass("active");
+                        taiDuLieu();
+                        anhTam = {};
+                    }
+                },
+                error: function() {
+                    hienThiThongBao("Lỗi khi gán kỳ!", false);
+                }
+            });
+        });
+
+                             //-----------thêm minh chứng-----------------------
+        $(document).on("click", ".btn-them-anh-mini", function() {
+            $(this).closest(".can-ho-item").find(".input-anh-hidden").click();
+        });
+
+        // Khi chọn file
+        $(document).on("change", ".input-anh-hidden", function(e) {
+            const file = e.target.files[0];
+            const item = $(this).closest(".can-ho-item");
+            const maCanHo = item.data("macanho");
+            const preview = item.find(".anh-preview");
+            const img = preview.find(".thumbnail-anh");
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    img.attr("src", ev.target.result);
+                    preview.show();
+                    anhTam[maCanHo] = file; // Lưu file thật
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Xóa ảnh
+        $(document).on("click", ".btn-xoa-anh-mini", function() {
+            const item = $(this).closest(".can-ho-item");
+            const maCanHo = item.data("macanho");
+            item.find(".anh-preview").hide();
+            item.find(".input-anh-hidden").val("");
+            delete anhTam[maCanHo];
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    // ==================== DỮ LIỆU BẢNG CĂN HỘ ====================
+                    let duLieuGoc = [];
+                function capNhatTongPhiTheoLoc() {
+                    let tongPhi = 0;
+                    const kyDuocChon = parseInt($("#filterKy").val()) || 0;
+                    const toaDuocChon = $("#filterToaNha").val() || "";
+                    const tangDuocChon = $("#filterTang").val() || "";
+                    const canHoDuocChon = $("#filterCanHo").val() || "";
+                    duLieuGoc.forEach(canHo => {
+                        // Tìm kỳ cần tính
+                        let kyCanTinh = null;
+                        if (kyDuocChon === 0) {
+                            kyCanTinh = canHo.danhSachKy[canHo.danhSachKy.length - 1]; // kỳ mới nhất
+                        } else {
+                            kyCanTinh = canHo.danhSachKy.find(k => k.maKy === kyDuocChon);
+                        }
+                        // Kiểm tra điều kiện lọc
+                        const hopLeKy = kyCanTinh !== undefined;
+                        const hopLeToa = !toaDuocChon || canHo.tenToaNha === toaDuocChon;
+                        const hopLeTang = !tangDuocChon || canHo.tenTang === tangDuocChon;
+                        const hopLeCanHo = !canHoDuocChon || canHo.tenCanHo === canHoDuocChon;
+                        const hopLe = hopLeKy && hopLeToa && hopLeTang && hopLeCanHo;
+                        // Tìm dòng trong bảng (mỗi căn hộ có 1 parent-row)
+                        const row = $(`#bangCanHo tbody tr.parent-row[data-id="row_${canHo.maCanHo}"]`);
+                        if (hopLe) {
+                            row.show();
+                            if (kyCanTinh) tongPhi += kyCanTinh.gia;
+                        } else {
+                            row.hide();
+                        }
+                    });
+                    $("#tongPhiHienThi").text(tongPhi.toLocaleString() + "đ");
+                }
+                    function taiDuLieu() {
+                        $.get("@Url.Action("LayDanhSachCanHoTheoDichVu")", { maDV: maDV })
+                            .done(function (res) {
+                                if (!res.success) return;
+                                duLieuGoc = res.data;
+                                const tbody = $("#bangCanHo tbody");
+                                tbody.empty();
+                                const selectKy = $("#filterKy");
+                                const selectToa = $("#filterToaNha");
+                                const selectTang = $("#filterTang");
+                                const selectCanHo = $("#filterCanHo");
+                                selectKy.empty().append('<option value="0">Tất cả kỳ mới nhất</option>');
+                                selectToa.empty().append('<option value="">Tất cả tòa</option>');
+                                selectTang.empty().append('<option value="">Tất cả tầng</option>');
+                                selectCanHo.empty().append('<option value="">Tất cả căn hộ</option>');
+                                const danhSachToa = new Set();
+                                const danhSachTang = new Set();
+                                const danhSachCanHo = new Set();
+                                let tongCanHo = 0;
+                                duLieuGoc.forEach(item => {
+                                    tongCanHo++;
+                                    item.danhSachKy.forEach(k => {
+                                        if (!$('#filterKy option[value="' + k.maKy + '"]').length) {
+                                            selectKy.append(`<option value="${k.maKy}">Kỳ ${k.tenKy}</option>`);
+                                        }
+                                    });
+                                    if (item.tenToaNha) danhSachToa.add(item.tenToaNha);
+                                    if (item.tenTang) danhSachTang.add(item.tenTang);
+                                    danhSachCanHo.add(item.tenCanHo);
+                                    const kyMoiNhat = item.danhSachKy[item.danhSachKy.length - 1];
+                                    const chiTietKy = item.danhSachKy.map(k => `
+                                       <div class="ky-detail-item ${k.ngayDenHan ? 'het-han' : ''} thanh-toan-info"
+                                            data-macanho="${item.maCanHo}"
+                                            data-madv="${maDV}"
+                                            data-maky="${k.maKy}"
+                                            style="cursor: pointer; position: relative;">
+                                            <div class="ct-actions">
+                                                <button type="button" class="btn-sua-ct-mini" title="Sửa giá, hạn & ghi chú">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                                    </svg>
+                                                </button>
+                                                <button type="button" class="btn-xoa-ct-mini" title="Xóa dịch vụ này">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/>
+                                                        <path d="M10 11v6M14 11v6"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+
+        <strong style="font-size:14.5px;">
+            <small style="display:block; margin-top:0px; color:#2d3748; font-weight:600; opacity:0.75; font-size:10.5px;">
+                ${k.maKHmini ? `#${k.maKHmini} - ${k.tenKHMini} - TG: ${k.ngayThayDoi}` : '—'}
+            </small>
+            ${k.tenKy}
+             <span style="font-size:11.5px; opacity:0.9; font-weight:600;">
+             :
+                <span class="status-text-mini ${getStatusClass(k.trangThaiHienThi || 'Chưa thanh toán')}">
+                    ${k.trangThaiKy}
+                </span>
+                <span class="payment-method-mini ${getPTClass(k.trangThaiHienThi || '')}">
+                    (${k.phuongThucKy})
+                </span>
+             </span>
+        </strong>
+
+                                            <span class="gia-ky">Giá: <span class="gia-so">${k.gia.toLocaleString()}</span>đ</span>
+                                            ${k.ngayDenHan ?
+                                                `<br><small class="text-han">Hạn: <span class="ngay-han-so">${k.ngayDenHan}</span></small>` :
+                                                `<br><small class="text-han">Hạn: <span class="ngay-han-so">Vĩnh viễn</span></small>`
+                                            }
+
+                                            ${k.ghiChu ?
+                                                `<br><em class="ghi-chu-ky"><span class="ghi-chu-so">${k.ghiChu}</span></em>` :
+                                                `<br><em class="ghi-chu-ky"><span class="ghi-chu-so" style="color:#ccc;">(Chưa có ghi chú)</span></em>`
+                                            }
+         ${k.urlAnh ?
+            `<div class="anh-chung-minh-wrapper">
+                <img src="${k.urlAnh}" alt="Ảnh" class="anh-chung-minh-thumbnail" />
+             </div>`
+            : ''
+        }
+                                        </div>
+                                    `).join("");
+                                     let statusClass = 'chua-thanh-toan';
+                                    if (item.tenTrangThai.includes('Đã thanh toán') || item.tenTrangThai.includes('Hoàn thành')) statusClass = 'da-thanh-toan';
+                                    else if (item.tenTrangThai.includes('Đang thanh toán') || item.tenTrangThai.includes('Chờ')) statusClass = 'dang-thanh-toan';
+                                    else if (item.tenTrangThai.includes('huỷ') || item.tenTrangThai.includes('Hủy')) statusClass = 'da-huy';
+                                    else if (item.tenTrangThai.includes('Thất bại') || item.tenTrangThai.includes('Lỗi')) statusClass = 'that-bai';
+                                    // Tự động thêm class cho phương thức
+                                    let ptClass = 'khong-xac-dinh';
+                                    if (item.tenPhuongThuc.includes('VnPay')) ptClass = 'vnpay';
+                                    else if (item.tenPhuongThuc.includes('MoMo')) ptClass = 'momo';
+                                    else if (item.tenPhuongThuc.includes('COD')) ptClass = 'cod';
+                                    else if (item.tenPhuongThuc.includes('Chuyển khoản')) ptClass = 'chuyenkhoan';
+                                     else if (item.tenPhuongThuc.includes('Tiền mặt')) ptClass = 'tienmat';
+                                    const rowId = "row_" + item.maCanHo;
+                                    tbody.append(`
+                                        <tr class="parent-row" data-id="${rowId}">
+                                            <td class="expand-icon"><span class="arrow">▼</span></td>
+                                            <td><strong>${item.tenCanHo}</strong><br><small>Tầng ${item.tenTang} - Tòa ${item.tenToaNha}</small></td>
+                                            <td><strong>${kyMoiNhat.tenKy}</strong></td>
+                                            <td class="text-price">${kyMoiNhat.gia.toLocaleString()}đ</td>
+                                            <td class="text-center">
+                                                ${kyMoiNhat.ngayDenHan ? '<span class="text-han">' + kyMoiNhat.ngayDenHan + '</span>' : '<span style="color:#27ae60">Vĩnh viễn</span>'}
+                                            </td>
+                                            <td class="text-center text-nowrap" style="font-size:13px; line-height:1.4;">
+                                                <small style="display:block; margin-top:4px; color:#5f6a7a; font-weight:600; opacity:0.9;">
+                                                    ${item.maKHThanhToan ? `#${item.maKHThanhToan} - ${item.tenKHThanhToan}` : '—'}
+                                                </small>
+                                                <span class="status-text ${statusClass}">${item.tenTrangThai}</span>
+                                                <span class="payment-method ${ptClass}">(${item.tenPhuongThuc})</span>
+                                                ${item.ngayThanhToanMoiNhat ?
+                                                    `<small style="display:block; color:#718096; font-size:11px; margin-top:2px;">
+                                                        ⌚ ${item.ngayThanhToanMoiNhat}
+                                                    </small>` : ''
+                                                }
+                                            </td>
+                                            <td class="text-center"><strong>${item.danhSachKy.length} kỳ</strong></td>
+                                        </tr>
+                                        <tr class="child-row" id="${rowId}" style="display:none;">
+                                            <td colspan="6">
+                                                <div class="chi-tiet-ky-container">
+                                                    <strong style="color:#2980b9">Toàn bộ kỳ áp dụng:</strong>
+                                                    <div class="ky-list-detail">${chiTietKy}</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `);
+                                });
+                                danhSachToa.forEach(toa => selectToa.append(`<option value="${toa}">${toa}</option>`));
+                                danhSachTang.forEach(tang => selectTang.append(`<option value="${tang}">Tầng ${tang}</option>`));
+                                Array.from(danhSachCanHo).sort().forEach(ch => selectCanHo.append(`<option value="${ch}">${ch}</option>`));
+                                $("#tongSoCanHo").text(tongCanHo);
+                                $(".parent-row").on("click", function () {
+                                    const id = $(this).data("id");
+                                    const child = $("#" + id);
+                                    const arrow = $(this).find(".arrow");
+                                    if (child.is(":visible")) {
+                                        child.slideUp(300);
+                                        arrow.text("▼");
+                                    } else {
+                                        child.slideDown(300);
+                                        arrow.text("▲");
+                                    }
+                                });
+                                capNhatTongPhiTheoLoc();
+                            });
+                    }
+                    $(document).on("change", "#filterKy, #filterToaNha, #filterTang, #filterCanHo", function () {
+                            capNhatTongPhiTheoLoc();
+                    });
+        // === HÀM HỖ TRỢ HIỂN THỊ TRẠNG THÁI + PHƯƠNG THỨC – PHIÊN BẢN HOÀN HẢO 2025 ===
+        function extractStatus(text) {
+            if (!text || text.trim() === '' || text === '—') return 'Chưa thanh toán';
+
+            const lower = text.toLowerCase().trim();
+
+            // Nếu có dạng "Đã thanh toán (VnPay)" → lấy phần trước dấu ngoặc
+            const match = text.match(/(.*?)\s*\(/);
+            if (match) return match[1].trim();
+
+            // Nếu không có ngoặc → trả về nguyên văn (sau này sẽ xử lý trong getStatusClass)
+            return text.trim();
+        }
+
+        function extractPT(text) {
+            if (!text || text.trim() === '' || text === '—') return '—';
+
+            // Trường hợp có ngoặc: "Đã thanh toán (vnpay)"
+            const match = text.match(/\(([^)]+)\)/);
+            if (match) return match[1].trim();
+
+            // Trường hợp không ngoặc: chỉ có "vnpay", "COD", "Tiền mặt"...
+            return text.trim();
+        }
+
+        function getStatusClass(text) {
+            if (!text) return 'chua-thanh-toan';
+
+            const status = extractStatus(text).toLowerCase();
+
+            if (status.includes('đã thanh toán') || status.includes('hoàn thành')) return 'da-thanh-toan';
+            if (status.includes('đang thanh toán') || status.includes('chờ')) return 'dang-thanh-toan';
+            if (status.includes('huỷ') || status.includes('hủy')) return 'da-huy';
+            if (status.includes('thất bại') || status.includes('lỗi')) return 'that-bai';
+
+            return 'chua-thanh-toan'; // mặc định
+        }
+
+        function getPTClass(text) {
+            if (!text) return 'khong-xac-dinh';
+
+            const pt = extractPT(text).toLowerCase();
+
+            if (pt.includes('vnpay')) return 'vnpay';
+            if (pt.includes('momo')) return 'momo';
+            if (pt.includes('cod')) return 'cod';
+            if (pt.includes('chuyển khoản')) return 'chuyenkhoan';
+            if (pt.includes('tiền mặt')) return 'tienmat';
+
+            return 'khong-xac-dinh'; // nếu là "—" hoặc không xác định
+        }
+                    // ==================== CHỈNH SỬA GIÁ/HẠN/GHI CHÚ ====================
+                    $(document).on("click", ".btn-sua-ct-mini", function(e) {
+                        const item = $(this).closest(".ky-detail-item");
+                        const giaSpan = item.find(".gia-so");
+                        const hanSpan = item.find(".ngay-han-so");
+                        const ghiChuSpan = item.find(".ghi-chu-so");
+                        $(".ky-detail-item").not(item).trigger("huy-chinh-sua");
+                        if (item.hasClass("dang-chinh-sua")) return;
+                        item.data("gia-goc", giaSpan.text().replace(/[^0-9]/g, ""));
+                        item.data("han-goc", hanSpan.text().trim() === "Vĩnh viễn" ? "" : hanSpan.text().trim());
+                        item.data("ghi-chu-goc", ghiChuSpan.text().trim() === "(Chưa có ghi chú)" ? "" : ghiChuSpan.text().trim());
+                        item.addClass("dang-chinh-sua");
+                        giaSpan.attr("contenteditable", true).focus();
+                        hanSpan.attr("contenteditable", true);
+                        ghiChuSpan.attr("contenteditable", true);
+                    });
+                    $(document).on("huy-chinh-sua", ".ky-detail-item", function() {
+                        const item = $(this);
+                        if (!item.hasClass("dang-chinh-sua")) return;
+                        const giaGoc = item.data("gia-goc");
+                        const hanGoc = item.data("han-goc");
+                        const ghiChuGoc = item.data("ghi-chu-goc");
+                        item.find(".gia-so").text(giaGoc ? parseInt(giaGoc).toLocaleString() : "0");
+                        item.find(".ngay-han-so").text(hanGoc || "Vĩnh viễn");
+                        item.find(".ghi-chu-so")
+                            .text(ghiChuGoc || "(Chưa có ghi chú)")
+                            .css("color", ghiChuGoc ? "#7f8c8d" : "#ccc");
+                        item.removeClass("dang-chinh-sua")
+                            .find(".gia-so, .ngay-han-so, .ghi-chu-so")
+                            .removeAttr("contenteditable");
+                    });
+                    $(document).on("click", function(e) {
+                        if (!$(e.target).closest(".ky-detail-item.dang-chinh-sua").length) {
+                            $(".ky-detail-item.dang-chinh-sua").trigger("huy-chinh-sua");
+                        }
+                    });
+                    $(document).on("keydown", ".gia-so, .ngay-han-so, .ghi-chu-so", function(e) {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            const item = $(this).closest(".ky-detail-item");
+                            const maCanHo = item.data("macanho");
+                            const maKy = item.data("maky");
+                            let giaMoi = item.find(".gia-so").text().replace(/[^0-9]/g, "");
+                            let hanMoi = item.find(".ngay-han-so").text().trim();
+                            let ghiChuMoi = item.find(".ghi-chu-so").text().trim();
+                            hanMoi = (hanMoi === "Vĩnh viễn" || !hanMoi) ? null : hanMoi;
+                            ghiChuMoi = ghiChuMoi === "(Chưa có ghi chú)" ? null : ghiChuMoi || null;
+                            if (!giaMoi || isNaN(giaMoi)) {
+                                hienThiThongBao("Giá không hợp lệ!", false);
+                                return;
+                            }
+                            $.post("@Url.Action("CapNhatKyDichVu")", {
+                                maCanHo: maCanHo,
+                                maDV: maDV,
+                                maKy: maKy,
+                                gia: giaMoi,
+                                ngayDenHan: hanMoi,
+                                ghiChu: ghiChuMoi
+                            })
+                            .done(res => {
+                                if (res.success) {
+                                    item.find(".gia-so").text(parseInt(giaMoi).toLocaleString()).removeAttr("contenteditable");
+                                    const hanHienThi = res.ngayDenHanMoi ? res.ngayDenHanMoi : '<span style="color:#27ae60">Vĩnh viễn</span>';
+                                    item.find(".ngay-han-so").html(hanHienThi).removeAttr("contenteditable");
+                                    const ghiChuHienThi = ghiChuMoi ? ghiChuMoi : '<span style="color:#ccc;">(Chưa có ghi chú)</span>';
+                                    item.find(".ghi-chu-so").html(ghiChuHienThi).css("color", ghiChuMoi ? "#7f8c8d" : "#ccc").removeAttr("contenteditable");
+                                    item.removeClass("dang-chinh-sua");
+                                    const parentRow = item.closest("tr.child-row").prev();
+                                    if (parentRow.find("td:nth-child(3) strong").text().includes(item.find("strong").text())) {
+                                        parentRow.find("td:nth-child(4)").text(parseInt(giaMoi).toLocaleString() + "đ");
+                                        parentRow.find("td:nth-child(5)").html(hanHienThi);
+                                    }
+                                } else {
+                                    hienThiThongBao(res.message || "Lỗi cập nhật!", false);
+                                }
+                            });
+                        }
+                    });
+                    // ==================== ĐỒNG BỘ KÍCH THƯỚC HÌNH TRÒN ====================
+                    function capNhatKichThuocHinhTron() {
+                        const infoCard = $("#infoCard");
+                        const circleCard = $(".ky-circle-card");
+                        if (infoCard.length && circleCard.length) {
+                            const height = infoCard.outerHeight();
+                            circleCard.css({ height: height + "px" });
+                        }
+                    }
+                    $(window).on("load resize", capNhatKichThuocHinhTron);
+                    setTimeout(capNhatKichThuocHinhTron, 500);
+                    // ==================== DANH SÁCH KỲ TOÀN CỤC (HÌNH TRÒN) ====================
+                    function taiDanhSachKyGlobal() {
+                        $.get("@Url.Action("LayDanhSachKy")")
+                            .done(res => {
+                                const container = $("#danhSachKyGlobal");
+                                container.empty();
+                                if (!res.success || res.data.length === 0) {
+                                    container.html('<p style="text-align:center; padding-top:80px; opacity:0.8;">Chưa có kỳ nào</p>');
+                                    return;
+                                }
+                                res.data.forEach(k => {
+                                    container.append(`
+                                        <div class="ky-circle-item" data-maky="${k.maKy}">
+                                            <div class="ky-actions">
+                                                <button type="button" class="btn-sua-ky-global" title="Sửa tên kỳ">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                                    </svg>
+                                                </button>
+                                                <button type="button" class="btn-xoa-ky-global" title="Xóa kỳ">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/>
+                                                        <path d="M10 11v6M14 11v6"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <strong>#${k.maKy}</strong>
+                                            <div class="ten-ky">${k.tenKy}</div>
+                                        </div>
+                                    `);
+                                });
+                                setTimeout(capNhatKichThuocHinhTron, 100);
+                            });
+                    }
+                    // THÊM KỲ MỚI
+                    $(document).on("click", "#btn-them-ky-global", function(e) {
+                        e.stopPropagation();
+                        if ($(".ky-circle-item.them-moi").length) return;
+                        const container = $("#danhSachKyGlobal");
+                        const newItem = $(`<div class="ky-circle-item them-moi"><input type="text" placeholder="Nhập tên kỳ mới..." autofocus /></div>`);
+                        container.prepend(newItem);
+                        newItem.find("input").focus();
+                    });
+                    $(document).on("keydown", ".ky-circle-item.them-moi input", function(e) {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            const tenKy = $(this).val().trim();
+                            if (!tenKy) {
+                                hienThiThongBao("Tên kỳ không được để trống!", false);
+                                return;
+                            }
+                            $.post("@Url.Action("ThemKyMoi")", { tenKy: tenKy })
+                                .done(res => {
+                                    if (res.success) {
+                                        hienThiThongBao(res.message || "Tạo kỳ thành công!", true);
+                                        taiDanhSachKyGlobal();
+                                        if ($("#locKy").length) {
+                                            $("#locKy").append(`<option value="${res.maKy}">${res.tenKy}</option>`);
+                                        }
+                                    } else {
+                                        hienThiThongBao(res.message || "Lỗi khi tạo kỳ!", false);
+                                    }
+                                });
+                        }
+                    });
+                    $(document).on("click", function(e) {
+                        if (!$(e.target).closest(".ky-circle-card").length) {
+                            $(".ky-circle-item.them-moi").remove();
+                        }
+                    });
+                    // SỬA KỲ
+                    $(document).on("click", ".btn-sua-ky-global", function(e) {
+                        e.stopPropagation();
+                        const item = $(this).closest(".ky-circle-item");
+                        const maKy = item.data("maky");
+                        const tenKyHienTai = item.find(".ten-ky").text();
+                        $(".ky-circle-item.dang-sua").not(item).removeClass("dang-sua").find(".ten-ky").show().next("input").remove();
+                        if (item.hasClass("dang-sua")) return;
+                        item.addClass("dang-sua");
+                        item.find(".ten-ky").hide().after(`<input type="text" value="${tenKyHienTai}" autofocus />`);
+                        item.find("input").focus().select();
+                    });
+                    $(document).on("keydown", ".ky-circle-item.dang-sua input", function(e) {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            const item = $(this).closest(".ky-circle-item");
+                            const maKy = item.data("maky");
+                            const tenKyMoi = $(this).val().trim();
+                            if (!tenKyMoi) {
+                                hienThiThongBao("Tên kỳ không được để trống!", false);
+                                return;
+                            }
+                            $.post("@Url.Action("CapNhatKy")", { maKy: maKy, tenKy: tenKyMoi })
+                                .done(res => {
+                                    if (res.success) {
+                                        hienThiThongBao(res.message || "Cập nhật kỳ thành công!", true);
+                                        taiDanhSachKyGlobal();
+                                        if ($("#locKy").length) {
+                                            $(`#locKy option[value="${maKy}"]`).text(res.tenKy);
+                                        }
+                                    } else {
+                                        hienThiThongBao(res.message || "Lỗi khi cập nhật!", false);
+                                    }
+                                });
+                        }
+                    });
+                    $(document).on("click", function(e) {
+                        if (!$(e.target).closest(".ky-circle-item.dang-sua").length && !$(e.target).hasClass("btn-sua-ky-global")) {
+                            const dangSua = $(".ky-circle-item.dang-sua");
+                            dangSua.removeClass("dang-sua");
+                            dangSua.find("input").remove();
+                            dangSua.find(".ten-ky").show();
+                        }
+                    });
+                    // XÓA KỲ
+                    let kyDangXoa = null;
+                    $(document).on("click", ".btn-xoa-ky-global", async function(e) {
+                        e.stopPropagation();
+                        kyDangXoa = $(this).closest(".ky-circle-item").data("maky");
+                        const formData = new FormData();
+                        formData.append("maKy", kyDangXoa);
+                        const token = $('input[name="__RequestVerificationToken"]').val();
+                        if (token) formData.append("__RequestVerificationToken", token);
+                        try {
+                            const res = await fetch("@Url.Action("KiemTraKyCoTheXoaKy")", { method: "POST", body: formData });
+                            const json = await res.json();
+                            if (!json.success) { hienThiThongBao("Lỗi kiểm tra kỳ!", false); return; }
+                            if (!json.coSuDung) {
+                                $("#xoaKyCanhBao").text("Kỳ này chưa có căn hộ nào sử dụng. Có thể xóa an toàn.");
+                                $(".btn-xac-nhan-xoa").prop("disabled", false).css("opacity", "1");
+                            } else {
+                                $("#xoaKyCanhBao").html("<strong style='color:#dc3545;'>Cảnh báo:</strong> Kỳ này đã được sử dụng bởi một số căn hộ!<br>Bạn cần xóa dịch vụ ở các căn hộ trước.");
+                                $(".btn-xac-nhan-xoa").prop("disabled", true).css("opacity", "0.6");
+                            }
+                            $("#xoaKyModal").addClass("active");
+                        } catch (err) {
+                            hienThiThongBao("Lỗi kết nối khi kiểm tra kỳ!", false);
+                        }
+                    });
+                    $(document).on("click", ".xoa-ky-close, .btn-huy-xoa", () => { $("#xoaKyModal").removeClass("active"); kyDangXoa = null; });
+                    $(document).on("click", function(e) { if ($(e.target).hasClass("xoa-ky-modal")) { $("#xoaKyModal").removeClass("active"); kyDangXoa = null; } });
+                    $(document).on("click", ".btn-xac-nhan-xoa", async function() {
+                        if (!kyDangXoa) return;
+                        const formData = new FormData();
+                        formData.append("maKy", kyDangXoa);
+                        const token = $('input[name="__RequestVerificationToken"]').val();
+                        if (token) formData.append("__RequestVerificationToken", token);
+                        try {
+                            const res = await fetch("@Url.Action("XoaKy")", { method: "POST", body: formData });
+                            const json = await res.json();
+                            if (json.success) {
+                                taiDanhSachKyGlobal();
+                                if ($("#locKy").length) $(`#locKy option[value="${kyDangXoa}"]`).remove();
+                                hienThiThongBao(json.message || "Đã xóa kỳ thành công!", true);
+                            } else {
+                                hienThiThongBao(json.message || "Không thể xóa kỳ này!", false);
+                            }
+                        } catch (err) {
+                            hienThiThongBao("Lỗi kết nối khi xóa kỳ!", false);
+                        }
+                        $("#xoaKyModal").removeClass("active");
+                        kyDangXoa = null;
+                    });
+                    // XÓA CT_DICHVU
+                    let ctDangXoa = { maCanHo: null, maDV: null, maKy: null };
+                    $(document).on("click", ".btn-xoa-ct-mini", async function(e) {
+                        const item = $(this).closest(".ky-detail-item");
+                        ctDangXoa = {
+                            maCanHo: item.data("macanho"),
+                            maDV: item.data("madv"),
+                            maKy: item.data("maky")
+                        };
+                        const formData = new FormData();
+                        formData.append("maCanHo", ctDangXoa.maCanHo);
+                        formData.append("maDV", ctDangXoa.maDV);
+                        formData.append("maKy", ctDangXoa.maKy);
+                        const token = $('input[name="__RequestVerificationToken"]').val();
+                        if (token) formData.append("__RequestVerificationToken", token);
+                        const res = await fetch("@Url.Action("KiemTraCTCoTheXoa")", { method: "POST", body: formData });
+                        const json = await res.json();
+                        if (!json.coSuDung) {
+                            $("#xoaCTCanhBao").text("Dịch vụ này chưa có hóa đơn. Có thể xóa an toàn.");
+                            $(".btn-xac-nhan-xoa").prop("disabled", false).css("opacity", "1");
+                        } else {
+                            $("#xoaCTCanhBao").html("<strong style='color:#dc3545;'>Cảnh báo:</strong> Đã có hóa đơn dịch vụ!<br>Bạn cần xóa hóa đơn trước.");
+                            $(".btn-xac-nhan-xoa").prop("disabled", true).css("opacity", "0.6");
+                        }
+                        $("#xoaCTModal").addClass("active");
+                    });
+                    $(document).on("click", "#xoaCTModal .btn-xac-nhan-xoa", async function() {
+                        const formData = new FormData();
+                        formData.append("maCanHo", ctDangXoa.maCanHo);
+                        formData.append("maDV", ctDangXoa.maDV);
+                        formData.append("maKy", ctDangXoa.maKy);
+                        const token = $('input[name="__RequestVerificationToken"]').val();
+                        if (token) formData.append("__RequestVerificationToken", token);
+                        const res = await fetch("@Url.Action("XoaCTDichVu")", { method: "POST", body: formData });
+                        const json = await res.json();
+                        if (json.success) {
+                            hienThiThongBao(json.message || "Đã xóa dịch vụ thành công!", true);
+                            taiDuLieu();
+                        } else {
+                            hienThiThongBao(json.message || "Không thể xóa dịch vụ!", false);
+                        }
+                        $("#xoaCTModal").removeClass("active");
+                        ctDangXoa = { maCanHo: null, maDV: null, maKy: null };
+                    });
+                    $(document).on("click", "#xoaCTModal .xoa-ky-close, #xoaCTModal .btn-huy-xoa", () => $("#xoaCTModal").removeClass("active"));
+                    $(document).on("click", function(e) { if ($(e.target).hasClass("xoa-ky-modal")) $("#xoaCTModal").removeClass("active"); });
+                    // ==================== THÔNG BÁO ĐẸP ====================
+                    function hienThiThongBao(thongDiep, laThanhCong = true) {
+                        const modal = document.getElementById('notificationModal');
+                        const messageEl = document.getElementById('notificationMessage');
+                        const iconEl = document.getElementById('notificationIcon');
+                        messageEl.textContent = thongDiep;
+                        modal.classList.remove('success', 'error');
+                        iconEl.classList.remove('fa-check-circle', 'fa-exclamation-circle', 'success', 'error');
+                        if (laThanhCong) {
+                            modal.classList.add('success');
+                            iconEl.classList.add('fa-check-circle', 'success');
+                        } else {
+                            modal.classList.add('error');
+                            iconEl.classList.add('fa-exclamation-circle', 'error');
+                        }
+                        modal.classList.add('active');
+                        setTimeout(() => modal.classList.remove('active'), 3000);
+                    }
+                    document.getElementById('notificationClose').onclick = () => {
+                        document.getElementById('notificationModal').classList.remove('active');
+                    };
+                function openThanhToanModal(maDV, maCanHo, maKy, tenKy) {
+                    const modal = $("#invoiceDetailModal");
+                    const content = $("#invoiceDetailContent");
+                    modal.addClass("active");
+                    content.html(`
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+                            <p class="mt-3 fs-4 text-white">Đang tải chi tiết thanh toán <strong>${tenKy}</strong>...</p>
+                        </div>
+                    `);
+                    $.get("@Url.Action("LayChiTietThanhToanCTDichVu", "CT_DichVu")", {
+                        maDV, maCanHo, maKy
+                    })
+                    .done(res => {
+                        if (!res.daThanhToan) {
+                            content.html(`
+                                <div class="text-center py-5">
+                                    <i class="bi bi-info-circle-fill fa-4x text-warning mb-4"></i>
+                                    <p class="fs-3 text-white opacity-75">Chưa có thanh toán nào cho kỳ này</p>
+                                </div>
+                            `);
+                            return;
+                        }
+                        let html = `
+                            <div class="text-center mb-4">
+                                <h2 style="color:#fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.6);">
+                                    ${tenKy}
+                                </h2>
+                                <p class="text-white opacity-80">Đã thanh toán <strong>${res.hoaDons.length}</strong> lần</p>
+                            </div>`;
+                        res.hoaDons.forEach(hd => {
+                            const badgeClass = hd.trangThaiMau === "success" ? "bg-success" : "bg-warning";
+                            html += `
+                                <div class="invoice-card mb-4">
+                                    <div class="invoice-header">
+                                        <div class="invoice-id">#HDDV-${hd.maHDDV}</div>
+                                        <div class="invoice-date">${hd.ngayThanhToan}</div>
+                                    </div>
+                                    <div class="invoice-summary">
+                                        <div class="summary-item">
+                                            <i class="bi bi-credit-card-2-front"></i>
+                                            <div class="summary-label">Phương thức</div>
+                                            <div class="summary-value">${hd.phuongThuc}</div>
+                                        </div>
+                                        <div class="summary-item">
+                                            <i class="bi bi-cash-stack"></i>
+                                            <div class="summary-label">Tổng tiền</div>
+                                            <div class="summary-value">${Number(hd.tongTien).toLocaleString()} ₫</div>
+                                        </div>
+                                        <div class="summary-item">
+                                            <i class="bi bi-shield-check"></i>
+                                            <div class="summary-label">Trạng thái</div>
+                                            <div class="summary-value">
+                                                <span class="badge ${hd.trangThaiMau === 'success' ? 'bg-success' : 'bg-warning'}">
+                                                    ${hd.trangThai}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="toggle-details-btn collapsed" data-target="admin-details-${hd.maHDDV}">
+                                        <i class="bi bi-chevron-down"></i> Xem lịch sử trạng thái
+                                    </button>
+                                    <div class="invoice-details-content" id="admin-details-${hd.maHDDV}">
+                                        <div class="status-timeline">
+                                            <h5><i class="bi bi-clock-history"></i> Lịch sử trạng thái</h5>
+                                            ${hd.lichSu.map(ls => `
+                                                <div class="timeline-item">
+                                                    <div class="timeline-dot"></div>
+                                                    <div class="timeline-status">${ls.trangThai}</div>
+                                                    <div class="timeline-time">${ls.thoiGian}</div>
+                                                    ${ls.ghiChu ? `<small class="timeline-note">${ls.ghiChu}</small>` : ''}
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>`;
+                        });
+                        content.html(html);
+                    })
+                    .fail(() => {
+                        content.html(`<p class="text-danger text-center fs-3">Lỗi tải dữ liệu!</p>`);
+                    });
+                }
+                // Toggle chi tiết trong modal admin
+        $(document).on('click', '.toggle-details-btn', function () {
+            const target = $(this).data('target');
+            $(this).toggleClass('collapsed');
+            $(`#${target}`).toggleClass('show');
+            $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');
+        });
+                // Đóng modal khi click ngoài hoặc nút X
+                $(document).on("click", ".invoice-modal-close, .invoice-modal-overlay", function(e) {
+                    if (e.target === this || $(e.target).hasClass("invoice-modal-overlay")) {
+                        $("#invoiceDetailModal").removeClass("active");
+                    }
+                });
+                // ==================== XEM CHI TIẾT THANH TOÁN KỲ – FIX LỖI CLICK NÚT SỬA/XÓA ====================
+        $(document).on("click", ".ky-detail-item.thanh-toan-info", function (e) {
+            // === CHẶN TẤT CẢ CÁC TRƯỜNG HỢP KHÔNG ĐƯỢC MỞ MODAL ===
+            const clicked = $(e.target);
+            // 1. Click vào nút sửa/xóa
+            if (clicked.closest(".ct-actions, .btn-sua-ct-mini, .btn-xoa-ct-mini").length) return;
+            // 2. Click vào ô đang sửa (contenteditable)
+            if (clicked.is("[contenteditable]") || clicked.parents("[contenteditable]").length) return;
+            // 3. Click vào text đang được chọn (khi đang sửa)
+            if (window.getSelection().toString().length > 0) return;
+            // 4. Click vào chính item đang sửa
+            if ($(this).hasClass("dang-chinh-sua")) return;
+            // === NẾU KHÔNG PHẢI CÁC TRƯỜNG HỢP TRÊN → MỞI ĐƯỢC MỞ MODAL ===
+            const item = $(this);
+            const maDV = item.data("madv");
+            const maCanHo = item.data("macanho");
+            const maKy = item.data("maky");
+            const tenKy = item.find("strong").text().trim();
+            openThanhToanModal(maDV, maCanHo, maKy, tenKy);
+        });
+                    // ==================== KHỞI ĐỘNG ====================
+                    taiDanhSachKyGlobal();
+                    taiDuLieu();
+                });
+    </script>
+}

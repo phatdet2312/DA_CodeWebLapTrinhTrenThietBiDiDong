@@ -1,0 +1,2630 @@
+﻿<!--Views/Chat/Index.cshtml-->
+@{
+    ViewData["Title"] = "Chat";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat - TechTrend</title>
+    <link rel="stylesheet" href="~/css/Web_Chat.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+</head>
+<body>
+    <div class="chat-container">
+        <!-- SIDEBAR -->
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>Chat</h2>
+                <div class="chat-header-actions">
+                    <button id="openFriendsBtn" title="Bạn bè"><i class="fas fa-users"></i></button>
+                    <button id="openCreateGroupBtn" title="Tạo nhóm"><i class="fas fa-user-plus"></i></button>
+                    <button title="Tùy chọn"><i class="fas fa-ellipsis-v"></i></button>
+                </div>
+            </div>
+            <div class="chat-search-bar">
+                <input type="text" placeholder="Tìm kiếm..." />
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            <!-- TABS: TẤT CẢ | NHÓM -->
+            <div class="chat-conversation-tabs">
+                <div class="chat-conversation-tab active" data-type="all">Tất cả</div>
+                <div class="chat-conversation-tab" data-type="group">Nhóm</div>
+            </div>
+            <!-- DanhSach trò chuyện -->
+            <div class="chat-conversations" id="chatConversations">
+                <p>Đang tải danh sách trò chuyện...</p>
+            </div>
+        </aside>
+        <!-- PANEL BẠN BÈ -->
+        <div class="friends-panel" id="friendsPanel">
+            <div class="friends-header">
+                <h3>Danh sách bạn bè</h3>
+                <button class="friends-close-btn" id="closeFriendsBtn">×</button>
+            </div>
+            <div class="friends-tabs">
+                <div class="friends-tab active">Tất cả</div>
+                <div class="friends-tab">Oline</div>
+                <div class="friends-tab">đã gửi</div>
+                <div class="friends-tab">kết bạn</div>
+            </div>
+            <div class="friends-search">
+                <input type="text" placeholder="Tìm bạn..." />
+            </div>
+            <div class="friends-list" id="friendsListContainer">
+                <p>Đang tải danh sách...</p>
+            </div>
+            <div style="padding: 20px;">
+                <button class="chat-add-friend-btn" style="width:100%; padding:14px; border-radius:12px; font-weight:600;">
+                    <i class="fas fa-user-plus"></i> Thêm bạn bằng SĐT
+                </button>
+            </div>
+        </div>
+        <!-- CHAT CHÍNH -->
+        <section class="chat-main">
+            <!-- BẰNG ĐOẠN SAU (DỒNG BỘ) -->
+            <header class="chat-main-header" id="chatHeader">
+                <!-- NÚT BACK CHỈ HIỆN TRÊN MOBILE -->
+                <button class="back-to-list-btn" id="backToListBtn" style="display:none;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="chat-conversation-avatar">
+                    <img id="chatAvatar" src="/images/avatars/default.jpg" alt="" />
+                    <div class="chat-online-status offline" id="chatStatusDot" style="display: none;"></div>
+                </div>
+                <div class="chat-conversation-info">
+                    <h4 id="chatTitle"><i class="fas fa-users group-icon"></i> Nhóm chat</h4>
+                    <p id="chatStatusText">Ngoại tuyến</p>
+                </div>
+                <div class="chat-main-header-actions">
+                    <button><i class="fas fa-phone"></i></button>
+                    <button><i class="fas fa-video"></i></button>
+                    <button id="openUserInfoBtn"><i class="fas fa-info-circle"></i></button>
+                </div>
+            </header>
+            <div class="chat-messages">
+                <!-- 1. Tin nhắn văn bản thuần -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-content">
+                        Chào bạn! Hôm nay bạn thế nào?
+                        <div class="chat-message-time">14:30</div>
+                    </div>
+                </div>
+                <div class="chat-message user">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/default.jpg" alt="Bạn" />
+                    </div>
+                    <div class="chat-message-content">
+                        Mình ổn! Còn bạn?
+                        <div class="chat-message-time">14:31</div>
+                    </div>
+                </div>
+                <!-- 2. Chỉ gửi 1 ảnh -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-content media-content">
+                        <img src="https://picsum.photos/600/400?random=10" alt="Ảnh từ Anna" class="message-image" />
+                        <div class="chat-message-time">14:33</div>
+                    </div>
+                </div>
+                <!-- 3. Gửi nhiều ảnh (grid) -->
+                <div class="chat-message user">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/default.jpg" alt="Bạn" />
+                    </div>
+                    <div class="chat-message-content media-content">
+                        <div class="image-grid">
+                            <img src="https://picsum.photos/400/300?random=11" alt="Ảnh 1" />
+                            <img src="https://picsum.photos/400/300?random=12" alt="Ảnh 2" />
+                            <img src="https://picsum.photos/400/300?random=13" alt="Ảnh 3" />
+                            <img src="https://picsum.photos/400/300?random=14" alt="Ảnh 4" />
+                            <img src="https://picsum.photos/400/300?random=15" alt="Ảnh 5" />
+                        </div>
+                        <div class="chat-message-time">14:35</div>
+                    </div>
+                </div>
+                <!-- 4. Gửi video -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-content media-content">
+                        <video controls class="message-video" poster="https://picsum.photos/600/400?random=16">
+                            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+                            Trình duyệt không hỗ trợ video.
+                        </video>
+                        <div class="chat-message-time">14:38</div>
+                    </div>
+                </div>
+                <!-- 5. Chỉ gửi file (không có chữ) -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-content file-only">
+                        <div class="file-item">
+                            <i class="fas fa-file-pdf file-icon pdf"></i>
+                            <div class="file-info">
+                                <span class="file-name">Hợp đồng mua bán.pdf</span>
+                                <span class="file-size">2.4 MB</span>
+                            </div>
+                            <a href="#" class="file-download"><i class="fas fa-download"></i></a>
+                        </div>
+                        <div class="chat-message-time">14:40</div>
+                    </div>
+                </div>
+                <!-- 6. VĂN BẢN + FILE (ĐÃ FIX – KHÔNG BỊ ĐÈ NỀN) -->
+                <div class="chat-message user">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/default.jpg" alt="Bạn" />
+                    </div>
+                    <div class="chat-message-wrapper">
+                        <div class="chat-message-content text-bubble">
+                            Đây là file mình vừa hoàn thành nhé!<br>
+                            Cảm ơn bạn đã hỗ trợ kiểm tra!
+                            <div class="chat-message-time">14:45</div>
+                        </div>
+                        <div class="chat-message-content file-only">
+                            <div class="file-item">
+                                <i class="fas fa-file-excel file-icon excel"></i>
+                                <div class="file-info">
+                                    <span class="file-name">Doanh thu Q4 2025.xlsx</span>
+                                    <span class="file-size">892 KB</span>
+                                </div>
+                                <a href="#" class="file-download"><i class="fas fa-download"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 7. VĂN BẢN + ẢNH -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-wrapper">
+                        <div class="chat-message-content text-bubble">
+                            Đây là ảnh chụp màn hình lỗi bạn hỏi nè
+                            <div class="chat-message-time">14:47</div>
+                        </div>
+                        <div class="chat-message-content media-content">
+                            <img src="https://picsum.photos/600/800?random=17" alt="Screenshot" class="message-image" />
+                        </div>
+                    </div>
+                </div>
+                <!-- 8. NHIỀU FILE + VĂN BẢN -->
+                <div class="chat-message user">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/default.jpg" alt="Bạn" />
+                    </div>
+                    <div class="chat-message-wrapper">
+                        <div class="chat-message-content text-bubble">
+                            Gửi bạn toàn bộ tài liệu dự án:
+                            <div class="chat-message-time">14:50</div>
+                        </div>
+                        <div class="chat-message-content file-only">
+                            <div class="file-item">
+                                <i class="fas fa-file-word file-icon word"></i>
+                                <div class="file-info">
+                                    <span class="file-name">Đề xuất dự án.docx</span>
+                                    <span class="file-size">1.2 MB</span>
+                                </div>
+                                <a href="#" class="file-download"><i class="fas fa-download"></i></a>
+                            </div>
+                            <div class="file-item">
+                                <i class="fas fa-file-powerpoint file-icon ppt"></i>
+                                <div class="file-info">
+                                    <span class="file-name">Slide thuyết trình.pptx</span>
+                                    <span class="file-size">5.8 MB</span>
+                                </div>
+                                <a href="#" class="file-download"><i class="fas fa-download"></i></a>
+                            </div>
+                            <div class="file-item">
+                                <i class="fas fa-file-archive file-icon zip"></i>
+                                <div class="file-info">
+                                    <span class="file-name">Source_code_Full.zip</span>
+                                    <span class="file-size">124 MB</span>
+                                </div>
+                                <a href="#" class="file-download"><i class="fas fa-download"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 9. Gửi ảnh + video cùng lúc -->
+                <div class="chat-message">
+                    <div class="chat-message-avatar">
+                        <img src="/images/avatars/user1.jpg" alt="Anna" />
+                    </div>
+                    <div class="chat-message-wrapper">
+                        <div class="chat-message-content text-bubble">
+                            Video demo và ảnh preview đây nha
+                            <div class="chat-message-time">14:52</div>
+                        </div>
+                        <div class="chat-message-content media-content">
+                            <img src="https://picsum.photos/600/400?random=18" alt="Preview" class="message-image" />
+                        </div>
+                        <div class="chat-message-content media-content">
+                            <video controls class="message-video" poster="https://picsum.photos/600/400?random=19">
+                                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-typing">Anna đang gõ...</div>
+            </div>
+            <div class="chat-input-area">
+                <!-- KHU VỰC XEM TRƯỚC – BÂY GIỜ ĐÃ Ở TRÊN INPUT -->
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-scroller" id="previewScroller">
+                        <!-- File sẽ được thêm bằng JS -->
+                    </div>
+                    <button class="preview-clear-btn" id="clearPreviewBtn" title="Xóa tất cả">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <!-- PHẦN NHẬP TIN NHẮN -->
+                <div class="chat-input-main">
+                    <div class="chat-input-tools">
+                        <button id="attachBtn"><i class="fas fa-paperclip"></i></button>
+                        <button id="imageBtn"><i class="fas fa-image"></i></button>
+                        <button id="emojiBtn" class="emoji-toggle"><i class="fas fa-smile"></i></button>
+                        <button id="giftBtn"><i class="fas fa-gift"></i></button>
+                    </div>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Aa..." />
+                    <button class="chat-send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <!-- EMOJI PICKER -->
+                <div class="emoji-picker" id="emojiPicker">
+                    <div class="emoji-header">Chọn biểu tượng cảm xúc</div>
+                    <div class="emoji-tabs">
+                        <div class="emoji-tab active" data-category="smileys">😊</div>
+                        <div class="emoji-tab" data-category="people">👋</div>
+                        <div class="emoji-tab" data-category="animals">🐶</div>
+                        <div class="emoji-tab" data-category="food">🍔</div>
+                        <div class="emoji-tab" data-category="activities">⚽</div>
+                        <div class="emoji-tab" data-category="travel">✈️</div>
+                        <div class="emoji-tab" data-category="objects">💡</div>
+                        <div class="emoji-tab" data-category="symbols">❤️</div>
+                    </div>
+                    <div class="emoji-grid" id="emojiGrid">
+                        <!-- Emoji sẽ được JS thêm vào -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- PANEL THÔNG TIN NGƯỜI DÙNG -->
+        <div class="user-info-panel" id="userInfoPanel">
+            <button class="user-info-close" id="closeUserInfoBtn">×</button>
+            <div class="user-info-avatar">
+                <img src="/images/avatars/default.jpg" alt="" id="infoAvatar" />
+            </div>
+            <div class="user-info-name" id="infoNameContainer">
+                <span id="infoName" contenteditable="false">...</span>
+                <button class="edit-name-btn" id="editNameBtn" title="Đổi tên hiển thị">
+                    <i class="fas fa-pencil-alt"></i>
+                </button>
+            </div>
+            <div class="user-info-status" id="infoStatus">
+                <span id="infoStatusText">...</span>
+                <div class="chat-online-status" id="infoStatusDot" style="display: none;"></div>
+            </div>
+            <!-- THÔNG TIN (sẽ được JS điền) -->
+            <div class="user-info-section" id="infoSection">
+                <h4>Thông tin</h4>
+                <div id="infoContent"></div>
+            </div>
+            <!-- THỐNG KÊ (sẽ được JS điền) -->
+            <div class="user-info-section" id="statsSection">
+                <h4>Thống kê</h4>
+                <div id="statsContent"></div>
+            </div>
+            <!-- DANH SÁCH THÀNH VIÊN NHÓM (chỉ hiển thị khi là nhóm) -->
+            <div id="groupMembersSection" style="display: none;">
+                <div class="user-info-section">
+                    <h4>Thành viên</h4>
+                    <div id="groupMembersList"></div>
+                </div>
+            </div>
+            <!-- Trong file Chat/Web_Chat.cshtml, phần .user-info-actions -->
+            <div class="user-info-actions">
+                <button class="btn-call"><i class="fas fa-phone"></i> Gọi thoại</button>
+                <button class="btn-video"><i class="fas fa-video"></i> Gọi video</button>
+                <button class="btn-profile"><i class="fas fa-user"></i> Xem hồ sơ</button>
+                <!-- NÚT XOÁ TIN NHẮN (1-1 & NHÓM) -->
+                <button class="btn-delete-messages" id="btnDeleteMessages" style="display:none;">
+                    <i class="fas fa-trash-alt"></i> Xoá tin nhắn
+                </button>
+                <!-- NÚT XOÁ NHÓM (CHỈ CHỦ NHÓM) -->
+                <button class="btn-delete-group" id="btnDeleteGroup" style="display:none;">
+                    <i class="fas fa-users-slash"></i> Xoá nhóm
+                </button>
+                <!-- NÚT THÊM THÀNH VIÊN (CHỈ CHỦ NHÓM) -->
+                <button class="btn-add-members" id="btnAddMembers" style="display:none;">
+                    <i class="fas fa-user-plus"></i> Thêm thành viên
+                </button>
+                <!-- NÚT XOÁ THÀNH VIÊN (CHỈ CHỦ NHÓM) -->
+                <button class="btn-remove-members" id="btnRemoveMembers" style="display:none;">
+                    <i class="fas fa-user-minus"></i> Xoá thành viên
+                </button>
+                <button class="btn-block"><i class="fas fa-ban"></i> Chặn người dùng</button>
+            </div>
+        </div>
+        <!-- MODAL TẠO NHÓM -->
+        <div class="create-group-modal" id="createGroupModal">
+            <div class="create-group-content">
+                <div class="create-group-header">
+                    <h3>Tạo nhóm chat</h3>
+                    <button class="create-group-close" id="closeCreateGroupBtn">×</button>
+                </div>
+                <!-- Trong modal tạo nhóm -->
+                <div class="create-group-search">
+                    <input type="text" placeholder="Tên nhóm (không bắt buộc)..." id="groupNameInput" />
+                    <div class="group-error-message" id="groupErrorMessage"></div>
+                </div>
+                <div class="create-group-members" id="danhSachBanBeNhom">
+                    <p>Đang tải danh sách bạn bè...</p>
+                </div>
+                <div class="create-group-actions">
+                    <button class="cancel">Hủy</button>
+                    <button class="create">Tạo nhóm</button>
+                </div>
+            </div>
+        </div>
+        <!-- MODAL THÊM THÀNH VIÊN -->
+        <div class="create-group-modal" id="addMemberModal">
+            <div class="create-group-content">
+                <div class="create-group-header">
+                    <h3>Thêm thành viên</h3>
+                    <button class="create-group-close" id="closeAddMemberBtn">×</button>
+                </div>
+                <div class="create-group-search">
+                    <input type="text" placeholder="Tìm thành viên..." id="addMemberSearchInput" />
+                    <div class="group-error-message" id="addMemberErrorMessage"></div>
+                </div>
+                <div class="create-group-members" id="addMemberList">
+                    <p>Đang tải danh sách bạn bè...</p>
+                </div>
+                <div class="create-group-actions">
+                    <button class="cancel">Hủy</button>
+                    <button class="create" id="btnAddMembersConfirm">Thêm thành viên</button>
+                </div>
+            </div>
+        </div>
+        <!-- MODAL XÓA THÀNH VIÊN -->
+        <div class="create-group-modal" id="removeMemberModal">
+            <div class="create-group-content">
+                <div class="create-group-header">
+                    <h3>Xóa thành viên</h3>
+                    <button class="create-group-close" id="closeRemoveMemberBtn">×</button>
+                </div>
+                <div class="create-group-search">
+                    <input type="text" placeholder="Tìm thành viên..." id="removeMemberSearchInput" />
+                    <div class="group-error-message" id="removeMemberErrorMessage"></div>
+                </div>
+                <div class="create-group-members" id="removeMemberList">
+                    <p>Đang tải danh sách thành viên...</p>
+                </div>
+                <div class="create-group-actions">
+                    <button class="cancel">Hủy</button>
+                    <button class="create" id="btnRemoveMembersConfirm" style="background:#DC3545;">Xóa thành viên</button>
+                </div>
+            </div>
+        </div>
+        <!-- MODAL KẾT BẠN BẰNG SĐT -->
+        <div class="add-friend-modal" id="addFriendModal">
+            <div class="add-friend-content">
+                <div class="add-friend-header">
+                    <h3>Thêm bạn bằng SĐT</h3>
+                    <button class="add-friend-close" id="closeAddFriendBtn">×</button>
+                </div>
+                <div class="add-friend-search">
+                    <input type="text" id="sdtInput" placeholder="Nhập số điện thoại..." />
+                    <button id="timBanBtn">Tìm bạn</button>
+                </div>
+                <div class="add-friend-result" id="ketQuaTimKiem">
+                    <!-- Kết quả sẽ được JS thêm vào đây -->
+                </div>
+            </div>
+        </div>
+        <!-- DÙNG LẠI MODAL THÔNG BÁO, CHỈ ĐỔI NỘI DUNG -->
+        <div class="notification-modal" id="confirmModal">
+            <div class="notification-content">
+                <i id="confirmIcon" class="fas notification-icon"></i>
+                <p class="notification-message" id="confirmMessage"></p>
+                <div style="display:flex; gap:12px; margin-top:16px; justify-content:center;">
+                    <button class="notification-close" id="confirmCancel" style="background::white;">X</button>
+                    <button id="confirmOk" style="background:#DC3545; color:white; padding:8px 16px; border:none; border-radius:8px;">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+        <!-- -->
+        <div class="notification-modal" id="notificationModal">
+            <div class="notification-content">
+                <i id="notificationIcon" class="fas notification-icon"></i>
+                <p class="notification-message" id="notificationMessage"></p>
+                <button class="notification-close" id="notificationClose">×</button>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+          // ===================================================================
+          // 1. BIẾN TOÀN CỤC & DOM ELEMENTS
+          // ===================================================================
+          const chatConversations = document.getElementById('chatConversations');
+          const friendsListContainer = document.getElementById('friendsListContainer');
+          let currentTab = 0; // 0: Tất cả, 1: Online, 2: Đã gửi, 3: Kết bạn
+          let currentChatId = null;
+          let currentUserId = null; //dùng cho chat ảo chưa có bản ghi nhóm mà vẫn câppj nhật trạng thái đúng
+          let currentMaKH = null; // Lấy từ server
+          let connection = null;
+          let isLoadingMore = false;
+          let danhSachFileDinhKem = []; // Lưu file để gửi
+          let currentSkip = 0;
+          let currentChatTab = 'all';//tab trò chuyện
+          let coThayDoiDuLieu = null;
+          const TAKE = 13;
+          // Modal & Input
+           const chatInput = document.getElementById('chatInput');
+          const addFriendModal = document.getElementById('addFriendModal');
+          const createGroupModal = document.getElementById('createGroupModal');
+          const groupNameInput = document.getElementById('groupNameInput');
+          const danhSachBanBeNhom = document.getElementById('danhSachBanBeNhom');
+          // Polling
+          let lastCheckFriend = null;
+          let lastCheckGroup = null;
+          const POLLING_INTERVAL = 5000; // 5s
+          // ===================================================================
+          // HÀM HIỂN THỊ THÔNG BÁO ĐẸP
+          // ===================================================================
+          function hienThiThongBao(thongDiep, laThanhCong = true) {
+              const modal = document.getElementById('notificationModal');
+              const messageEl = document.getElementById('notificationMessage');
+              const iconEl = document.getElementById('notificationIcon');
+              // Cập nhật nội dung
+              messageEl.textContent = thongDiep;
+              // Xóa class cũ
+              modal.classList.remove('success', 'error');
+              iconEl.classList.remove('fa-check-circle', 'fa-exclamation-circle', 'success', 'error');
+              // Thêm class mới
+              if (laThanhCong) {
+                  modal.classList.add('success');
+                  iconEl.classList.add('fa-check-circle', 'success');
+              } else {
+                  modal.classList.add('error');
+                  iconEl.classList.add('fa-exclamation-circle', 'error');
+              }
+              modal.classList.add('active');
+              // Tự tắt sau 3 giây
+              setTimeout(() => {
+                  modal.classList.remove('active');
+              }, 3000);
+          }
+
+
+
+
+          // Hàm mở chat – hỗ trợ cả thật và ảo
+          async function moTroChuyen(maLapChat, chatData = null) {
+            if (currentChatId === maLapChat) return;
+             currentSkip = 0; // ← RESET SKIP KHI CHUYỂN NHÓM
+              currentChatId = maLapChat;
+              currentUserId = null;
+
+              let chat = chatData;
+              // Nếu là chat thật → gọi API
+              if (maLapChat > 0 && !chat) {
+                  const res = await fetch(`@Url.Action("LayChiTietTroChuyenAjax", "Chat")?maLapChat=${maLapChat}`);
+                  const json = await res.json();
+                  if (!json.success) return;
+                  chat = json.data;
+              }
+              // Nếu là chat ảo → dùng chatData
+              if (!chat) return;
+              // LƯU USER ID (CHO CHAT ẢO HOẶC THẬT)
+              if (!chat.laNhom && chat.userId) {
+                  currentUserId = chat.userId;
+              }
+              dongTatCaModal();
+              // === CẬP NHẬT HEADER ===
+              $('#chatAvatar').attr('src', chat.avatarUrl);
+              $('#chatTitle').html(chat.laNhom ? `<i class="fas fa-users group-icon"></i> ${chat.tenHienThi}` : chat.tenHienThi);
+              // Đánh dấu active
+              $('.chat-conversation-item').removeClass('active');
+              if (maLapChat > 0) {
+                  $(`.chat-conversation-item[data-malapchat="${maLapChat}"]`).addClass('active');
+              }
+              // === CẬP NHẬT TRẠNG THÁI NGAY ===
+              if (chat.laNhom) {
+                  const userIds = (chat.userId || '').split(',').map(id => id.trim()).filter(id => id);
+                  if (userIds.length > 1) {
+                      const onlineRes = await fetch('@Url.Action("LayTrangThaiThanhVienNhom", "Chat")');
+                      const onlineJson = await onlineRes.json();
+                      if (onlineJson.success) {
+                          const onlineIds = onlineJson.data.filter(u => u.online).map(u => u.userId);
+                          const anyOnline = userIds.some(id => onlineIds.includes(id));
+                          capNhatHeaderTrangThai(anyOnline ? 'Đang hoạt động' : 'Ngoại tuyến', anyOnline, true);
+                      }
+                  }
+              } else {
+                  if (chat.hienThiTrangThai) {
+                      const onlineRes = await fetch('@Url.Action("LayTrangThaiHoatDongBanBe", "Chat")');
+                      const onlineJson = await onlineRes.json();
+                      if (onlineJson.success) {
+                          const user = onlineJson.data.find(u => u.userId === chat.userId);
+                          capNhatHeaderTrangThai(
+                              user?.online ? 'Đang hoạt động' : 'Ngoại tuyến',
+                              user?.online || false,
+                              true
+                          );
+                      }
+                  } else {
+                      capNhatHeaderTrangThai('', false, false);
+                  }
+              }
+              // Tham gia nhóm SignalR
+              if (connection) {
+                  await connection.invoke("ThamGiaNhom", maLapChat);
+                  await capNhatNgayDocTin(maLapChat);
+                  loadDanhSachTroChuyen();
+              }
+              // Xóa tin nhắn cũ
+              $('.chat-messages').empty();
+                  currentSkip = await taiTinNhan(maLapChat, false, currentSkip); // Lưu lại skip
+          }
+
+
+        async function capNhatNgayDocTin(maLapChat) {
+            if (!maLapChat || maLapChat <= 0) return;
+                    const formData = new FormData();
+                    formData.append('maLapChat', maLapChat);
+                    await fetch('@Url.Action("CapNhatNgayDocTin", "Chat")', {
+                        method: 'POST',
+                        body: formData
+                    });
+        }
+
+
+
+
+          // Gắn sự kiện click vào danh sách trò chuyện
+          document.getElementById('chatConversations').addEventListener('click', (e) => {
+              const item = e.target.closest('.chat-conversation-item');
+              if (item) {
+                  const maLapChat = parseInt(item.dataset.malapchat);
+                  moTroChuyen(maLapChat);
+              }
+          });
+                  // Gắn sự kiện click vào danh sách trò chuyện
+          document.getElementById('chatConversations').addEventListener('click', (e) => {
+              const item = e.target.closest('.chat-conversation-item');
+              if (item) {
+                  const maLapChat = parseInt(item.dataset.malapchat);
+                  moTroChuyen(maLapChat);
+              }
+          });
+           function capNhatHeaderTrangThai(trangThaiText, online, hienThi) {
+              const statusTextEl = $('#chatStatusText');
+              const statusDotEl = $('#chatStatusDot');
+              if (hienThi) {
+                  statusTextEl.text(trangThaiText);
+                  statusDotEl.removeClass('online offline').addClass(online ? 'online' : 'offline');
+                  statusDotEl.show();
+              } else {
+                  statusTextEl.text('');
+                  statusDotEl.hide();
+              }
+          }
+          // ===================================================================
+          // MỞ CHAT VỚI NGƯỜI DÙNG (ẢO HOẶC THẬT)
+          // ===================================================================
+          async function moChatVoiNguoi(maKH) {
+              // BƯỚC 1: KIỂM TRA XEM ĐÃ CÓ CHAT 1-1 THẬT CHƯA
+              const checkRes = await fetch(`@Url.Action("KiemTraChat1vs1", "Chat")?maKHNhan=${maKH}`);
+              const checkJson = await checkRes.json();
+              if (checkJson.success) {
+                  // ĐÃ CÓ CHAT THẬT → MỞ BÌNH THƯỜNG
+                  await moTroChuyen(checkJson.maLapChat);
+                  return;
+              }
+              //BƯỚC 2: CHƯA CÓ → TẠO CHAT ẢO
+             const res = await fetch(`@Url.Action("LayChiTietTroChuyenAjax", "Chat")?isAo=true&maKHNhan=${maKH}`);
+             const json = await res.json();
+              if (!json.success) return;
+              const chat = json.data;
+             await moTroChuyen(chat.maLapChat, chat);
+          }
+          // ===================================================================
+          // GÁN SỰ KIỆN CLICK CHO DANH SÁCH NGƯỜI DÙNG
+          // ===================================================================
+          function ganSuKienMoChat(containerSelector) {
+              const container = document.querySelector(containerSelector);
+              if (!container) return;
+              container.addEventListener('click', (e) => {
+                  // === 1. CLICK VÀO TOÀN BỘ ITEM (trừ button) ===
+                  const item = e.target.closest('.friend-item, .suggestion-friend-item');
+                  if (item && !e.target.closest('button')) {
+                      const maKH = item.dataset.makh;
+                      if (maKH) {
+                          moChatVoiNguoi(parseInt(maKH));
+                          return;
+                      }
+                  }
+                  // === 2. CLICK VÀO NÚT "NHẮN" (giữ lại để tương thích) ===
+                  const btn = e.target.closest('button');
+                  if (btn && btn.textContent.includes('Nhắn')) {
+                      const itemBtn = btn.closest('.friend-item, .suggestion-friend-item');
+                      if (itemBtn) {
+                          const maKH = itemBtn.dataset.makh;
+                          if (maKH) {
+                              moChatVoiNguoi(parseInt(maKH));
+                          }
+                      }
+                  }
+                  // === 3. CLICK VÀO DANH SÁCH TRÒ CHUYỆN (giữ nguyên) ===
+                  const chatItem = e.target.closest('.chat-conversation-item');
+                  if (chatItem) {
+                      const maLapChat = parseInt(chatItem.dataset.malapchat);
+                      if (maLapChat > 0) {
+                          moTroChuyen(maLapChat);
+                      }
+                  }
+              });
+          }
+           // ===================================================================
+          // Đóng tab-modal
+          // ===================================================================
+          function dongTatCaModal() {
+              // Đóng panel bạn bè
+              document.getElementById('friendsPanel').classList.remove('active');
+              // Đóng modal thêm bạn bằng SĐT
+              addFriendModal.classList.remove('active');
+              // Đóng modal tạo nhóm
+              createGroupModal.classList.remove('active');
+              // Đóng panel thông tin người dùng (nếu đang mở)
+              document.getElementById('userInfoPanel').classList.remove('active');
+              // Đóng emoji picker
+              document.getElementById('emojiPicker').classList.remove('active');
+          }
+              // ===================================================================
+          // KẾT NỐI SIGNALR
+          // ===================================================================
+          async function khoiDongSignalR() {
+              try {
+                  connection = new signalR.HubConnectionBuilder()
+                      .withUrl("/chatHub")
+                      .withAutomaticReconnect()
+                      .build();
+                  connection.on("NhanTinNhan",async (tinNhan) => {
+                      if (currentChatId == tinNhan.maLapChat) {
+                          hienThiTinNhan(tinNhan, false);
+                         //capNhatThoiGianTroChuyen(tinNhan.ngayGui);
+                         // CẬP NHẬT NGAY ĐỌC TIN NGAY KHI NHẬN
+                         await capNhatNgayDocTin(tinNhan.maLapChat);
+                         loadDanhSachTroChuyen();
+                      }
+
+                  });
+
+                  connection.on("CapNhatDanhSachTroChuyen", () => {
+                        loadDanhSachTroChuyen();
+                  });
+
+
+                  await connection.start();
+                  console.log("SignalR Connected!");
+                  const res = await fetch('@Url.Action("LayMaKHDangNhap", "Chat")');
+                  const json = await res.json();
+                  if (json.success) {
+                      currentMaKH = json.maKH;
+                  }
+              } catch (err) {
+                  console.error("SignalR Error:", err);
+                  hienThiThongBao("Không thể kết nối chat realtime!", false);
+              }
+          }
+           // ===================================================================
+          // TẢI TIN NHẮN
+          // ===================================================================
+          async function taiTinNhan(maLapChat, loadMore = false, skip = 0) {
+              if (isLoadingMore) return skip;
+              isLoadingMore = true;
+              // ==== 1. HIỂN THỊ "Đang tải..." (chỉ khi loadMore) ====
+             let loadingEl = null;
+             if (loadMore) {
+                 const loadingEl = document.createElement('div');
+                 loadingEl.className = 'loading-more';
+                 loadingEl.innerHTML = `
+                     Đang tải tin cũ
+                     <span class="dot"></span>
+                     <span class="dot"></span>
+                     <span class="dot"></span>
+                 `;
+                 loadingEl.id = 'loading-more-indicator';
+                 document.querySelector('.chat-messages').prepend(loadingEl);
+             }
+              const startTime = Date.now();
+              const res = await fetch(
+                  `@Url.Action("LayTinNhanAjax", "Chat")?` +
+                  `maLapChat=${maLapChat}&maKH=${currentMaKH}&skip=${skip}&take=${TAKE}`
+
+              );
+              const json = await res.json();
+                      // ==== 2. XÓA "Đang tải..." ngay khi có kết quả ====
+                              // === ĐẢM BẢO HIỂN THỊ ÍT NHẤT 600ms ===
+             const elapsed = Date.now() - startTime;
+             const minDisplayTime = 500;
+             if (elapsed < minDisplayTime) {
+                 await new Promise(r => setTimeout(r, minDisplayTime - elapsed));
+             }
+              const indicator = document.getElementById('loading-more-indicator');
+              if (indicator) indicator.remove();
+              if (json.success) {
+                  // BỎ .reverse() → giữ nguyên thứ tự từ API (mới → cũ)
+                  const tinNhanList = json.data; // ← ĐÃ LÀ MỚI → CŨ
+                  if (loadMore) {
+                      // === LƯU VỊ TRÍ HIỆN TẠI TRƯỚC KHI PREPEND ===
+                      const messagesContainer = document.querySelector('.chat-messages');
+                      const oldHeight = messagesContainer.scrollHeight;
+                      const oldScrollTop = messagesContainer.scrollTop;
+                      // Load thêm tin cũ → prepend (đẩy lên trên)
+                      tinNhanList.reverse().forEach(tin => hienThiTinNhan(tin, true)); // đảo lại để cũ ở trên
+                       // DÙNG requestAnimationFrame ĐỂ CUỘN MƯỢT
+                     requestAnimationFrame(() => {
+                         const newHeight = messagesContainer.scrollHeight;
+                         messagesContainer.scrollTop = oldScrollTop + (newHeight - oldHeight);
+                     });
+                  } else {
+                      // Load lần đầu → append từ cũ → mới
+                      tinNhanList.reverse().forEach(tin => hienThiTinNhan(tin, false)); // đảo lại → cũ trước, mới sau
+                      scrollToBottom(); // cuộn xuống tin mới nhất
+                  }
+                  skip += TAKE;
+                  // === HIỂN THỊ "ĐÃ HẾT TIN" NẾU KHÔNG CÒN ===
+                 if (loadMore && tinNhanList.length < TAKE) {
+                     const endEl = document.createElement('div');
+                     endEl.className = 'loading-more';
+                     endEl.innerHTML = `
+                             <span class="dot"></span>
+                             <span class="dot"></span>
+                             <span class="dot"></span>
+                                  Đã hết tin nhắn
+                             <span class="dot"></span>
+                             <span class="dot"></span>
+                             <span class="dot"></span>
+                         `;
+                     endEl.style.opacity = '0.6';
+                     document.querySelector('.chat-messages').prepend(endEl);
+                 }
+              }else{
+                 // Nếu API lỗi → vẫn xóa loading, hiện thông báo
+                 hienThiThongBao('Lỗi tải tin nhắn cũ!', false);
+              }
+              isLoadingMore = false;
+              return skip;
+          }
+          // ===================================================================
+         // HIỂN THỊ TIN NHẮN – PHIÊN BẢN CUỐI: TỰ ĐỘNG XỬ LÝ MỌI TRƯỜNG HỢP
+         // ===================================================================
+         async function hienThiTinNhan(tin, prepend = false) {
+             const laBanThan = tin.maKH === currentMaKH;
+             const laNhom = currentChatId > 0 && $('.chat-conversation-item.active').data('lanhom') === true;
+             const thoiGian = dinhDangThoiGian(new Date(tin.ngayGui));
+             let tenNguoiGui = '';
+             if (laNhom && !laBanThan) {
+                 const tenGoiNho = tin.tenGoiNho?.trim();
+                 const tenChinh = tin.tenKH?.trim();
+                 const tenHienThi = tenGoiNho && tenGoiNho !== 'Chưa đặt' ? tenGoiNho : tenChinh;
+                 tenNguoiGui = `<div class="chat-message-sender">${tenHienThi}</div>`;
+             }
+             // Tạo wrapper cho toàn bộ nội dung (text + media + file)
+             let contentHTML = '<div class="chat-message-wrapper">';
+             // 1. NỘI DUNG CHỮ (nếu có)
+             if (tin.noiDung && tin.noiDung.trim() !== '') {
+                 contentHTML += `
+                     <div class="chat-message-content text-bubble">
+                         ${tenNguoiGui}
+                         ${tin.noiDung.replace(/\n/g, '<br>')}
+                         <div class="chat-message-time">${thoiGian}</div>
+                     </div>`;
+             }
+             // 2. ẢNH (nếu có danh sách ảnh)
+        // === ẢNH (1 ảnh) ===
+        if (tin.danhSachAnh && tin.danhSachAnh.length === 1) {
+            const anh = tin.danhSachAnh[0];
+            contentHTML += `
+                <div class="media-item image-item">
+                    <img src="${anh.duongDan}" alt="Ảnh" class="message-image" />
+                    <a href="#" class="media-download file-download"
+                       data-mafile="${anh.maFile}"
+                       data-malapchat="${tin.maLapChat}"
+                       data-loaifile="jpg">
+                       <i class="fas fa-download"></i>
+                    </a>
+                </div>`;
+        }
+
+        // === ẢNH (nhiều) ===
+        else if (tin.danhSachAnh && tin.danhSachAnh.length > 1) {
+            contentHTML += `<div class="image-grid">`;
+            tin.danhSachAnh.forEach(anh => {
+                contentHTML += `
+                    <div class="grid-image-wrapper">
+                        <img src="${anh.duongDan}" alt="Ảnh" />
+                        <a href="#" class="grid-download file-download"
+                           data-mafile="${anh.maFile}"
+                           data-malapchat="${tin.maLapChat}"
+                          
+                           data-loaifile="jpg">
+                           <i class="fas fa-download"></i>
+                        </a>
+                    </div>`;
+            });
+            contentHTML += `</div>`;
+        }
+
+        // === VIDEO ===
+        if (tin.danhSachVideo && tin.danhSachVideo.length > 0) {
+            tin.danhSachVideo.forEach(video => {
+                contentHTML += `
+                    <div class="media-item video-item">
+                        <video controls class="message-video" poster="${video.poster || ''}">
+                            <source src="${video.duongDan}" type="video/mp4">
+                        </video>
+                        <a href="#" class="media-download file-download"
+                           data-mafile="${video.maFile}"
+                           data-malapchat="${tin.maLapChat}"
+         
+                            
+                           data-loaifile="mp4">
+                           <i class="fas fa-download"></i>
+                        </a>
+                    </div>`;
+            });
+        }
+             // 4. FILE (nếu có)
+             if (tin.danhSachFile && tin.danhSachFile.length > 0) {
+                 contentHTML += `<div class="chat-message-content file-only">`;
+                 tin.danhSachFile.forEach(file => {
+                     const icon = getFileIcon(file.loaiFile);
+                     const size = formatFileSize(file.kichThuoc);
+                     contentHTML += `
+                         <div class="file-item">
+                             <i class="fas ${icon} file-icon ${file.loaiFile}"></i>
+                             <div class="file-info">
+                                 <span class="file-name">${file.tenFile}</span>
+                                 <span class="file-size">${size}</span>
+                             </div>
+                                 <a href="#" class="file-download"
+                                    data-mafile="${file.maFile}"
+                                    data-malapchat="${tin.maLapChat}"
+                                    data-loaifile="${file.loaiFile}">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                         </div>`;
+                 });
+                 contentHTML += `</div>`;
+             }
+             // Nếu chỉ có file/ảnh/video (không có chữ) → thêm thời gian vào cuối
+             if (!tin.noiDung || tin.noiDung.trim() === '') {
+                 contentHTML += `<div class="chat-message-time" style="padding: 0 12px; margin-top: 6px;">${thoiGian}</div>`;
+             }
+             contentHTML += `</div>`; // Đóng wrapper
+             // Tạo tin nhắn hoàn chỉnh
+             const messageHTML = `
+                 <div class="chat-message ${laBanThan ? 'user' : ''}">
+                     <div class="chat-message-avatar">
+                         <img src="${tin.avatarUrl || '/images/avatars/default.jpg'}" alt="" />
+                     </div>
+                     ${contentHTML}
+                 </div>`;
+             // Thêm vào giao diện
+             if (prepend) {
+                 $('.chat-messages').prepend(messageHTML);
+                  
+             } else {
+                 $('.chat-messages').append(messageHTML);
+                 scrollToBottom();
+                  
+             }
+         }
+         // Hàm hỗ trợ: lấy icon theo loại file
+         function getFileIcon(loai) {
+             const extension = loai.toLowerCase().replace('.', ''); // bỏ dấu chấm
+             const map = {
+                 // Văn bản
+                 'pdf': 'fa-file-pdf',
+                 'doc': 'fa-file-word', 'docx': 'fa-file-word',
+                 'txt': 'fa-file-alt', 'rtf': 'fa-file-alt',
+                 // Bảng tính
+                 'xls': 'fa-file-excel', 'xlsx': 'fa-file-excel', 'csv': 'fa-file-csv',
+                 // Trình chiếu
+                 'ppt': 'fa-file-powerpoint', 'pptx': 'fa-file-powerpoint',
+                 // Nén
+                 'zip': 'fa-file-archive', 'rar': 'fa-file-archive',
+                 '7z': 'fa-file-archive', 'tar': 'fa-file-archive', 'gz': 'fa-file-archive',
+                 // Hình ảnh
+                 'jpg': 'fa-file-image', 'jpeg': 'fa-file-image',
+                 'png': 'fa-file-image', 'gif': 'fa-file-image',
+                 'webp': 'fa-file-image', 'svg': 'fa-file-image',
+                 // Video
+                 'mp4': 'fa-file-video', 'webm': 'fa-file-video',
+                 'ogg': 'fa-file-video', 'avi': 'fa-file-video', 'mov': 'fa-file-video',
+                 // Âm thanh
+                 'mp3': 'fa-file-audio', 'wav': 'fa-file-audio', 'ogg': 'fa-file-audio',
+                 // Mã nguồn
+                 'cs': 'fa-file-code', 'js': 'fa-file-code', 'html': 'fa-file-code',
+                 'css': 'fa-file-code', 'json': 'fa-file-code', 'xml': 'fa-file-code'
+             };
+             return map[extension] || 'fa-file'; // nếu không tìm thấy → icon chung
+         }
+         // Hàm hỗ trợ: định dạng kích thước file
+         function formatFileSize(bytes) {
+             if (bytes === 0) return '0 Bytes';
+             const k = 1024;
+             const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+             const i = Math.floor(Math.log(bytes) / Math.log(k));
+             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+         }
+
+        // Gắn sự kiện tải file
+      
+        $(document).on('click', '.file-download, .media-download, .grid-download', async function (e) {
+            e.preventDefault();
+            const $btn = $(this);
+            const maFile = $btn.data('mafile');
+            const maLapChat = $btn.data('malapchat') || currentChatId;
+            const loaiFile = $btn.data('loaifile');
+
+            if (!maFile || !maLapChat) {
+                hienThiThongBao("Không xác định được file!", false);
+                return;
+            }
+
+            try {
+                // === GỌI API LẤY LINK ===
+                const formData = new FormData();
+                formData.append('maFile', maFile);
+                formData.append('maLapChat', maLapChat);
+
+                const res = await fetch('@Url.Action("TaiFileVeMay", "Chat")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const json = await res.json();
+                if (!json.thanhCong) throw new Error(json.thongDiep || "Lỗi tải file!");
+
+                const fileUrl = json.duongDan;
+                const tenFile = json.tenFile;
+
+                // === HIỆN HỘP THOẠI LƯU NGAY ===
+                let fileHandle = null;
+                if ('showSaveFilePicker' in window) {
+                    try {
+                        fileHandle = await window.showSaveFilePicker({
+                            suggestedName: tenFile,
+                            types: [{
+                                description: loaiFile.toUpperCase() + ' File',
+                                accept: { [getMimeType(loaiFile)]: ['.' + loaiFile] }
+                            }]
+                        });
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                        throw err;
+                    }
+                }
+
+                // === THAY NÚT → VÒNG % ===
+                const progressHTML = `
+                    <div class="download-progress">
+                        <svg>
+                            <circle class="circle-bg" cx="18" cy="18" r="16"></circle>
+                            <circle class="circle-fg" cx="18" cy="18" r="16"></circle>
+                        </svg>
+                        <button class="cancel-btn" title="Hủy tải">×</button>
+                    </div>`;
+                const $progress = $(progressHTML);
+                $btn.hide().after($progress);
+
+                let cancelled = false;
+                const controller = new AbortController();
+
+                $progress.find('.cancel-btn').on('click', () => {
+                    cancelled = true;
+                    controller.abort();
+                    $progress.remove();
+                    $btn.show();
+                    hienThiThongBao("Đã hủy tải!", false);
+                });
+
+                // === TẢI FILE ===
+                const response = await fetch(fileUrl, { signal: controller.signal });
+                if (!response.ok) throw new Error("Lỗi tải file từ server!");
+
+                const total = parseInt(response.headers.get('content-length'), 10);
+                const reader = response.body.getReader();
+                let received = 0;
+                const chunks = [];
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    if (cancelled) return;
+
+                    chunks.push(value);
+                    received += value.length;
+
+                    if (total) {
+                        const percent = Math.round((received / total) * 100);
+                        $progress.find('.circle-fg').css('stroke-dashoffset', 100 - percent);
+                    }
+                }
+
+                const blob = new Blob(chunks);
+
+                // === GHI FILE ===
+                if (fileHandle) {
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                } else {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = tenFile;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }
+
+                $progress.remove();
+                $btn.show();
+                hienThiThongBao(`Đã lưu: ${tenFile}`, true);
+
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                $btn.show();
+                $('.download-progress').remove();
+                hienThiThongBao(err.message || "Lỗi tải file!", false);
+            }
+        });
+
+        // === HÀM HỖ TRỢ: LẤY MIME TYPE ===
+        function getMimeType(loai) {
+            const map = {
+                pdf: 'application/pdf',
+                docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                zip: 'application/zip',
+                jpg: 'image/jpeg', jpeg: 'image/jpeg',
+                png: 'image/png', gif: 'image/gif',
+                mp4: 'video/mp4', mp3: 'audio/mpeg',
+                txt: 'text/plain'
+            };
+            return map[loai] || 'application/octet-stream';
+        }
+
+
+
+
+         // =============================================================
+         // DEMO: TỰ ĐỘNG THÊM FILE VÀO KHU VỰC XEM TRƯỚC
+         // =============================================================
+         document.addEventListener('DOMContentLoaded', () => {
+             const previewContainer = document.getElementById('previewContainer');
+             const previewScroller = document.getElementById('previewScroller');
+             const clearBtn = document.getElementById('clearPreviewBtn');
+             // Xóa 1 file
+             window.removePreview = function(btn) {
+                 btn.parentElement.remove();
+                 updateClearBtn();
+             };
+             // Xóa tất cả
+             clearBtn.onclick = () => {
+                    danhSachFileDinhKem = []; // XÓA MẢNG
+                     previewScroller.innerHTML = '';
+                 updateClearBtn();
+             };
+             function updateClearBtn() {
+                 const hasFiles = danhSachFileDinhKem.length > 0;
+             previewContainer.classList.toggle('active', hasFiles);
+             }
+         });
+                 // Khi click nút đính kèm
+         document.getElementById('attachBtn').onclick = () => {
+             const input = document.createElement('input');
+             input.type = 'file';
+             input.multiple = true;
+             input.onchange = () => {
+                 if (input.files) {
+                     Array.from(input.files).forEach(file => themVaoPreview(file));
+                 }
+             };
+             input.click();
+         };
+         function themVaoPreview(file) {
+             danhSachFileDinhKem.push(file);
+             const item = document.createElement('div');
+             item.className = 'preview-item';
+             item.dataset.index = danhSachFileDinhKem.length - 1;
+             if (file.type.startsWith('image/')) {
+                 const url = URL.createObjectURL(file);
+                 item.innerHTML = `<img src="${url}"><button class="preview-remove">×</button><div class="file-name">${file.name}</div>`;
+             } else {
+                 const icon = getFileIcon(file.name.split('.').pop());
+                 item.innerHTML = `<div class="file-preview"><i class="fas ${icon}"></i><div class="file-name">${file.name}</div></div><button class="preview-remove">×</button>`;
+             }
+             document.getElementById('previewScroller').appendChild(item);
+             document.getElementById('previewContainer').classList.add('active');
+             item.querySelector('.preview-remove').onclick = () => {
+                 const idx = item.dataset.index;
+                 danhSachFileDinhKem.splice(idx, 1);
+                 item.remove();
+                 if (danhSachFileDinhKem.length === 0) {
+                     document.getElementById('previewContainer').classList.remove('active');
+                 }
+             };
+         }
+         function xoaPreview() {
+             danhSachFileDinhKem = [];
+             document.getElementById('previewScroller').innerHTML = '';
+             document.getElementById('previewContainer').classList.remove('active');
+         }
+              // ===================================================================
+              // ĐỊNH DẠNG THỜI GIAN
+              // ===================================================================
+              function dinhDangThoiGian(date) {
+                  const now = new Date();
+                  const diff = now - date;
+                  const oneDay = 24 * 60 * 60 * 1000;
+                  if (diff < oneDay && date.getDate() === now.getDate()) {
+                      return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                  } else if (diff < 365 * oneDay) {
+                      return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' ' +
+                             date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                  } else {
+                      return date.toLocaleDateString('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' ' +
+                             date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                  }
+              }
+          // ===================================================================
+          // GỬI TIN NHẮN (CẢI TIẾN: TỰ ĐỘNG TẠO CHAT THẬT KHI GỬI TIN ĐẦU TIÊN)
+           // ===================================================================
+         async function guiTinNhan() {
+             const input = document.getElementById('chatInput');
+             let msg = input.value.trim();
+             if ((!msg || msg.length > 3000) && danhSachFileDinhKem.length === 0) {
+                 if (msg && msg.length > 3000) hienThiThongBao("Tin nhắn không được quá 3000 ký tự!", false);
+                 return;
+             }
+             if (!currentChatId || !connection) return;
+             let maLapChatHienTai = currentChatId;
+             const resCheck = await fetch(`@Url.Action("KiemTraChoPhepGuiTin", "Chat")?maLapChat=${currentChatId}`);
+             const jsonCheck = await resCheck.json();
+             if (!jsonCheck.choPhep) {
+                 hienThiThongBao("Không thể gửi tin nhắn vào nhóm đã bị xoá!", false);
+                 return;
+             }
+             // === TẠO CHAT ẢO NẾU CẦN ===
+             if (currentChatId < 0) {
+                 const maKHNhan = -currentChatId;
+                 const formData = new FormData();
+                 formData.append('tenNhom', '');
+                 formData.append('danhSachMaKH[0]', maKHNhan);
+                 formData.append('laTaoNhom', 'false');
+                 const res = await fetch('@Url.Action("TaoNhomChat", "Chat")', {
+                     method: 'POST',
+                     body: formData
+                 });
+                 const json = await res.json();
+                 if (!json.thanhCong) {
+                     hienThiThongBao(json.thongDiep || "Lỗi tạo nhóm!", false);
+                     return;
+                 }
+                 await loadDanhSachTroChuyen();
+                 maLapChatHienTai = currentChatId = json.maLapChat;
+                 await connection.invoke("ThamGiaNhom", currentChatId);
+                 $('.chat-conversation-item').removeClass('active');
+                 $(`.chat-conversation-item[data-malapchat="${json.maLapChat}"]`).addClass('active');
+             }
+             // === GỬI FILE + CHỮ QUA HTTP ===
+             const formData = new FormData();
+             formData.append('maLapChat', maLapChatHienTai);
+             if (msg) formData.append('noiDung', msg);
+             danhSachFileDinhKem.forEach(file => formData.append('files', file));
+             try {
+                 const response = await fetch('@Url.Action("UploadFilesVaTaoTinNhan", "Chat")', {
+                     method: 'POST',
+                     body: formData
+                 });
+                 if (!response.ok){
+                    const err = await response.json();
+                    throw new Error(err.thongDiep || "Upload thất bại");
+                 }
+                 const result = await response.json();
+                 const maTin = result.maTin;
+                 // === GỬI QUA SIGNALR (chỉ MaTin) ===
+                 await connection.invoke("GuiTinNhanDaCoFile", maLapChatHienTai, maTin);
+                 // XÓA INPUT + PREVIEW
+                 input.value = '';
+                 input.style.height = 'auto';
+                 xoaPreview();
+             } catch (err) {
+                 //console.error(err);
+                 hienThiThongBao(err.message, "Gửi tin nhắn thất bại! Vui lòng thử lại.", false);
+             }
+         }
+              // ===================================================================
+              // SCROLL TO BOTTOM + LOAD MORE
+              // ===================================================================
+              let loadMoreTimeout = null;
+              function scrollToBottom() {
+                  const messages = document.querySelector('.chat-messages');
+                  messages.scrollTop = messages.scrollHeight;
+              }
+             document.querySelector('.chat-messages').addEventListener('scroll', async function () {
+                  clearTimeout(loadMoreTimeout);
+                  loadMoreTimeout = setTimeout(async () => {
+                     const { scrollTop, scrollHeight, clientHeight } = this;
+                      if (this.scrollTop < 10 && !isLoadingMore && currentSkip > 0) {
+                         currentSkip = await taiTinNhan(currentChatId, true, currentSkip);
+                       }
+                  },120);
+
+             });
+              // ===================================================================
+              // INPUT TỰ ĐỘNG MỞ RỘNG
+              // ===================================================================
+              chatInput.addEventListener('input', function () {
+                  this.style.height = 'auto';
+                  this.style.height = (this.scrollHeight) + 'px';
+              });
+          // ===================================================================
+              // GỬI TIN BẰNG ENTER (SHIFT + ENTER = xuống dòng)
+              // ===================================================================
+              chatInput.addEventListener('keydown', function (e) {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      guiTinNhan();
+                  }
+              });
+             document.getElementById('sendBtn').addEventListener('click', guiTinNhan);
+          // ===================================================================
+          // 2. HÀM CHÍNH: TẢI & HIỂN THỊ DANH SÁCH TRÒ CHUYỆN
+          // ===================================================================
+        function renderDanhSachTroChuyen(data, filterType = 'all') {
+            if (!data || data.length === 0) {
+                chatConversations.innerHTML = `<p>Chưa có cuộc trò chuyện nào.</p>`;
+                return;
+            }
+
+            coThayDoiDuLieu = null;
+            let filtered = data;
+            if (filterType === 'group') {
+                filtered = data.filter(chat => chat.laNhom);
+            }
+
+            let html = '';
+            filtered.forEach(chat => {
+                const groupIcon = chat.laNhom ? `<i class="fas fa-users group-icon"></i>` : '';
+                const userId = chat.userId || '';
+                const hienThi = chat.hienThiTrangThai ? '' : 'style="display: none;"';
+
+                
+
+                // === TRẠNG THÁI ONLINE (giữ nguyên) ===
+                const existingItem = document.querySelector(`.chat-conversation-item[data-malapchat="${chat.maLapChat}"]`);
+                let currentStatus = 'offline';
+                if (existingItem) {
+                    const statusDot = existingItem.querySelector('.chat-online-status');
+                    currentStatus = statusDot.classList.contains('online') ? 'online' : 'offline';
+                }
+
+                html += `
+                    <div class="chat-conversation-item"
+                         data-malapchat="${chat.maLapChat}"
+                         data-lanhom="${chat.laNhom}"
+                         data-user-id="${userId}">
+                        <div class="chat-conversation-avatar">
+                            <img src="${chat.avatarUrl}" alt="${chat.tenHienThi}" />
+                            <div class="chat-online-status ${currentStatus}" ${hienThi}></div>
+                        </div>
+                        <div class="chat-conversation-info">
+                            <h4>${groupIcon} ${chat.tenHienThi}</h4>
+                            <p>${chat.tenNguoiGui}: ${chat.preview}</p>
+                        </div>
+                        <div class="chat-conversation-meta">
+                            ${chat.soTinChuaDoc > 0 ? `<div class="unread-count">${chat.soTinChuaDoc}</div>` : ''}
+                            <div>${chat.thoiGian}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            chatConversations.innerHTML = html;
+        }
+
+
+
+
+
+
+
+
+
+          let lastChatData = null;
+          async function loadDanhSachTroChuyen() {
+              const res = await fetch(`@Url.Action("LayDanhSachTroChuyenAjax", "Chat")?tab=${currentChatTab}`);
+              const json = await res.json();
+              if (json.success) {
+                  // CHỈ RENDER NẾU DỮ LIỆU THAY ĐỔI
+                  if ((JSON.stringify(json.data) !== JSON.stringify(lastChatData)) || coThayDoiDuLieu === 1 ) {
+
+                      renderDanhSachTroChuyen(json.data, currentChatTab);
+                       lastChatData = json.data;
+                      // ĐÁNH DẤU ACTIVE NẾU ĐANG MỞ
+                      if (currentChatId) {
+                         document.querySelectorAll('.chat-conversation-item').forEach(item => {
+                             item.classList.toggle('active', parseInt(item.dataset.malapchat) === currentChatId);
+                         });
+                      }
+                  }
+              } else {
+                  chatConversations.innerHTML = '<p>Đã có lỗi xảy ra.</p>';
+              }
+          }
+          // === CHUYỂN TAB ===
+         document.querySelectorAll('.chat-conversation-tab').forEach(tab => {
+             tab.addEventListener('click', () => {
+                 document.querySelectorAll('.chat-conversation-tab').forEach(t => t.classList.remove('active'));
+                 tab.classList.add('active');
+                 currentChatTab = tab.dataset.type;
+                 coThayDoiDuLieu = 1;
+                 loadDanhSachTroChuyen(); // TẢI LẠI THEO TAB
+             });
+         });
+          // ===================================================================
+          // 3. PANEL BẠN BÈ: TAB, TẢI, HIỂN THỊ, HÀNH ĐỘNG
+          // ===================================================================
+          function renderDanhSach(data, emptyMsg, loai) {
+              if (!data || data.length === 0) {
+                  friendsListContainer.innerHTML = `<p>${emptyMsg}</p>`;
+                  return;
+              }
+              let html = '';
+              data.forEach(ban => {
+                  const hienThiTrangThai = ban.laBanBe ? '' : 'style="display: none;"';
+                  const statusClass = ban.online ? 'online' : 'offline';
+                  const statusText = ban.online ? 'Đang hoạt động' : 'Ngoại tuyến';
+                  let actionsHTML = '';
+                  if (loai === 0) {
+                      actionsHTML = `<button class="btn-huyketban" data-action="huy" data-makh="${ban.maKH}">Xoá</button><button class="block">Chặn</button>`;
+                  } else if (loai === 2) {
+                      actionsHTML = `<button class="btn-dagui" data-action="huygui" data-makh="${ban.maKH}">Hủy</button><button class="block">Chặn</button>`;
+                  } else if (loai === 3) {
+                      actionsHTML = `<button class="btn-dongy" data-action="dongy" data-makh="${ban.maKH}">Đồng ý</button><button class="btn-tuchoi" data-action="tuchoi" data-makh="${ban.maKH}">Từ chối</button>`;
+                  } else {
+                      actionsHTML = `<button>Nhắn</button><button class="block">Chặn</button>`;
+                  }
+                  html += `
+                      <div class="friend-item"
+                      data-makh="${ban.maKH}"
+                      data-user-id="${ban.userId}">
+                          <div class="friend-avatar">
+                              <img src="${ban.avatarUrl}" alt="${ban.tenKH}" />
+                              <div class="chat-online-status ${statusClass}" ${hienThiTrangThai}></div>
+                          </div>
+                          <div class="friend-info">
+                              <h4>${ban.tenKH}</h4>
+                              <p class="friend-status-text" ${hienThiTrangThai}>${statusText}</p>
+                          </div>
+                          <div class="friend-actions">
+                          <button data-makh="${ban.maKH}">Nhắn</button>
+                              ${actionsHTML}
+                          </div>
+                      </div>
+                  `;
+              });
+              friendsListContainer.innerHTML = html;
+              ganSuKienMoChat('#friendsListContainer');
+          }
+          async function loadDanhSach(loai) {
+              const res = await fetch(`@Url.Action("LayDanhSachBanBeAjax", "Chat")?loai=${loai}`);
+              const json = await res.json();
+              if (json.success) {
+                  const messages = {
+                      0: 'Chưa có bạn bè nào.',
+                      1: 'Chưa có bạn bè nào online.',
+                      2: 'Chưa gửi yêu cầu nào.',
+                      3: 'Chưa có yêu cầu kết bạn nào.'
+                  };
+                  renderDanhSach(json.data, messages[loai], loai);
+              } else {
+                  friendsListContainer.innerHTML = '<p>Đã có lỗi xảy ra.</p>';
+              }
+          }
+          // Mở panel → tải tab hiện tại
+          document.getElementById('openFriendsBtn').onclick = () => {
+              dongTatCaModal();
+              document.getElementById('friendsPanel').classList.add('active');
+              document.querySelector('.chat-sidebar').classList.remove('active');
+              loadDanhSach(currentTab);
+          };
+          // Chuyển tab
+          document.querySelectorAll('.friends-tab').forEach((tab, index) => {
+              tab.onclick = () => {
+                  document.querySelectorAll('.friends-tab').forEach(t => t.classList.remove('active'));
+                  tab.classList.add('active');
+                  currentTab = index;
+                  loadDanhSach(currentTab);
+              };
+          });
+          // Mở lần đầu
+          document.querySelector('.friends-tab').click();
+          // Xử lý hành động (hủy, đồng ý, từ chối)
+          friendsListContainer.addEventListener('click', (e) => {
+              const btn = e.target.closest('button[data-action]');
+              if (!btn) return;
+              const action = btn.dataset.action;
+              const maKH = btn.dataset.makh;
+              let url = '';
+              switch (action) {
+                  case 'huy': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'huygui': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'dongy': url = `@Url.Action("HanhDongDongYKetBan", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'tuchoi': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+              }
+              fetch(url, { method: 'POST' })
+                  .then(() => loadDanhSach(currentTab))
+                  .catch(() => alert('Lỗi hệ thống. Vui lòng thử lại.'));
+          });
+          // ===================================================================
+          // 4. TẠO NHÓM CHAT – PHIÊN BẢN CẢI TIẾN
+          // ===================================================================
+         let selectedMembersCount = 0;
+                  const createGroupBtn = document.querySelector('.create-group-actions .create');
+                  const groupErrorMessage = document.getElementById('groupErrorMessage');
+                  function updateCreateGroupButton() {
+                      const checkboxes = document.querySelectorAll('#danhSachBanBeNhom input[type="checkbox"]');
+                      const checkedBoxes = document.querySelectorAll('#danhSachBanBeNhom input[type="checkbox"]:checked');
+                      selectedMembersCount = checkedBoxes.length;
+                      if (selectedMembersCount >= 2) {
+                          createGroupBtn.disabled = false;
+                          createGroupBtn.classList.remove('disabled');
+                          groupErrorMessage.textContent = '';
+                          groupErrorMessage.classList.remove('error');
+                          // XÓA LỖI Ở TẤT CẢ CHECKBOX
+                          checkboxes.forEach(cb => cb.closest('.member-checkbox').classList.remove('error'));
+                      } else {
+                          createGroupBtn.disabled = true;
+                          createGroupBtn.classList.add('disabled');
+                          if (selectedMembersCount === 1) {
+                              groupErrorMessage.textContent = 'Nhóm cần ít nhất 2 bạn';
+                              groupErrorMessage.classList.add('error');
+                              // ĐỎ TOÀN BỘ CHECKBOX
+                              checkboxes.forEach(cb => {
+                                  const label = cb.closest('.member-checkbox');
+                                  if (cb.checked) {
+                                      label.classList.add('error');
+                                  } else {
+                                      label.classList.remove('error');
+                                  }
+                              });
+                          } else {
+                              groupErrorMessage.textContent = '';
+                              groupErrorMessage.classList.remove('error');
+                              checkboxes.forEach(cb => cb.closest('.member-checkbox').classList.remove('error'));
+                          }
+                      }
+                  }
+         document.getElementById('openCreateGroupBtn').onclick = async () => {
+             createGroupModal.classList.add('active');
+             // Reset lỗi
+             groupErrorMessage.textContent = '';
+             groupErrorMessage.classList.remove('error');
+             document.querySelectorAll('.member-checkbox').forEach(el => el.classList.remove('error'));
+             // Tải danh sách bạn bè
+             await taiDanhSachBanBeChoNhom();
+             // Reset sự kiện onclick
+             createGroupBtn.onclick = null;
+             createGroupBtn.onclick = async () => {
+                 const tenNhom = groupNameInput.value.trim();
+                 const checkboxes = document.querySelectorAll('#danhSachBanBeNhom input[type="checkbox"]:checked');
+                 if (checkboxes.length < 2) return;
+                 const danhSachMaKH = Array.from(checkboxes).map(cb => parseInt(cb.value));
+                 const formData = new FormData();
+                 formData.append('tenNhom', tenNhom);
+                 checkboxes.forEach((cb, i) => {
+                     formData.append(`danhSachMaKH[${i}]`, cb.value);
+                 });
+                 formData.append('laTaoNhom', 'true');
+                 const res = await fetch('@Url.Action("TaoNhomChat", "Chat")', {
+                     method: 'POST',
+                     body: formData
+                 });
+                 const json = await res.json();
+                 if (json.thanhCong) {
+                     hienThiThongBao(json.thongDiep, true);
+                     createGroupModal.classList.remove('active');
+                     loadDanhSachTroChuyen();
+                 } else {
+                     hienThiThongBao(json.thongDiep || 'Đã có lỗi xảy ra!', false);
+                 }
+             };
+             // Gắn lại sự kiện checkbox
+             danhSachBanBeNhom.removeEventListener('change', handleCheckboxChange);
+             danhSachBanBeNhom.addEventListener('change', handleCheckboxChange);
+         };
+                  function handleCheckboxChange(e) {
+                      if (e.target.type === 'checkbox') {
+                          selectedMembersCount = document.querySelectorAll('#danhSachBanBeNhom input[type="checkbox"]:checked').length;
+                          updateCreateGroupButton();
+                      }
+                  }
+                  async function taiDanhSachBanBeChoNhom() {
+                      const res = await fetch('@Url.Action("LayDanhSachBanBeAjax", "Chat")?loai=0');
+                      const json = await res.json();
+                      if (!json.success || !json.data.length) {
+                          danhSachBanBeNhom.innerHTML = '<p>Không có bạn bè nào.</p>';
+                          return;
+                      }
+                      let html = '';
+                      json.data.forEach(ban => {
+                          html += `
+                              <label class="member-checkbox">
+                                  <input type="checkbox" value="${ban.maKH}" />
+                                  <img src="${ban.avatarUrl}" width="36" style="border-radius:50%; margin-right:8px;" />
+                                  ${ban.tenKH}
+                              </label>
+                          `;
+                      });
+                      danhSachBanBeNhom.innerHTML = html;
+                  }
+                  document.querySelector('.create-group-actions .create').onclick = async () => {
+                      const tenNhom = groupNameInput.value.trim();
+                      const checkboxes = document.querySelectorAll('#danhSachBanBeNhom input[type="checkbox"]:checked');
+                      if (checkboxes.length < 2) return;
+                      const danhSachMaKH = Array.from(checkboxes).map(cb => parseInt(cb.value));
+                      const formData = new FormData();
+                      formData.append('tenNhom', tenNhom);
+                      checkboxes.forEach((cb, i) => {
+                          formData.append(`danhSachMaKH[${i}]`, cb.value);
+                      });
+                       formData.append('laTaoNhom', 'true');
+                      try {
+                          const res = await fetch('@Url.Action("TaoNhomChat", "Chat")', {
+                              method: 'POST',
+                              body: formData
+                          });
+                          const json = await res.json();
+                          if (json.thanhCong) {
+                              hienThiThongBao(json.thongDiep, true);
+                              createGroupModal.classList.remove('active');
+                              loadDanhSachTroChuyen();
+                          } else {
+                              hienThiThongBao(json.thongDiep || 'Đã có lỗi xảy ra!', false);
+                          }
+                      } catch {
+                          hienThiThongBao('Lỗi kết nối. Vui lòng thử lại!', false);
+                      }
+                  };
+                  document.getElementById('closeCreateGroupBtn').onclick = () => {
+                      createGroupModal.classList.remove('active');
+                  };
+          // ===================================================================
+          // 5. THÊM BẠN BẰNG SĐT
+          // ===================================================================
+          document.querySelector('.chat-add-friend-btn').onclick = () => addFriendModal.classList.add('active');
+          document.getElementById('closeAddFriendBtn').onclick = () => addFriendModal.classList.remove('active');
+          addFriendModal.addEventListener('click', (e) => {
+              if (e.target === addFriendModal) addFriendModal.classList.remove('active');
+          });
+          document.getElementById('timBanBtn').onclick = () => {
+              const sdt = document.getElementById('sdtInput').value.trim();
+              if (!sdt) return;
+              fetch(`@Url.Action("TimBanBeBangSDT", "Chat")?sdt=${encodeURIComponent(sdt)}`)
+                  .then(r => r.json())
+                  .then(data => {
+                      const ketQua = document.getElementById('ketQuaTimKiem');
+                      ketQua.innerHTML = '';
+                      ketQua.classList.remove('active');
+                      if (data.success && data.khachHang) {
+                          const kh = data.khachHang;
+                          const trangThai = data.trangThai;
+                          let nutHTML = '';
+                          if (!data.laBanBe) {
+                              nutHTML = `<button class="btn-ketban" data-action="gui" data-makh="${kh.maKH}">Kết bạn</button><button class="block">Chặn</button><button>Nhắn tin</button>`;
+                          } else if (trangThai) {
+                              nutHTML = `<button class="btn-huyketban" data-action="huy" data-makh="${kh.maKH}">Hủy kết bạn</button><button class="block">Chặn</button><button>Nhắn tin</button>`;
+                          } else {
+                              nutHTML = data.laGui
+                                  ? `<button class="btn-dagui" data-action="huygui" data-makh="${kh.maKH}">Đã gửi</button><button class="block">Chặn</button><button>Nhắn tin</button>`
+                                  : `<button class="btn-dongy" data-action="dongy" data-makh="${kh.maKH}">Đồng ý</button><button class="block">Chặn</button><button>Nhắn tin</button>`;
+                          }
+                          ketQua.innerHTML = `
+                              <div class="friend-item"
+                              data-makh="${kh.maKH}"
+                              data-user-id="${kh.userId || ''}">
+                                  <div class="friend-avatar">
+                                      <img src="${kh.avatarUrl}" alt="${kh.tenKH}" />
+                                      <div class="chat-online-status ${trangThai && kh.online ? 'online' : 'offline'}" style="${!trangThai ? 'display: none;' : ''}"></div>
+                                  </div>
+                                  <div class="friend-info">
+                                      <h4>${kh.tenKH}</h4>
+                                      <p style="${!trangThai ? 'display: none;' : ''}">${kh.online ? 'Đang hoạt động' : 'Ngoại tuyến'}</p>
+                                  </div>
+                                  <div class="friend-actions">${nutHTML}</div>
+                              </div>
+                          `;
+                          ketQua.classList.add('active');
+                          ganSuKienMoChat('#ketQuaTimKiem');
+                      } else {
+                          ketQua.innerHTML = `<p style="text-align:center; color:#ccc;">${data.message}</p>`;
+                          ketQua.classList.add('active');
+                      }
+                  });
+          };
+          document.getElementById('ketQuaTimKiem').addEventListener('click', (e) => {
+              const btn = e.target.closest('button[data-action]');
+              if (!btn) return;
+              const action = btn.dataset.action;
+              const maKH = btn.dataset.makh;
+              let url = '';
+              switch (action) {
+                  case 'gui': url = `@Url.Action("HanhDongGuiKetBan", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'huy': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'huygui': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+                  case 'dongy': url = `@Url.Action("HanhDongDongYKetBan", "Chat")?maKHNhan=${maKH}`; break;
+              }
+              fetch(url, { method: 'POST' })
+                  .then(() => document.getElementById('timBanBtn').click())
+                  .catch(() => alert('Lỗi hệ thống. Vui lòng thử lại.'));
+          });
+          // ===================================================================
+          // 6. CẬP NHẬT TRẠNG THÁI ONLINE (BẠN BÈ + NHÓM)
+          // ===================================================================
+             function capNhatTrangThaiBanBe() {
+              // === BẠN BÈ & CHAT 1-1 ===
+              $.ajax({
+                  url: "@Url.Action("LayTrangThaiHoatDongBanBe", "Chat")",
+                  type: "GET",
+                  data: { lastCheck: lastCheckFriend },
+                  success: function (res) {
+                      if (res.success && res.data && res.data.length > 0) {
+                          res.data.forEach(friend => {
+                              // Cập nhật cả chấm + chữ trong .friend-item và .suggestion-friend-item
+                              $(`.friend-item[data-user-id="${friend.userId}"], .suggestion-friend-item[data-user-id="${friend.userId}"]`).each(function () {
+                                  const item = $(this);
+                                  const statusDot = item.find('.chat-online-status');
+                                  const statusText = item.find('.friend-status-text');
+                                  // Cập nhật chấm
+                                  statusDot.removeClass('online offline').addClass(friend.online ? 'online' : 'offline');
+                                  // Cập nhật chữ
+                                  if (statusText.length > 0) {
+                                      statusText.text(friend.online ? 'Đang hoạt động' : 'Ngoại tuyến');
+                                  }
+                              });
+                              // Cập nhật chat 1-1 trong danh sách trò chuyện
+                              $(`.chat-conversation-item[data-user-id="${friend.userId}"]:not([data-user-id*=","])`).each(function () {
+                                  const item = $(this);
+                                  const statusDot = item.find('.chat-online-status');
+                                  const statusText = item.find('.friend-status-text'); // Nếu có
+                                  statusDot.removeClass('online offline').addClass(friend.online ? 'online' : 'offline');
+                                  if (statusText.length > 0) {
+                                      statusText.text(friend.online ? 'Đang hoạt động' : 'Ngoại tuyến');
+                                  }
+                              });
+          // === CẬP NHẬT HEADER 1-1 SAU POLLING ===
+          if (currentChatId) {
+              let userIdHienTai = null;
+              if (currentChatId > 0) {
+                  // Chat thật: lấy từ DOM
+                  const chatItem = $(`.chat-conversation-item[data-malapchat="${currentChatId}"]`);
+                  userIdHienTai = chatItem.data('user-id');
+              } else {
+                  // Chat ảo: dùng currentUserId
+                  userIdHienTai = currentUserId;
+              }
+              const laNhom = (userIdHienTai || '').toString().includes(',');
+              if (!laNhom && userIdHienTai === friend.userId) {
+                  capNhatHeaderTrangThai(
+                      friend.online ? 'Đang hoạt động' : 'Ngoại tuyến',
+                      friend.online,
+                      true
+                  );
+              }
+          }
+                          });
+                      }
+           // === KIỂM TRA NẾU KHÔNG CÒN BẠN BÈ ===
+          if (currentChatId) {
+              let userIdHienTai = null;
+              if (currentChatId > 0) {
+                  // Chat thật: lấy từ DOM
+                  const chatItem = $(`.chat-conversation-item[data-malapchat="${currentChatId}"]`);
+                  userIdHienTai = chatItem.data('user-id');
+              } else {
+                  // Chat ảo: dùng currentUserId
+                  userIdHienTai = currentUserId;
+              }
+              const laNhom = (userIdHienTai || '').toString().includes(',');
+              if (!laNhom && userIdHienTai) {
+                  const vanConBanBe = res.data && res.data.some(u => u.userId === userIdHienTai);
+                  if (!vanConBanBe) {
+                      capNhatHeaderTrangThai('', false, false);
+                  }
+              }
+          }
+                      lastCheckFriend = res.serverTime;
+                  }
+              });
+              // === NHÓM (TẤT CẢ THÀNH VIÊN) ===
+              $.ajax({
+                  url: "@Url.Action("LayTrangThaiThanhVienNhom", "Chat")",
+                  type: "GET",
+                  data: { lastCheck: lastCheckGroup },
+                  success: function (res) {
+                      if (res.success && res.data && res.data.length > 0) {
+                          const onlineIds = res.data.filter(f => f.online).map(f => f.userId);
+                          $('.chat-conversation-item').each(function () {
+                              const item = $(this);
+                              const userIdsStr = (item.data('user-id') || '').toString();
+                              const userIds = userIdsStr.split(',').map(id => id.trim()).filter(id => id);
+                              if (userIds.length <= 1) return; // Bỏ qua chat 1-1
+                              const anyOnline = userIds.some(id => onlineIds.includes(id));
+                              const statusDot = item.find('.chat-online-status');
+                              const statusText = item.find('.friend-status-text');
+                              // Cập nhật chấm
+                              statusDot.removeClass('online offline').addClass(anyOnline ? 'online' : 'offline');
+                              // Cập nhật chữ (nếu có)
+                              if (statusText.length > 0) {
+                                  statusText.text(anyOnline ? 'Đang hoạt động' : 'Ngoại tuyến');
+                              }
+                          });
+          // === CẬP NHẬT HEADER NHÓM SAU POLLING ===
+                      if (currentChatId) {
+                          const item = $(`.chat-conversation-item[data-malapchat="${currentChatId}"]`);
+                          const userIds = (item.data('user-id') || '').toString().split(',').filter(id => id.trim());
+                          if (userIds.length > 1) {
+                              const anyOnline = userIds.some(id => onlineIds.includes(id));
+                              capNhatHeaderTrangThai(
+                                  anyOnline ? 'Đang hoạt động' : 'Ngoại tuyến',
+                                  anyOnline,
+                                  true // nhóm luôn hiện trạng thái
+                              );
+                          }
+                      }
+                      }
+                      lastCheckGroup = res.serverTime;
+                  }
+              });
+              setTimeout(capNhatTrangThaiBanBe, POLLING_INTERVAL);
+          }
+          // ===================================================================
+          // 7. CẬP NHẬT DANH SÁCH TRÒ CHUYỆN (15s)
+          // ===================================================================
+          function capNhatDanhSachTroChuyen() {
+              loadDanhSachTroChuyen();
+              loadDanhSach(currentTab);
+              setTimeout(capNhatDanhSachTroChuyen, 15000);
+          }
+          // ===================================================================
+          // 8. KHỞI ĐỘNG KHI LOAD TRANG
+          // ===================================================================
+                 $(document).ready(async function () {
+            try {
+                await khoiDongSignalR(); // Đảm bảo SignalR chạy
+
+                // Đợi lấy MaKH trước khi làm gì
+                const res = await fetch('@Url.Action("LayMaKHDangNhap", "Chat")');
+                const json = await res.json();
+                if (!json.success || !json.maKH) {
+                    hienThiThongBao("Không lấy được thông tin người dùng!", false);
+                    return;
+                }
+                currentMaKH = json.maKH;
+
+                // BÂY GIỜ MỚI ĐƯỢC GỌI
+                await loadDanhSachTroChuyen();
+                capNhatTrangThaiBanBe();
+                capNhatDanhSachTroChuyen();
+
+                // Gán sự kiện sau khi DOM đã sẵn sàng
+                ganSuKienMoChat('#friendsListContainer');
+                ganSuKienMoChat('.suggestions');
+                ganSuKienMoChat('#chatConversations');
+                ganSuKienMoChat('#ketQuaTimKiem');
+
+            } catch (err) {
+                console.error("Lỗi khởi động:", err);
+                hienThiThongBao("Không thể khởi động chat!", false);
+            }
+        });
+          // ===================================================================
+          // 9. KEEP ALIVE (GIỮ TRẠNG THÁI ONLINE)
+          // ===================================================================
+          setInterval(function () {
+              fetch('/Chat/KeepAlive', {
+                  method: 'GET',
+                  credentials: 'include'
+              }).catch(err => console.log('Keep-alive failed:', err));
+          }, 50000);
+          // ===================================================================
+          // 10. EMOJI PICKER (giữ nguyên, không thay đổi)
+          // ===================================================================
+           const emojiList = [
+              '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','🫠','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🫢','🫣','🤫','🤔','🫡','🤐','🤨','😐','😑','😶','🫥','😶‍🌫️','😏','😒','🙄','😬','😮‍💨','🤥','🫨','🙂‍↔️','🙂‍↕️','😌','😔','😪','🤤','😴','🫩','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','😵‍💫','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','🫤','😟','🙁','☹️','😮','😯','😲','😳','🥺','🥹','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🙈','🙉','🙊','💋','💯','💢','💥','💫','💦','💨','🕳️','💤','👋','🤚','🖐️','✋','🖖','🫱','🫲','🫳','🫴','🫷','🫸','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','🫵','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','🫦','👶','🧒','👦','👧','🧑','👱','👨','🧔','👨‍🦰','👨‍🦱','👨‍🦳','👨‍🦲','👩','👩‍🦰','🧑‍🦰','👩‍🦱','🧑‍🦱','👩‍🦳','🧑‍🦳','👩‍🦲','🧑‍🦲','👱‍♀️','👱‍♂️','🧓','👴','👵','🙍','🙍‍♂️','🙍‍♀️','🙎','🙎‍♂️','🙎‍♀️','🙅','🙅‍♂️','🙅‍♀️','🙆','🙆‍♂️','🙆‍♀️','💁','💁‍♂️','💁‍♀️','🙋','🙋‍♂️','🙋‍♀️','🧏','🧏‍♂️','🧏‍♀️','🙇','🙇‍♂️','🙇‍♀️','🤦','🤦‍♂️','🤦‍♀️','🤷','🤷‍♂️','🤷‍♀️','🫅','🤴','👸','👳','👲','🧕','🤵','👰','🤰','🤱','👩‍🍼','👨‍🍼','🧑‍🍼','💃','🕺','🛀','🛌','🧑‍🤝‍🧑','👭','👫','👬','💏','👩‍❤️‍💋‍👨','👨‍❤️‍💋‍👨','👩‍❤️‍💋‍👩','💑','👩‍❤️‍👨','👨‍❤️‍👨','👩‍❤️‍👩','💌','💘','💝','💖','💗','💓','💞','💕','💟','❣️','💔','❤️‍🔥','❤️‍🩹','❤️','🩷','🧡','💛','💚','💙','🩵','💜','🤎','🖤','🩶','🤍'
+          ];
+          // === PHÂN LOẠI EMOJI (tự động) ===
+          const emojiCategories = {
+              smileys: ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','🫠','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🫢','🫣','🤫','🤔','🫡','🤐','🤨','😐','😑','😶','🫥','😶‍🌫️','😏','😒','🙄','😬','😮‍💨','🤥','🫨','🙂‍↔️','🙂‍↕️','😌','😔','😪','🤤','😴','🫩','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','😵‍💫','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','🫤','😟','🙁','☹️','😮','😯','😲','😳','🥺','🥹','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🙈','🙉','🙊'],
+              people: ['👋','🤚','🖐️','✋','🖖','🫱','🫲','🫳','🫴','🫷','🫸','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','🫵','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','🫦'],
+              animals: ['😺','😸','😹','😻','😼','😽','🙀','😿','😾'],
+              food: ['🍔','🍕','🌮','🍣','🍜','🍝','🍦','🍰','☕'],
+              activities: ['⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🏸','🏒','🏑','🥍','🏏','🥅','⛳','🪁','🏹','🎣','🤿','🎽','🛼','🛷','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🏇','🧘','🏄','🚣','🏊','🚴','🚵','🏆','🥇','🥈','🥉'],
+              travel: ['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🚚','🚛','🚜','🛴','🚲','🛵','🏍️','🛺','🚨','🚔','🚍','🚘','🚖','🚡','🚠','🚟','🚃','🚋','🚞','🚝','🚄','🚅','🚈','🚂','🚆','🚇','🚊','🚉','✈️','🛫','🛬','🛩️','💺','🛰️','🚀','🛸','⛵','🛥️','🚤','🛳️','⛴️','🚢'],
+              objects: ['💡','🔦','🕯️','🪔','📱','📲','💻','⌨️','🖥️','🖨️','🖱️','🖲️','🕹️','🗜️','💽','💾','💿','📀','📼','📷','📸','📹','🎥','📽️','🎞️','📞','☎️','📟','📠','📺','📻','🎙️','🎚️','🎛️','🧭','⏱️','⏲️','⏰','🕰️','⌛','⏳','📡'],
+              symbols: ['💋','💯','💢','💥','💫','💦','💨','🕳️','💤','❤️','🩷','🧡','💛','💚','💙','🩵','💜','🤎','🖤','🩶','🤍','💌','💘','💝','💖','💗','💓','💞','💕','💟','❣️','💔','❤️‍🔥','❤️‍🩹']
+          };
+          const emojiBtn = document.getElementById('emojiBtn');
+          const emojiPicker = document.getElementById('emojiPicker');
+          const emojiGrid = document.getElementById('emojiGrid');
+          const emojiTabs = document.querySelectorAll('.emoji-tab');
+          let currentCategory = 'smileys';
+          function renderEmojis(category) {
+              emojiGrid.innerHTML = '';
+              const emojis = emojiCategories[category] || emojiList;
+              emojis.forEach(emoji => {
+                  const span = document.createElement('span');
+                  span.className = 'emoji-item';
+                  span.textContent = emoji;
+                  span.onclick = () => {
+                      chatInput.value += emoji;
+                      chatInput.focus();
+                      emojiPicker.classList.remove('active');
+                  };
+                  emojiGrid.appendChild(span);
+              });
+          }
+          emojiTabs.forEach(tab => {
+              tab.onclick = () => {
+                  document.querySelector('.emoji-tab.active').classList.remove('active');
+                  tab.classList.add('active');
+                  currentCategory = tab.dataset.category;
+                  renderEmojis(currentCategory);
+              };
+          });
+          emojiBtn.onclick = () => {
+              const isActive = emojiPicker.classList.toggle('active');
+              if (isActive) renderEmojis(currentCategory);
+          };
+          document.addEventListener('click', (e) => {
+              if (!emojiBtn.contains(e.target) && !emojiPicker.contains(e.target)) {
+                  emojiPicker.classList.remove('active');
+              }
+          });
+          function scrollToBottom() {
+              const messages = document.querySelector('.chat-messages');
+              messages.scrollTop = messages.scrollHeight;
+          }
+          renderEmojis('smileys');
+          // ===================================================================
+          // 11. TÌM KIẾM BẠN BÈ (GỢI Ý)
+          // ===================================================================
+          const friendsSearchInput = document.querySelector('.friends-search input');
+          const friendsSearchContainer = document.querySelector('.friends-search');
+          let friendsSuggestions = document.querySelector('.suggestions');
+          if (!friendsSuggestions) {
+              friendsSuggestions = document.createElement('div');
+              friendsSuggestions.className = 'suggestions';
+              friendsSearchContainer.appendChild(friendsSuggestions);
+          }
+          friendsSearchInput.addEventListener('input', function() {
+              const tuKhoa = this.value.trim();
+              if (tuKhoa.length > 0) {
+                  fetch(`@Url.Action("SearchSuggestions", "Chat")?term=${encodeURIComponent(tuKhoa)}`)
+                      .then(response => response.json())
+                      .then(danhSach => {
+                          friendsSuggestions.innerHTML = '';
+                          if (danhSach.length > 0) {
+                              danhSach.forEach(ban => {
+                                  const statusClass = ban.online ? 'online' : 'offline';
+                                  const statusText = ban.online ? 'Đang hoạt động' : 'Ngoại tuyến';
+                                  friendsSuggestions.innerHTML += `
+                                      <div class="friend-item suggestion-friend-item"
+                                       data-makh="${ban.maKH}"
+                                      data-user-id="${ban.userId}">
+                                          <div class="friend-avatar">
+                                              <img src="${ban.avatarUrl}" alt="${ban.tenKH}" />
+                                              <div class="chat-online-status ${statusClass}"></div>
+                                          </div>
+                                          <div class="friend-info">
+                                              <h4>${ban.tenKH}</h4>
+                                              <p class="friend-status-text">${statusText}</p>
+                                          </div>
+                                          <div class="friend-actions">
+                                              <button data-makh="${ban.maKH}">Nhắn</button>
+                                              <button class="block">Chặn</button>
+                                          </div>
+                                      </div>
+                                  `;
+                              });
+                              friendsSuggestions.classList.add('show');
+                              ganSuKienMoChat('#friendsListContainer');
+                          } else {
+                              friendsSuggestions.classList.remove('show');
+                          }
+                      });
+              } else {
+                  friendsSuggestions.innerHTML = '';
+                  friendsSuggestions.classList.remove('show');
+              }
+          });
+          document.addEventListener('click', function(e) {
+              if (!friendsSearchInput.contains(e.target) && !friendsSuggestions.contains(e.target)) {
+                  friendsSuggestions.classList.remove('show');
+              }
+          });
+         // ===================================================================
+         // MỞ PANEL THÔNG TIN (1-1 hoặc nhóm) – PHIÊN BẢN HOÀN CHỈNH
+         // ===================================================================
+
+         let currentInfoMaKH = null;
+         let currentLapChatInfo = null;
+         document.getElementById('openUserInfoBtn').onclick = async () => {
+             const panel = document.getElementById('userInfoPanel');
+
+             panel.classList.add('active');
+             let maLapChat = currentChatId > 0 ? currentChatId : null;
+             let maKHNhan = currentChatId < 0 ? -currentChatId : (currentInfoMaKH || null);
+             const res = await fetch(`@Url.Action("LayThongTinChiTiet", "Chat")?maLapChat=${maLapChat}&maKHNhan=${maKHNhan}`);
+             const json = await res.json();
+             if (!json.success || !json.data) {
+                 hienThiThongBao("Không tải được thông tin!", false);
+                 return;
+             }
+             const data = json.data;
+             currentLapChatInfo = data; // Lưu lại
+             // Reset nút
+             $('#btnDeleteMessages, #btnDeleteGroup, #btnAddMembers, #btnRemoveMembers').hide();
+             if (data.laNhom) {// NHÓM NHIỀU
+                 const laChuNhom = data.maKH === currentMaKH;
+
+                 // ẨN NÚT NẾU LÀ NHÓM thật (maLapChat >= 0)
+                 if (currentChatId >= 0) {
+                      $('#btnDeleteMessages').show(); //luôn mở xoá tin nhắn cho tất cả người tỏng nhóm
+                      if (laChuNhom) {//chức năng riêng của chủ mới
+                         $('#btnDeleteGroup, #btnAddMembers, #btnRemoveMembers').show();
+                         $('#editNameBtn').show();
+                      }else{
+                          $('#editNameBtn').hide();
+                      }
+                 }//ngược lại không bật gì
+             } else { // 1-1
+                 if (currentChatId >= 0) {
+                     $('#btnDeleteMessages').show();
+                     $('#editNameBtn').show();
+                 }
+             }
+
+
+             // Cập nhật avatar, tên, trạng thái
+             $('#infoAvatar').attr('src', data.avatarUrl);
+             $('#infoName').text(data.ten);
+             // XÓA NỘI DUNG CŨ
+             $('#infoContent').empty();
+             $('#statsContent').empty();
+             $('#groupMembersSection').hide();
+             $('#groupMembersList').empty();
+
+
+
+             if (data.laNhom) {
+                 // === NHÓM ===
+                 $('#infoStatus').text(`${data.thanhVien.length} thành viên`);
+                 // Thống kê nhóm
+                 $('#infoContent').html(`
+                     <p><strong>Ngày tạo:</strong> <span>${data.ngayTao}</span></p>
+                     <p><strong>Tổng tin nhắn:</strong> <span>${data.tongTinNhan}</span></p>
+                 `);
+                 // Thống kê cá nhân
+                 $('#statsContent').html(`
+                     <p><strong>Thành viên từ:</strong> <span>${data.ngayVaoNhomCuaBan}</span></p>
+                     <p><strong>Tin nhắn đã gửi:</strong> <span>${data.soTinGuiCuaBan}</span></p>
+                 `);
+                 // Danh sách thành viên
+                 let memberHTML = '';
+                         data.thanhVien.forEach(tv => {
+            let actionBtn = '';
+            if (!tv.laBanBe) {
+                if (tv.daGui) actionBtn = `<div class="friend-actions"><button class="btn-dagui" data-makh="${tv.maKH}">Đã gửi</button></div>`;
+                else if (tv.choDongY) actionBtn = `<div class="friend-actions"><button class="btn-dongy" data-makh="${tv.maKH}">Chấp nhận</button></div>`;
+                else actionBtn = `<div class="friend-actions"><button class="btn-ketban" data-makh="${tv.maKH}">Kết bạn</button></div>`;
+            }
+                let editNameBtn = '';
+                    if (currentLapChatInfo && currentLapChatInfo.maKH === currentMaKH) {
+                        // Chỉ chủ nhóm mới thấy nút đổi tên gợi nhớ
+                        editNameBtn = `<button class="edit-member-name-btn" data-malapchat="${tv.maLapChat}" data-makh="${tv.maKH}">
+                                            <i class="fas fa-pencil-alt"></i>
+                                       </button>`;
+                    }
+        let crownIcon = '';
+            if (tv.maKH === currentLapChatInfo.maKH) {
+                crownIcon = `<i class="fas fa-crown group-owner-icon" title="Chủ nhóm"></i>`;
+            }
+
+            let displayName = tv.ten;
+            if (tv.maKH === currentMaKH) 
+            {
+                displayName = tv.ten + ' (Bạn)';
+            }
+
+
+            memberHTML += `
+            <div class="group-member-item" data-makh="${tv.maKH}">
+                <img src="${tv.avatarUrl}" />
+                <div class="member-name-wrapper">
+                    <div class="member-name-line">
+                        <span class="member-display-name">
+                            ${displayName} ${crownIcon}
+                        </span>
+                        ${editNameBtn}
+                    </div>
+                    <div class="member-nickname-line">
+                        <span class="member-nickname-label">Tên gợi nhớ:</span>
+                        <span class="member-nickname-value" data-malapchat="${tv.maLapChat}" data-makh="${tv.maKH}" contenteditable="false">
+                            ${tv.tenGoiNho || 'Chưa đặt'}
+                        </span>
+                    </div>
+                </div>
+                ${actionBtn}
+            </div>`;
+        });
+                 $('#groupMembersList').html(memberHTML);
+                 $('#groupMembersSection').show();
+                         // Click thành viên → mở thông tin cá nhân
+                $('#groupMembersList').off('click', '.group-member-item').on('click', '.group-member-item', function(e) {
+                 // NGĂN MỞ PANEL NẾU CLICK VÀO BÚT HOẶC TÊN (đang chỉnh sửa)
+                    if (e.target.closest('.edit-member-name-btn') || 
+                    e.target.closest('.member-display-name') ||
+                    e.target.closest('.member-nickname-value')) {
+                        return; // DỪNG HOÀN TOÀN
+                    }
+                    if (e.target.tagName === 'BUTTON') return; // Giữ lại cho nút kết bạn
+
+                    currentInfoMaKH = $(this).data('makh');
+                    document.getElementById('openUserInfoBtn').click();
+                    currentInfoMaKH = null;
+                 });
+
+                 // Xử lý nút kết bạn
+                 $('#groupMembersList button').off('click').on('click', function() {
+                     hanhDongKetBan(this);
+                 });
+             } else {
+                 // === 1-1 ===
+         if (data.laBanBe) {
+             $('#infoStatusText').text(data.online ? 'Đang hoạt động' : 'Ngoại tuyến');
+             $('#infoStatusDot')
+                 .removeClass('online offline')
+                 .addClass(data.online ? 'online' : 'offline')
+                 .show();
+         } else {
+             $('#infoStatusText').text('Chưa kết bạn');
+             $('#infoStatusDot').hide();
+         }
+                 // Thông tin
+                 let infoHTML = '';
+                 if (data.sdt) infoHTML += `<p><strong>SĐT:</strong> <span>${data.sdt}</span></p>`;
+                 if (data.ngaySinh) infoHTML += `<p><strong>Ngày sinh:</strong> <span>${data.ngaySinh}</span></p>`;
+                 $('#infoContent').html(infoHTML || '<p style="color:#999;font-style:italic">Không có thông tin</p>');
+                 // Thống kê
+                 $('#statsContent').html(`
+                     <p><strong>Bạn bè từ:</strong> <span>${data.banBeTu || 'Chưa kết bạn'}</span></p>
+                     <p><strong>Tin nhắn đã gửi:</strong> <span>${data.soTinNhan}</span></p>
+                 `);
+             }
+         };
+
+
+
+         // Đóng panel → reset
+         document.getElementById('closeUserInfoBtn').onclick = () => {
+             const panel = document.getElementById('userInfoPanel');
+             panel.classList.remove('active');
+             currentInfoMaKH = null;
+         };
+
+
+
+         // Hành động kết bạn trong nhóm
+         function hanhDongKetBan(btn) {
+             const maKH = btn.dataset.makh;
+             const action = btn.classList.contains('btn-ketban') ? 'gui' :
+                           btn.classList.contains('btn-dagui') ? 'huygui' :
+                           btn.classList.contains('btn-dongy') ? 'dongy' : '';
+             let url = '';
+             switch (action) {
+                 case 'gui': url = `@Url.Action("HanhDongGuiKetBan", "Chat")?maKHNhan=${maKH}`; break;
+                 case 'huygui': url = `@Url.Action("HanhDongXoaBanGhi", "Chat")?maKHNhan=${maKH}`; break;
+                 case 'dongy': url = `@Url.Action("HanhDongDongYKetBan", "Chat")?maKHNhan=${maKH}`; break;
+             }
+             if (url) {
+                 fetch(url, { method: 'POST' }).then(() => {
+                     document.getElementById('openUserInfoBtn').click();
+                 });
+             }
+         }
+         // Xoá tin nhắn (cả 1-1 và nhóm)
+         document.getElementById('btnDeleteMessages').onclick = () => {
+             hienThiModalXacNhan(
+                 "Xoá tin nhắn",
+                 "Nếu xoá sẽ không thể hoàn tác, liên hệ admin nếu có nhu cầu khôi phục.",
+                 async () => {
+                      const formData = new FormData();
+                     formData.append('maLapChat', currentChatId);
+                     const res = await fetch('@Url.Action("XoaTinNhanCuaToi", "Chat")', {
+                         method: 'POST',
+                         body: formData
+                     });
+                     const json = await res.json();
+                     if (json.thanhCong) {
+                         hienThiThongBao("Đã xoá tin nhắn!", true);
+                         await loadDanhSachTroChuyen();
+                         $('.chat-messages').empty();
+                        currentSkip = 0;
+                        await taiTinNhan(currentChatId, false, 0);
+                     } else {
+                         hienThiThongBao(json.thongDiep || "Lỗi xoá tin!", false);
+                     }
+                 }
+             );
+         };
+
+
+
+         document.getElementById('btnDeleteGroup').onclick = () => {
+             if (currentChatId <= 0) {
+                 hienThiThongBao("Không thể xoá nhóm ảo!", false);
+                  return;
+             }
+             hienThiModalXacNhan(
+                 "Xoá nhóm",
+                 "Nếu xoá sẽ không thể hoàn tác, liên hệ admin nếu có nhu cầu khôi phục.",
+                 async () => {
+                     const formData = new FormData();
+                     formData.append('maLapChat', currentChatId); // ← CHUẨN
+                     const res = await fetch('@Url.Action("XoaNhomHoanToan", "Chat")', {
+                         method: 'POST',
+                         body: formData
+                     });
+                     const json = await res.json();
+                     if (json.thanhCong) {
+                         hienThiThongBao("Đã xoá nhóm!", true);
+                         await loadDanhSachTroChuyen();
+                         $('.chat-messages').empty();
+                         $('#chatTitle').html('<i class="fas fa-users group-icon"></i> Chọn cuộc trò chuyện');
+                     } else {
+                         hienThiThongBao(json.thongDiep || "Lỗi xoá nhóm!", false);
+                     }
+                 }
+             );
+         };
+
+
+
+         // === MỞ MODAL THÊM THÀNH VIÊN ===
+         document.getElementById('btnAddMembers').onclick = async () => {
+             const modal = document.getElementById('addMemberModal');
+             modal.classList.add('active');
+             // Reset
+             document.getElementById('addMemberSearchInput').value = '';
+             document.getElementById('addMemberErrorMessage').textContent = '';
+             document.getElementById('btnAddMembersConfirm').disabled = true;
+             document.getElementById('btnAddMembersConfirm').classList.add('disabled');
+             // Tải danh sách bạn bè chưa trong nhóm
+             await taiDanhSachBanBeChoNhom(true, 'addMemberList');
+             // Gắn sự kiện checkbox
+             const container = document.getElementById('addMemberList');
+             container.removeEventListener('change', handleAddMemberCheckbox);
+             container.addEventListener('change', handleAddMemberCheckbox);
+         };
+
+
+         // Xử lý checkbox
+         function handleAddMemberCheckbox(e) {
+             if (e.target.type === 'checkbox') {
+                 const checked = document.querySelectorAll('#addMemberList input[type="checkbox"]:checked').length;
+                 const btn = document.getElementById('btnAddMembersConfirm');
+                 if (checked > 0) {
+                     btn.disabled = false;
+                     btn.classList.remove('disabled');
+                 } else {
+                     btn.disabled = true;
+                     btn.classList.add('disabled');
+                 }
+             }
+         }
+         async function taiDanhSachBanBeChoNhom(chiBanBeChuaTrongNhom = false, targetId = 'danhSachBanBeNhom') {
+             const res = await fetch('@Url.Action("LayDanhSachBanBeAjax", "Chat")?loai=0');
+             const json = await res.json();
+             if (!json.success) {
+                 document.getElementById(targetId).innerHTML = '<p>Lỗi tải danh sách.</p>';
+                 return;
+             }
+             let ds = json.data;
+             if (chiBanBeChuaTrongNhom && currentLapChatInfo && currentLapChatInfo.laNhom) {
+                 const thanhVienHienTai = currentLapChatInfo.thanhVien.map(tv => tv.maKH);
+                 ds = ds.filter(b => !thanhVienHienTai.includes(b.maKH));
+             }
+             let html = '';
+             ds.forEach(ban => {
+                 html += `
+                     <label class="member-checkbox">
+                         <input type="checkbox" value="${ban.maKH}" />
+                         <img src="${ban.avatarUrl}" width="36" style="border-radius:50%; margin-right:8px;" />
+                         ${ban.tenKH}
+                     </label>`;
+             });
+             document.getElementById(targetId).innerHTML = html || '<p>Không có thành viên để thêm.</p>';
+         }
+
+
+
+
+          // === MỞ MODAL XÓA THÀNH VIÊN ===
+         document.getElementById('btnRemoveMembers').onclick = async () => {
+             const modal = document.getElementById('removeMemberModal');
+             modal.classList.add('active');
+             // Reset
+             document.getElementById('removeMemberSearchInput').value = '';
+             document.getElementById('removeMemberErrorMessage').textContent = '';
+             document.getElementById('btnRemoveMembersConfirm').disabled = true;
+             document.getElementById('btnRemoveMembersConfirm').classList.add('disabled');
+             // Tải danh sách thành viên hiện tại (trừ mình)
+             await taiDanhSachThanhVienHienTai('removeMemberList');
+             // Gắn sự kiện
+             const container = document.getElementById('removeMemberList');
+             container.removeEventListener('change', handleRemoveMemberCheckbox);
+             container.addEventListener('change', handleRemoveMemberCheckbox);
+         };
+
+
+         function handleRemoveMemberCheckbox(e) {
+             if (e.target.type === 'checkbox') {
+                 const checked = document.querySelectorAll('#removeMemberList input[type="checkbox"]:checked').length;
+                 const btn = document.getElementById('btnRemoveMembersConfirm');
+                 if (checked > 0) {
+                     btn.disabled = false;
+                     btn.classList.remove('disabled');
+                 } else {
+                     btn.disabled = true;
+                     btn.classList.add('disabled');
+                 }
+             }
+         }
+
+         // === XÁC NHẬN THÊM THÀNH VIÊN ===
+         document.getElementById('btnAddMembersConfirm').onclick = async () => {
+             const checked = document.querySelectorAll('#addMemberList input[type="checkbox"]:checked');
+             const maKHs = Array.from(checked).map(cb => cb.value);
+             if (maKHs.length === 0) return;
+             const formData = new FormData();
+             formData.append('maLapChat', currentChatId);
+             maKHs.forEach(id => formData.append('maKHs', id));
+             const res = await fetch('@Url.Action("ThemThanhVienVaoNhom", "Chat")', {
+                 method: 'POST',
+                 body: formData
+             });
+             const json = await res.json();
+             hienThiThongBao(json.thongDiep, json.thanhCong);
+             if (json.thanhCong) {
+                 document.getElementById('addMemberModal').classList.remove('active');
+                 document.getElementById('openUserInfoBtn').click();
+             }
+         };
+
+
+         // === XÁC NHẬN XÓA THÀNH VIÊN ===
+         document.getElementById('btnRemoveMembersConfirm').onclick = async () => {
+             const checked = document.querySelectorAll('#removeMemberList input[type="checkbox"]:checked');
+             const maKHs = Array.from(checked).map(cb => cb.value);
+             if (maKHs.length === 0) return;
+             const formData = new FormData();
+             formData.append('maLapChat', currentChatId);
+             maKHs.forEach(id => formData.append('maKHs', id));
+             const res = await fetch('@Url.Action("XoaThanhVienKhoiNhom", "Chat")', {
+                 method: 'POST',
+                 body: formData
+             });
+             const json = await res.json();
+             hienThiThongBao(json.thongDiep, json.thanhCong);
+             if (json.thanhCong) {
+                 document.getElementById('removeMemberModal').classList.remove('active');
+                 document.getElementById('openUserInfoBtn').click();
+             }
+         };
+
+
+
+          async function taiDanhSachThanhVienHienTai(targetId = 'danhSachBanBeNhom') {
+             if (!currentLapChatInfo || !currentLapChatInfo.laNhom) return;
+             const tv = currentLapChatInfo.thanhVien.filter(tv => tv.maKH !== currentMaKH);
+             let html = '';
+             tv.forEach(ban => {
+                 html += `
+                     <label class="member-checkbox">
+                         <input type="checkbox" value="${ban.maKH}" />
+                         <img src="${ban.avatarUrl}" width="36" style="border-radius:50%; margin-right:8px;" />
+                         ${ban.ten}
+                     </label>`;
+             });
+             document.getElementById(targetId).innerHTML = html || '<p>Không có thành viên.</p>';
+         }
+
+
+
+         // Đóng modal Thêm
+         document.querySelector('#addMemberModal .cancel').onclick =
+         document.getElementById('closeAddMemberBtn').onclick = () => {
+             document.getElementById('addMemberModal').classList.remove('active');
+         };
+         // Đóng modal Xóa
+         document.querySelector('#removeMemberModal .cancel').onclick =
+         document.getElementById('closeRemoveMemberBtn').onclick = () => {
+             document.getElementById('removeMemberModal').classList.remove('active');
+         };
+         // sự kiện click nút huỷ modal
+         document.querySelector('.create-group-actions').addEventListener('click', (e) => {
+             if (e.target.classList.contains('cancel')) {
+                 createGroupModal.classList.remove('active');
+             }
+         });
+         // sự kiện đóng modal click Nút × modal thông báo
+         document.getElementById('notificationClose').onclick = () => {
+             document.getElementById('notificationModal').classList.remove('active');
+         };
+
+         // sự kiện đóng modal click ngoài modal thông báo
+         document.getElementById('notificationModal').addEventListener('click', (e) => {
+             if (e.target.id === 'notificationModal') e.target.classList.remove('active');
+         });
+
+         // ĐÓNG MODAL THÔNG TIN KHI CLICK NGOÀI
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('userInfoPanel');
+            const openBtn = document.getElementById('openUserInfoBtn');
+
+            if (panel.classList.contains('active')) {
+                const clickedInside = panel.contains(e.target) || openBtn.contains(e.target);
+                if (!clickedInside) {
+                    panel.classList.remove('active');
+                }
+            }
+        });
+
+
+
+         // === BIẾN TOÀN CỤC ===
+         let isEditingName = false;
+         // === HÀM CHUNG: CHỈNH SỬA ===
+         function batDauChinhSua(element, callback) {
+             if (isEditingName) return;
+             isEditingName = true;
+             const oldValue = element.textContent.trim();
+             element.contentEditable = true;
+             element.focus();
+             const range = document.createRange();
+             range.selectNodeContents(element);
+             const sel = window.getSelection();
+             sel.removeAllRanges();
+             sel.addRange(range);
+             const luu = async () => {
+                 const newValue = element.textContent.trim();
+                 if (newValue === oldValue) {
+                     element.textContent = oldValue;
+                 } else {
+                     await callback(newValue);
+                 }
+                 element.contentEditable = false;
+                 isEditingName = false;
+             };
+             element.addEventListener('keydown', function handler(e) {
+                 if (e.key === 'Enter') {
+                     e.preventDefault();
+                     luu();
+                     element.removeEventListener('keydown', handler);
+                 } else if (e.key === 'Escape') {
+                     element.textContent = oldValue;
+                     element.contentEditable = false;
+                     isEditingName = false;
+                     element.removeEventListener('keydown', handler);
+                 }
+             });
+             element.addEventListener('blur', function handler() {
+                 luu();
+                 element.removeEventListener('blur', handler);
+             }, { once: true });
+         }
+        // === 1. ĐỔI TÊN HIỂN THỊ (TIÊU ĐỀ) ===
+        document.getElementById('editNameBtn').addEventListener('click', () => {
+            const nameEl = document.getElementById('infoName');
+            batDauChinhSua(nameEl, async (newName) => {
+                const isGroup = currentLapChatInfo.laNhom;
+                const maLapChat = currentChatId;
+
+                const formData = new FormData();
+                formData.append('maLapChat', maLapChat);
+                formData.append('tenMoi', newName);
+                formData.append('laNhom', isGroup);
+
+                const res = await fetch('@Url.Action("CapNhatTenHienThi", "Chat")', {
+                    method: 'POST',
+                    body: formData
+                });
+                const json = await res.json();
+                if (json.thanhCong) {
+                    hienThiThongBao("Đổi tên thành công!", true);
+                    const groupIcon = isGroup ? '<i class="fas fa-users group-icon"></i> ' : '';
+                    document.getElementById('chatTitle').innerHTML = groupIcon + newName;
+                } else {
+                    hienThiThongBao(json.thongDiep || "Lỗi đổi tên!", false);
+                    nameEl.textContent = json.tenCu;
+                }
+            });
+        });
+
+        // === 2. ĐỔI TÊN GỢI NHỚ THÀNH VIÊN ===
+        document.getElementById('groupMembersList').addEventListener('click', (e) => {
+            const btn = e.target.closest('.edit-member-name-btn');
+            if (!btn) return;
+            const maLapChat = btn.dataset.malapchat;
+            const maKH = btn.dataset.makh;
+            const nameEl = btn.closest('.member-name-wrapper').querySelector('.member-nickname-value');
+            batDauChinhSua(nameEl, async (newName) => {
+                const formData = new FormData();
+                formData.append('maLapChat', maLapChat);
+                formData.append('maKH', maKH);
+                formData.append('tenMoi', newName);
+
+                const res = await fetch('@Url.Action("CapNhatTenGoiNho", "Chat")', {
+                    method: 'POST',
+                    body: formData
+                });
+                const json = await res.json();
+                if (!json.thanhCong) {
+                    hienThiThongBao(json.thongDiep || "Lỗi đổi tên gợi nhớ!", false);
+                    nameEl.textContent = json.tenCu;
+                } else {
+                    hienThiThongBao("Đã lưu tên gợi nhớ!", true);
+                }
+            });
+        });
+
+
+        // ===================================================================
+        // MODAL XÁC NHẬN HÀNH ĐỘNG (XOÁ TIN, XOÁ NHÓM, XOÁ THÀNH VIÊN...)
+        // ===================================================================
+        function hienThiModalXacNhan(tieuDe, noiDung, callbackXacNhan) {
+            const modal = document.getElementById('confirmModal');
+            const icon = document.getElementById('confirmIcon');
+            const message = document.getElementById('confirmMessage');
+            const btnOk = document.getElementById('confirmOk');
+            const btnCancel = document.getElementById('confirmCancel');
+
+            // XÓA TIÊU ĐỀ CŨ (nếu có)
+            const oldTitle = modal.querySelector('h3');
+            if (oldTitle) oldTitle.remove();
+
+            // TẠO TIÊU ĐỀ MỚI
+            const titleEl = document.createElement('h3');
+            titleEl.textContent = tieuDe;
+            titleEl.style.margin = '0 0 12px 0';
+            titleEl.style.color = '#DC3545';
+            titleEl.style.fontSize = '18px';
+            titleEl.style.fontWeight = '600';
+            modal.querySelector('.notification-content').insertBefore(titleEl, message);
+
+            // CẬP NHẬT NỘI DUNG
+            icon.className = 'fas fa-exclamation-triangle notification-icon';
+            icon.style.color = '#DC3545';
+            message.innerHTML = noiDung;
+
+            // HIỂN THỊ MODAL
+            modal.classList.add('active');
+
+            // XỬ LÝ NÚT
+            const closeModal = () => {
+                modal.classList.remove('active');
+                btnOk.onclick = null;
+                btnCancel.onclick = null;
+                modal.onclick = null;
+            };
+
+            btnOk.onclick = () => {
+                closeModal();
+                if (callbackXacNhan && typeof callbackXacNhan === 'function') {
+                    callbackXacNhan();
+                }
+            };
+
+            btnCancel.onclick = closeModal;
+
+            // ĐÓNG KHI CLICK NGOÀI
+            modal.onclick = (e) => {
+                if (e.target === modal) closeModal();
+            };
+        }
+
+        // ===================================================================
+        // MOBILE: HIỂN THỊ ĐÚNG KHI MỞ TRANG & KHI CHỌN CHAT
+        // ===================================================================
+        function capNhatGiaoDienMobile() {
+            if (window.innerWidth > 768) return;
+
+            const sidebar = document.querySelector('.chat-sidebar');
+            const chatMain = document.querySelector('.chat-main');
+            const backBtn = document.getElementById('backToListBtn');
+
+            if (currentChatId) {
+                // Đang trong chat
+                sidebar.classList.remove('active');
+                chatMain.classList.add('active');
+                backBtn.style.display = 'block';
+            } else {
+                // Chưa chọn chat → hiện sidebar
+                sidebar.classList.add('active');
+                chatMain.classList.remove('active');
+                backBtn.style.display = 'none';
+            }
+        }
+
+        // Gọi khi load trang
+        document.addEventListener('DOMContentLoaded', capNhatGiaoDienMobile);
+        window.addEventListener('resize', capNhatGiaoDienMobile);
+
+        // Gọi khi mở chat
+        const originalMoTroChuyen = moTroChuyen;
+        window.moTroChuyen = async function(maLapChat, chatData) {
+            await originalMoTroChuyen(maLapChat, chatData);
+            capNhatGiaoDienMobile();
+        };
+
+        // Nút back
+        document.getElementById('backToListBtn').onclick = () => {
+            currentChatId = null;
+            document.querySelector('.chat-main').classList.remove('active');
+            document.querySelector('.chat-sidebar').classList.add('active');
+            document.getElementById('backToListBtn').style.display = 'none';
+            // Xóa tin nhắn demo
+            document.querySelector('.chat-messages').innerHTML = '';
+            // Reset header
+            document.getElementById('chatTitle').innerHTML = '<i class="fas fa-users group-icon"></i> Chọn cuộc trò chuyện';
+        };
+          // ===================================================================
+          // 12. MỞ/ĐÓNG PANEL & MODAL
+          // ===================================================================
+        document.getElementById('closeFriendsBtn').onclick = () => {
+            document.querySelector('.friends-panel').classList.remove('active');
+            if (window.innerWidth <= 768 && !currentChatId) {
+                document.querySelector('.chat-sidebar').classList.add('active');
+            }
+        };
+          //document.getElementById('openUserInfoBtn').onclick = () => document.getElementById('userInfoPanel').classList.add('active');
+          document.getElementById('closeUserInfoBtn').onclick = () => document.getElementById('userInfoPanel').classList.remove('active');
+    </script>
+</body>
+</html>

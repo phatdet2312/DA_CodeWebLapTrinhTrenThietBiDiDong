@@ -1,0 +1,303 @@
+﻿@* Views/Home/Index.cshtml *@
+
+@{
+    ViewData["Title"] = "Trang Chủ - TechTrend";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/Web_Home.css" asp-append-version="true" />
+
+<!-- HERO SECTION -->
+<section class="home-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="gradient-text">Khám Phá Căn Hộ Cao Cấp</span>
+        </h1>
+        <p class="hero-subtitle">
+            Trải nghiệm không gian sống hiện đại • Thiết kế tinh tế • Tiện ích đỉnh cao
+        </p>
+        <div class="hero-ctas">
+            <a href="/KhamPha/MuaCanHo" class="btn-primary">
+                <i class="bi bi-house-door-fill"></i> Mua Căn Hộ
+            </a>
+            <a href="/KhamPha/ThueCanHo" class="btn-secondary">
+                <i class="bi bi-key-fill"></i> Thuê Căn Hộ
+            </a>
+            @*<a href="/KhamPha/BanCanHo" class="btn-accent">
+                <i class="bi bi-currency-exchange"></i> Bán Căn Hộ
+            </a>*@
+        </div>
+    </div>
+    <div class="hero-decoration">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+</section>
+
+<div class="ticker-wrapper">
+    <div class="ticker">
+        <span id="tickerText">Đang tải thông báo mới nhất...</span>
+    </div>
+</div>
+
+<!-- BANNER THÔNG BÁO – LOAD THẬT TỪ DATABASE + CÓ NÚT < > SIÊU ĐẸP -->
+<section class="notification-banner-section">
+    <div class="container">
+        <div class="banner-carousel" id="bannerCarousel">
+            <!-- NÚT CHUYỂN BANNER -->
+            <button class="banner-nav-btn banner-prev-btn" id="bannerPrevBtn">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button class="banner-nav-btn banner-next-btn" id="bannerNextBtn">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <!-- Loading -->
+            <div class="text-center py-5" id="bannerLoading">
+                <div class="spinner-border text-warning" style="width: 4rem; height: 4rem;"></div>
+                <p class="text-white mt-3 fs-4">Đang tải thông báo mới nhất...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CĂN HỘ NỔI BẬT – THIẾT KẾ MỚI SIÊU SANG 2025 -->
+<section class="featured-properties-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Căn Hộ Nổi Bật</h2>
+            <p class="section-subtitle">Những tuyệt phẩm đang chờ chủ nhân xứng tầm</p>
+        </div>
+        <div class="properties-grid-modern" id="featuredPropertiesGrid">
+            <div class="text-center py-5">
+                <div class="spinner-border text-warning" style="width: 4rem; height: 4rem;"></div>
+                <p class="text-white mt-3 fs-4">Đang tải những căn hộ đẹp nhất...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DỊCH VỤ, ĐÁNH GIÁ, CTA – GIỮ NGUYÊN -->
+<section class="services-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Tiện Ích 6 Sao</h2>
+            <p class="section-subtitle">Cuộc sống thượng lưu trong từng khoảnh khắc</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card"><i class="bi bi-water"></i><h3>Hồ Bơi Vô Cực</h3><p>View toàn cảnh thành phố từ tầng 50</p></div>
+            <div class="service-card"><i class="bi bi-fitness-center"></i><h3>Gym & Yoga</h3><p>Huấn luyện viên quốc tế, thiết bị Technogym</p></div>
+            <div class="service-card"><i class="bi bi-shield-lock"></i><h3>An Ninh 6 Lớp</h3><p>AI nhận diện khuôn mặt + bảo vệ 24/7</p></div>
+            <div class="service-card"><i class="bi bi-car-front"></i><h3>Hầm Xe Thông Minh</h3><p>Đỗ xe tự động, nhận xe bằng app</p></div>
+            <div class="service-card"><i class="bi bi-spa"></i><h3>Spa & Wellness</h3><p>Không gian thư giãn chuẩn resort</p></div>
+            <div class="service-card"><i class="bi bi-shop"></i><h3>Siêu Thị Cao Cấp</h3><p>Nhập khẩu trực tiếp từ Nhật, Hàn, Âu</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Cư Dân Nói Gì?</h2>
+            <p class="section-subtitle">Hàng ngàn gia đình đã chọn chúng tôi</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                <p class="testimonial-text">"Không gian sống đúng nghĩa thượng lưu. Mỗi ngày về nhà như về resort 6 sao!"</p>
+                <strong>Chị Nguyễn Lan Anh</strong> <small>– Chủ căn Penthouse A3801</small>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                <p class="testimonial-text">"Dịch vụ quản lý chuyên nghiệp, an ninh tuyệt đối. Rất hài lòng!"</p>
+                <strong>Anh Trần Minh Hoàng</strong> <small>– Chủ căn 3PN Toà B</small>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></div>
+                <p class="testimonial-text">"Vị trí vàng, tiện ích đầy đủ, đáng giá từng đồng đầu tư."</p>
+                <strong>Chị Phạm Thu Hà</strong> <small>– Nhà đầu tư</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-final">
+    <div class="container">
+        <h2>Đẳng Cấp Định Nghĩa Tương Lai</h2>
+        <p>Hơn cả một nơi ở – Đó là phong cách sống của bạn</p>
+        <a href="/KhamPha/Index" class="cta-big-btn">Khám Phá Ngay</a>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $.get('/Home/LayCanHoNoiBatJson')
+                .done(function (res) {
+                    if (!res.success || !res.data.length) {
+                        $('#featuredPropertiesGrid').html(`
+                            <div class="text-center py-5">
+                                <p class="text-white fs-3 opacity-75">Hiện chưa có căn hộ nào được đề xuất</p>
+                            </div>
+                        `);
+                        return;
+                    }
+
+                    const grid = $('#featuredPropertiesGrid');
+                    grid.empty();
+
+                    res.data.forEach(canHo => {
+                        // Xử lý giá bán + giá thuê đẹp
+                        let giaHTML = '';
+                        if (canHo.giaBan > 0) {
+                            giaHTML += `<div class="price-main">${(canHo.giaBan / 1_000_000_000).toFixed(1)} <small>Tỷ</small></div>`;
+                        }
+                        if (canHo.giaThue > 0) {
+                            giaHTML += `<div class="price-rent">Thuê: ${(canHo.giaThue / 1_000_000).toFixed(0)} Triệu/tháng</div>`;
+                        }
+                        if (!giaHTML) giaHTML = '<div class="price-main text-muted">Liên hệ</div>';
+
+                        // Badge
+                        const badge = canHo.isHot
+                            ? '<div class="badge-tag hot">HOT</div>'
+                            : canHo.isNew
+                                ? '<div class="badge-tag new">MỚI</div>'
+                                : '';
+
+                        const dienTich = canHo.dai && canHo.rong
+                            ? `${canHo.dai} × ${canHo.rong}m x ${canHo.cao}`
+                            : "Liên hệ";
+
+                        const card = `
+                        <div class="property-card-modern" data-aos="fade-up">
+                            ${badge}
+                            <div class="property-img-container">
+                                <img src="${canHo.urlAnh || '/images/no-image.jpg'}"
+                                     alt="${canHo.tenCanHo}" class="property-img-modern" />
+                                <div class="img-overlay"></div>
+                            </div>
+                            <div class="property-content">
+                                <h3 class="property-name">${canHo.tenCanHo}</h3>
+                                <div class="property-pricing">
+                                    ${giaHTML}
+                                </div>
+                                <div class="property-specs">
+                                    <div class="spec-item">
+                                        <i class="bi bi-arrows-fullscreen"></i>
+                                        <span>${dienTich}</span>
+                                    </div>
+                                    <div class="spec-item">
+                                        <i class="bi bi-bed"></i>
+                                        <span>${canHo.soPhong} PN</span>
+                                    </div>
+                                    <div class="spec-item">
+                                        <i class="bi bi-building"></i>
+                                        <span>${canHo.toaNha}</span>
+                                    </div>
+                                </div>
+                                <div class="property-location-mini">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    ${canHo.tang} • ${canHo.view}
+                                </div>
+                                <a href="/ChiTietCanHo/Index/${canHo.maCanHo}" class="btn-view-detail">
+                                    Xem chi tiết <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>`;
+
+                        grid.append(card);
+                    });
+                })
+                .fail(function () {
+                    $('#featuredPropertiesGrid').html('<p class="text-danger fs-3 text-center">Lỗi tải dữ liệu</p>');
+                });
+
+
+
+        $.get('/Home/LayBannerThongBaoJson')
+            .done(function (res) {
+                const carousel = $('#bannerCarousel');
+                const loading = $('#bannerLoading');
+
+                if (!res.success || !res.data.length) {
+                    loading.html('<p class="text-center text-white fs-3 opacity-75">Hiện chưa có thông báo nào</p>');
+                    $('#tickerText').text('TechTrend – Nơi đẳng cấp định nghĩa tương lai');
+                    return;
+                }
+
+                loading.hide();
+
+                // === LẤY GHICHU LÀM DÒNG CHẠY NGANG ===
+                let tickerTexts = res.data
+                    .filter(b => b.ghiChu && b.ghiChu.trim() !== '')
+                    .map(b => b.ghiChu.trim());
+
+                if (tickerTexts.length === 0) {
+                    tickerTexts = ['Chào mừng bạn đến với TechTrend – Căn hộ cao cấp nhất 2025'];
+                }
+
+         const finalText = tickerTexts.length > 0
+            ? tickerTexts.join('    •    ')
+            : 'Chào mừng bạn đến với TechTrend – Căn hộ cao cấp nhất 2025';
+
+        $('#tickerText').text(finalText);
+
+        // Tự động điều chỉnh tốc độ theo độ dài chữ
+        const duration = Math.max(2, finalText.length * 0.08); // Tối thiểu 12s, mỗi ký tự ~0.15s
+        $('.ticker').css('--ticker-duration', duration + 's');
+
+                // === TIẾP TỤC LOAD BANNER NHƯ BÌNH THƯỜNG ===
+                res.data.forEach((banner, index) => {
+                    const isActive = index === 0 ? 'active' : '';
+                    const item = `
+                        <div class="banner-item ${isActive}">
+                            <img src="${banner.urlAnh}" alt="Banner" class="banner-bg-img" />
+                            <div class="banner-overlay"></div>
+                            <div class="banner-content">
+                                <h3>${banner.moTa}</h3>
+                                ${banner.ghiChu ? `<p>${banner.ghiChu}</p>` : ''}
+                                <a href="${banner.urlDichDen || '#'}" class="banner-btn" target="_blank">
+                                    Xem ngay <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>`;
+                    carousel.append(item);
+                });
+
+                // === NÚT < > + CHUYỂN SLIDE ===
+                const items = carousel.find('.banner-item');
+                let current = 0;
+                const total = items.length;
+
+                function showSlide(n) {
+                    items.removeClass('active');
+                    items.eq(n).addClass('active');
+                }
+
+                $('#bannerNextBtn').off('click').on('click', () => {
+                    current = (current + 1) % total;
+                    showSlide(current);
+                });
+
+                $('#bannerPrevBtn').off('click').on('click', () => {
+                    current = (current - 1 + total) % total;
+                    showSlide(current);
+                });
+
+                setInterval(() => {
+                    current = (current + 1) % total;
+                    showSlide(current);
+                }, 6000);
+
+                showSlide(0);
+            })
+            .fail(function () {
+                $('#bannerCarousel').html('<p class="text-danger text-center fs-3">Lỗi tải banner</p>');
+            });
+
+
+
+        });
+    </script>
+}
